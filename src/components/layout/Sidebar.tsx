@@ -23,6 +23,7 @@ import {
   GitMerge,
   FileText,
   Globe,
+  PawPrint,
 } from "lucide-react";
 import Image from "next/image";
 
@@ -235,6 +236,17 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                   { href: "/emojis/add", label: "Add Emoji" },
                 ]}
               />
+            </div>
+
+            <div>
+              <p className="mb-3 px-6 text-[11px] font-bold uppercase tracking-[0.18em] text-[#8A8A8A]">STORY PETS</p>
+              <CollapseMenu label="Story Pets" icon={PawPrint} prefix="/pets" links={[
+                { href: "/pets?tab=species", label: "Pets" },
+                { href: "/pets?tab=accessories", label: "Accessories" },
+                { href: "/pets?tab=events", label: "Events" },
+                { href: "/pets?tab=settings", label: "Growth" },
+                { href: "/pets?tab=insights", label: "Insights" },
+              ]} />
             </div>
 
             <div>

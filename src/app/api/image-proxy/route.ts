@@ -2,6 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 
 const ALLOWED_HOSTNAMES = ["api.emotales.com", "cdn.emotales.com"];
 
+// The API this panel is configured to talk to (e.g. a local or staging server) serves its own uploads.
+const configuredApiHost = (() => {
+    try {
+        return new URL(process.env.NEXT_PUBLIC_API_URL ?? "").hostname;
+    } catch {
+        return null;
+    }
+})();
+
 export async function GET(req: NextRequest) {
     const url = req.nextUrl.searchParams.get("url");
     if (!url) {
@@ -15,7 +24,7 @@ export async function GET(req: NextRequest) {
         return new NextResponse("Invalid url", { status: 400 });
     }
 
-    if (!ALLOWED_HOSTNAMES.includes(target.hostname)) {
+    if (!ALLOWED_HOSTNAMES.includes(target.hostname) && target.hostname !== configuredApiHost) {
         return new NextResponse("Forbidden host", { status: 403 });
     }
 
