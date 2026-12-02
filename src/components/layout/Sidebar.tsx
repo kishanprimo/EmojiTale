@@ -24,6 +24,7 @@ import {
   FileText,
   Globe,
   PawPrint,
+  Trophy,
 } from "lucide-react";
 import Image from "next/image";
 
@@ -300,6 +301,15 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                 { href: "/member-config/all", label: "Badges List" },
                 { href: "/member-config/add", label: "Add Badges" },
               ]} />
+              <Link
+                href="/achievements"
+                className={`relative flex w-full items-center gap-3 px-6 py-3 text-sm font-medium transition-all ${pathname.startsWith("/achievements") ? "bg-[#EEF4FF] text-[#2563EB]" : "text-[#374151] hover:bg-gray-50"
+                  }`}
+              >
+                {pathname.startsWith("/achievements") && <span className="absolute left-0 top-0 h-full w-1 rounded-r-xl bg-[#2563EB]" />}
+                <Trophy size={20} className={pathname.startsWith("/achievements") ? "text-[#2563EB]" : "text-gray-500"} />
+                Achievements
+              </Link>
               <Link
                 href="/referrals"
                 className={`relative flex w-full items-center gap-3 px-6 py-3 text-sm font-medium transition-all ${pathname === "/referrals" ? "bg-[#EEF4FF] text-[#2563EB]" : "text-[#374151] hover:bg-gray-50"
