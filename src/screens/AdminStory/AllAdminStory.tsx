@@ -20,6 +20,7 @@ import { deleteAdminStory } from "@/store/slices/AdminStorySlices/deleteAdminSto
 import { toggleStoryPremiumStatus, toggleStoryStatus } from "@/store/slices/AdminStorySlices/adminStorySlice";
 import { toast } from "react-hot-toast";
 import { AdminStoryItem } from "@/types/AdminStoryTypes/adminStoryTypes";
+import NarrationPanel from "./NarrationPanel";
 import { getLanguages } from "@/store/slices/LanguageSlices/languageThunk";
 
 const sortedMedia = (story: AdminStoryItem) =>
@@ -329,6 +330,8 @@ useEffect(() => {
                                         {new Date(viewStory.createdAt).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
                                     </span>
                                 </div>
+
+                                <NarrationPanel key={viewStory.adminstory_id} storyId={viewStory.adminstory_id} />
 
                                 {media.length > 0 ? (
                                     <div className="rounded-xl border border-gray-100 bg-[#F9FAFB] p-5 space-y-4">
