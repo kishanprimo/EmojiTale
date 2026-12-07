@@ -14,6 +14,7 @@ import { updateAdminStory } from "@/store/slices/AdminStorySlices/updateAdminSto
 import { resetUpdateAdminStory } from "@/store/slices/AdminStorySlices/updateAdminStorySlice";
 import { getStoryCategories } from "@/store/slices/StoryCategorySlices/storyCategoryThunk";
 import { AdminStoryItem } from "@/types/AdminStoryTypes/adminStoryTypes";
+import { AiDraft } from "@/types/AdminStoryTypes/adminStoryAiTypes";
 
 interface StoryPage {
     id: string;
@@ -23,6 +24,7 @@ interface StoryPage {
     fileName: string;
     storymedia_id?: number; // existing media id for edit
     originalContent?: string; // content as loaded, to detect edits
+    picture?: string; // AI draft: what the illustrator should draw for this page
 }
 
 async function urlToFile(url: string, fileName: string): Promise<File> {
@@ -33,8 +35,9 @@ async function urlToFile(url: string, fileName: string): Promise<File> {
 
 interface Props {
     editItem?: AdminStoryItem;
-        extraSection?: React.ReactNode;
-
+    extraSection?: React.ReactNode;
+    /** An AI draft to turn into a library story: text is filled in, the admin adds the pictures. */
+    draft?: AiDraft;
 }
 
 const makePage = (): StoryPage => ({
@@ -45,7 +48,7 @@ const makePage = (): StoryPage => ({
     fileName: "No file chosen",
 });
 
-export default function GenerateStory({ editItem , extraSection }: Props) {
+export default function GenerateStory({ editItem, extraSection, draft }: Props) {
     const dispatch = useAppDispatch();
     const router = useRouter();
 
@@ -59,8 +62,8 @@ export default function GenerateStory({ editItem , extraSection }: Props) {
 
     const { categories } = useAppSelector((state) => state.storyCategory);
 
-    const [title, setTitle] = useState(editItem?.title ?? "");
-    const [categoryId, setCategoryId] = useState<number | "">(editItem?.storycategory_id ?? "");
+    const [title, setTitle] = useState(editItem?.title ?? draft?.story?.title ?? "");
+    const [categoryId, setCategoryId] = useState<number | "">(editItem?.storycategory_id ?? draft?.storycategory_id ?? "");
     const [isActive, setIsActive] = useState(editItem?.is_active ?? true);
     const [coverImage, setCoverImage] = useState<File | null>(null);
     const [coverPreview, setCoverPreview] = useState<string>(editItem?.cover_image ?? "");
@@ -79,6 +82,9 @@ export default function GenerateStory({ editItem , extraSection }: Props) {
                     originalContent: m.content,
                 }));
         }
+        if (draft?.story?.pages.length) {
+            return draft.story.pages.map((p) => ({ ...makePage(), content: p.text, picture: p.picture }));
+        }
         return [makePage()];
     });
     const [activeIndex, setActiveIndex] = useState(0);
@@ -95,8 +101,9 @@ export default function GenerateStory({ editItem , extraSection }: Props) {
         toast.success(isEdit ? "Story updated successfully!" : "Story generated successfully!");
         if (isEdit) dispatch(resetUpdateAdminStory());
         else dispatch(resetGenerateStory());
-        router.push("/admin-story/all");
-    }, [success, dispatch, router, isEdit]);
+        // A story from an AI draft goes on to its narration step (handleSubmit navigates there).
+        if (!draft) router.push("/admin-story/all");
+    }, [success, dispatch, router, isEdit, draft]);
 
     useEffect(() => {
         return () => {
@@ -163,6 +170,7 @@ export default function GenerateStory({ editItem , extraSection }: Props) {
         formData.append("storycategory_id", String(categoryId));
         formData.append("is_active", String(isActive));
         if (coverImage) formData.append("cover_image", coverImage);
+        if (draft && !isEdit) formData.append("ai_draft_id", String(draft.draft_id));
 
         if (isEdit) {
             formData.append("adminstory_id", String(editItem!.adminstory_id));
@@ -202,7 +210,9 @@ export default function GenerateStory({ editItem , extraSection }: Props) {
             if (isEdit) {
                 await dispatch(updateAdminStory({ id: editItem!.adminstory_id, formData })).unwrap();
             } else {
-                await dispatch(generateAdminStory(formData)).unwrap();
+                const result = await dispatch(generateAdminStory(formData)).unwrap();
+                const createdId = result?.data?.story?.adminstory_id;
+                if (draft) router.push(createdId ? `/admin-story/edit/${createdId}?narrate=1` : "/admin-story/all");
             }
         } catch (error: any) {
             toast.error(error || "Something went wrong");
@@ -222,10 +232,14 @@ export default function GenerateStory({ editItem , extraSection }: Props) {
                     </div>
                     <div>
                         <h1 className="text-[28px] font-semibold text-[#101828] font-poppins">
-                            {isEdit ? "Edit Story" : "Generate Story"}
+                            {isEdit ? "Edit Story" : draft ? "Save AI Story" : "Generate Story"}
                         </h1>
                         <p className="text-sm text-[#667085]">
-                            {isEdit ? "Update the story details and pages." : "Add pages with an image and text each to auto-generate a story."}
+                            {isEdit
+                                ? "Update the story details and pages."
+                                : draft
+                                  ? "The text is filled in from the AI draft. Edit anything you like and add a picture for every page."
+                                  : "Add pages with an image and text each to auto-generate a story."}
                         </p>
                     </div>
                 </div>
@@ -311,6 +325,11 @@ export default function GenerateStory({ editItem , extraSection }: Props) {
                                     </label>
                                     <span className="flex items-center px-3 text-xs text-gray-500 truncate">{coverFileName}</span>
                                 </div>
+                                {draft?.story?.cover_picture && (
+                                    <p className="mt-2 rounded-lg bg-[#F8FAFF] px-3 py-2 text-xs text-[#3B5BAA]">
+                                        <span className="font-semibold">Cover idea:</span> {draft.story.cover_picture}
+                                    </p>
+                                )}
                                 {coverPreview && (
                                     <div className="mt-3">
                                         <Image
@@ -362,6 +381,11 @@ export default function GenerateStory({ editItem , extraSection }: Props) {
                                                 </label>
                                                 <span className="flex items-center px-3 text-xs text-gray-500 truncate">{page.fileName}</span>
                                             </div>
+                                            {page.picture && (
+                                                <p className="rounded-lg bg-[#F8FAFF] px-3 py-2 text-xs text-[#3B5BAA]">
+                                                    <span className="font-semibold">Picture idea:</span> {page.picture}
+                                                </p>
+                                            )}
                                             {page.preview && (
                                                 <div className="mt-3">
                                                     <Image
@@ -380,8 +404,8 @@ export default function GenerateStory({ editItem , extraSection }: Props) {
                                                 onChange={(e) => updateContent(page.id, e.target.value)}
                                                 onClick={(e) => e.stopPropagation()}
                                                 placeholder="Enter text content for this page..."
-                                                rows={3}
-                                                className="w-full resize-none rounded-[10px] border border-gray-300 px-3 py-2 text-sm text-[#101828] placeholder:text-gray-400 outline-none focus:border-blue-500 transition-colors"
+                                                rows={draft ? 6 : 3}
+                                                className="w-full resize-y rounded-[10px] border border-gray-300 px-3 py-2 text-sm text-[#101828] placeholder:text-gray-400 outline-none focus:border-blue-500 transition-colors"
                                             />
                                         </div>
                                     ))}
@@ -471,7 +495,7 @@ export default function GenerateStory({ editItem , extraSection }: Props) {
                                 </div>
                             )}
                             {activePage?.content && (
-                                <p className="text-sm text-gray-600 text-center leading-relaxed line-clamp-5 px-2">
+                                <p className="text-sm text-gray-600 text-center leading-relaxed line-clamp-5 px-2 whitespace-pre-line">
                                     {activePage.content}
                                 </p>
                             )}
@@ -479,8 +503,22 @@ export default function GenerateStory({ editItem , extraSection }: Props) {
                         <div className="mx-6 mb-6 rounded-xl bg-[#EEF4FF] border border-blue-100 p-4">
                             <p className="text-xs font-semibold text-[#2563EB] mb-1">How it works</p>
                             <p className="text-xs text-[#3B82F6] leading-relaxed">
-                                Add one or more pages, each with its own image and text. All pages are submitted together to generate a multi-page story.
+                                {draft
+                                    ? "Add a picture for every page and save. Next you can review the story and its translations, then confirm the ElevenLabs audio."
+                                    : "Add one or more pages, each with its own image and text. All pages are submitted together to generate a multi-page story."}
                             </p>
+                            {!!draft?.story?.characters.length && (
+                                <div className="mt-3 border-t border-blue-100 pt-3">
+                                    <p className="text-xs font-semibold text-[#2563EB] mb-1">Characters (same look on every page)</p>
+                                    <ul className="space-y-1 text-xs text-[#3B82F6]">
+                                        {draft.story.characters.map((c) => (
+                                            <li key={c.name}>
+                                                <b>{c.name}:</b> {c.look}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>

@@ -21,6 +21,7 @@ import { toggleStoryPremiumStatus, toggleStoryStatus } from "@/store/slices/Admi
 import { toast } from "react-hot-toast";
 import { AdminStoryItem } from "@/types/AdminStoryTypes/adminStoryTypes";
 import NarrationPanel from "./NarrationPanel";
+import ElevenLabsPanel from "./ElevenLabsPanel";
 import { getLanguages } from "@/store/slices/LanguageSlices/languageThunk";
 
 const sortedMedia = (story: AdminStoryItem) =>
@@ -332,6 +333,7 @@ useEffect(() => {
                                 </div>
 
                                 <NarrationPanel key={viewStory.adminstory_id} storyId={viewStory.adminstory_id} />
+                                <ElevenLabsPanel key={`el-${viewStory.adminstory_id}`} storyId={viewStory.adminstory_id} />
 
                                 {media.length > 0 ? (
                                     <div className="rounded-xl border border-gray-100 bg-[#F9FAFB] p-5 space-y-4">

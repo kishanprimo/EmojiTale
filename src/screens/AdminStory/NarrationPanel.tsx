@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { Volume2 } from "lucide-react";
+import { isAxiosError } from "axios";
 import api from "@/lib/axiosConfiguration";
 
 type NarrationStatus = { total: number; ready: number; missing_characters: number; running: boolean };
@@ -42,8 +43,9 @@ export default function NarrationPanel({ storyId }: { storyId: number }) {
         try {
             await api.post(`/admin-story/${storyId}/narration`);
             await load();
-        } catch {
-            toast.error("Failed to start audio");
+        } catch (error) {
+            const message = isAxiosError(error) ? error.response?.data?.message : null;
+            toast.error(typeof message === "string" ? message : "Failed to start audio");
         } finally {
             setStarting(false);
         }
