@@ -73,6 +73,9 @@ export interface ElevenLabsStatus {
     voice_id: string | null;
     story_provider: string;
     story_voice_id: string | null;
+    voices: Record<string, string>;
+    story_voices: Record<string, string> | null;
+    languages: { code: string; voice_id: string; total: number; ready: number; missing_characters: number }[];
     running: boolean;
     translations_pending: number;
     total: number;
