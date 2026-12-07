@@ -48,7 +48,8 @@ const loginSlice = createSlice({
           {
             expires: 30,
             sameSite: "Strict",
-            secure: process.env.NODE_ENV === "production",
+            // Secure only on https: browsers drop secure cookies on http pages (e.g. a local test over Wi-Fi).
+            secure: typeof window !== "undefined" && window.location.protocol === "https:",
           }
         );
 
