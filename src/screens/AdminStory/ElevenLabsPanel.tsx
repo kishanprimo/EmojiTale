@@ -18,6 +18,7 @@ const errorMessage = (error: unknown, fallback: string) =>
 export default function ElevenLabsPanel({ storyId, highlight = false }: { storyId: number; highlight?: boolean }) {
     const [voices, setVoices] = useState<ElevenLabsVoice[]>([]);
     const [configured, setConfigured] = useState<boolean | null>(null);
+    const [voicesLoaded, setVoicesLoaded] = useState(false);
     const [voiceId, setVoiceId] = useState("");
     const [status, setStatus] = useState<ElevenLabsStatus | null>(null);
     const [confirming, setConfirming] = useState(false);
@@ -33,6 +34,7 @@ export default function ElevenLabsPanel({ storyId, highlight = false }: { storyI
                 setConfigured(data.configured);
                 setVoices(data.voices);
                 setVoiceId((current) => current || data.default_voice_id || data.voices[0]?.voice_id || "");
+                setVoicesLoaded(true);
             })
             .catch(() => {
                 setConfigured(true);
@@ -41,12 +43,11 @@ export default function ElevenLabsPanel({ storyId, highlight = false }: { storyI
     }, []);
 
     const load = useCallback(async () => {
+        // Only ever ask about a voice the admin can see and choose.
+        if (!voiceId) return;
         try {
             const res = await api.get(`/admin-story/${storyId}/narration`, { params: { provider: "elevenlabs", ...(voiceId ? { voice_id: voiceId } : {}) } });
-            const next: ElevenLabsStatus = res.data.data;
-            setStatus(next);
-            // The story's own voice is the one to show first.
-            if (!voiceId && next.voice_id) setVoiceId(next.voice_id);
+            setStatus(res.data.data);
         } catch {
             setStatus(null);
         }
@@ -99,10 +100,12 @@ export default function ElevenLabsPanel({ storyId, highlight = false }: { storyI
 
     const missing = status ? status.total - status.ready : 0;
     const onStory = status?.story_provider === "elevenlabs" && status.story_voice_id === voiceId;
-    const voiceName = (id: string | null) => voices.find((v) => v.voice_id === id)?.name ?? id ?? "";
+    const voiceName = (id: string | null) => voices.find((v) => v.voice_id === id)?.name ?? "a voice not in this list";
+    const noVoices = configured === true && voicesLoaded && voices.length === 0;
 
     let summary = "Loading...";
     if (configured === false) summary = "Not set up on the server: add ELEVENLABS_API_KEY (and ELEVENLABS_VOICE_ID) to the backend .env.";
+    else if (noVoices) summary = "No character voices on this ElevenLabs account yet. In ElevenLabs: Voices → Explore → Characters → ⊕ Add, then reload.";
     else if (status) {
         if (status.translations_pending > 0) summary = `Waiting for translations (${status.translations_pending} pages left)...`;
         else if (status.running) summary = `Recording... ${status.ready} of ${status.total} ready`;
@@ -161,7 +164,7 @@ export default function ElevenLabsPanel({ storyId, highlight = false }: { storyI
                 )}
             </div>
 
-            {status && configured && !status.running && status.translations_pending === 0 && missing > 0 && !confirming && (
+            {status && configured && !noVoices && !status.running && status.translations_pending === 0 && missing > 0 && !confirming && (
                 <div className="flex justify-end">
                     <button
                         type="button"
