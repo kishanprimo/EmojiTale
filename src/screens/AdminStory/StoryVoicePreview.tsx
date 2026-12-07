@@ -28,6 +28,12 @@ export default function StoryVoicePreview({
     const [playingAll, setPlayingAll] = useState(false);
     const [playing, setPlaying] = useState(false);
     const audioRef = useRef<HTMLAudioElement | null>(null);
+    // Read inside media events without re-running effects when it flips.
+    const playingAllRef = useRef(false);
+    const setReadingOn = (on: boolean) => {
+        playingAllRef.current = on;
+        setPlayingAll(on);
+    };
 
     const load = useCallback(async () => {
         setLoading(true);
@@ -50,29 +56,30 @@ export default function StoryVoicePreview({
     const page = pages[pageIndex];
     const ready = pages.filter((p) => p.audio_url).length;
 
-    // A new page or language: load its recording, and keep reading if "Play story" is on.
+    // One audio element for the whole story: a new page only changes its source,
+    // and "Play story" keeps reading from page to page.
+    const src = page?.audio_url ?? "";
     useEffect(() => {
         const audio = audioRef.current;
-        if (!audio) return;
-        audio.pause();
-        if (page?.audio_url && playingAll) audio.play().catch(() => setPlayingAll(false));
-    }, [page?.audio_url, playingAll]);
+        if (!audio || !src || !playingAllRef.current) return;
+        audio.play().catch(() => setReadingOn(false));
+    }, [src]);
 
     const playStory = () => {
+        const audio = audioRef.current;
         if (playingAll) {
-            audioRef.current?.pause();
-            setPlayingAll(false);
+            audio?.pause();
+            setReadingOn(false);
             return;
         }
-        setPlayingAll(true);
-        const audio = audioRef.current;
-        if (audio && page?.audio_url) audio.play().catch(() => setPlayingAll(false));
+        setReadingOn(true);
+        if (audio && src) audio.play().catch(() => setReadingOn(false));
     };
 
     const onEnded = () => {
-        if (!playingAll) return;
+        if (!playingAllRef.current) return;
         if (pageIndex < pages.length - 1) onPageChange(pageIndex + 1);
-        else setPlayingAll(false);
+        else setReadingOn(false);
     };
 
     return (
@@ -90,7 +97,8 @@ export default function StoryVoicePreview({
                         <select
                             value={languageId}
                             onChange={(e) => {
-                                setPlayingAll(false);
+                                audioRef.current?.pause();
+                                setReadingOn(false);
                                 setLanguageId(e.target.value ? Number(e.target.value) : "");
                             }}
                             className="h-9 rounded-lg border border-gray-300 bg-white pl-3 pr-8 text-sm outline-none appearance-none focus:border-blue-500"
@@ -122,24 +130,20 @@ export default function StoryVoicePreview({
             {page && (
                 <div className="space-y-2">
                     {languageId !== "" && <p className="text-sm text-[#344054] leading-7 whitespace-pre-wrap">{page.content}</p>}
-                    {page.audio_url ? (
-                        <audio
-                            key={page.audio_url}
-                            ref={audioRef}
-                            src={page.audio_url}
-                            controls
-                            preload="auto"
-                            onPlay={() => setPlaying(true)}
-                            onPause={() => setPlaying(false)}
-                            onEnded={onEnded}
-                            className="w-full"
-                        />
-                    ) : (
-                        <p className="text-xs text-amber-700">No audio for page {pageIndex + 1} in this language yet.</p>
-                    )}
+                    {!page.audio_url && <p className="text-xs text-amber-700">No audio for page {pageIndex + 1} in this language yet.</p>}
                     {playing && <p className="text-xs text-[#7C4DBE]">Playing page {pageIndex + 1}...</p>}
                 </div>
             )}
+            <audio
+                ref={audioRef}
+                src={src || undefined}
+                controls
+                preload="auto"
+                onPlay={() => setPlaying(true)}
+                onPause={() => setPlaying(false)}
+                onEnded={onEnded}
+                className={src ? "w-full" : "hidden"}
+            />
         </div>
     );
 }
