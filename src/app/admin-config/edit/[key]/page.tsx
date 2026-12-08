@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
+import PageLoading from "@/components/common/PageLoading";
 import EditAdminConfig from "@/screens/AdminConfig/EditAdminConfig";
 import { useParams } from "next/navigation";
 
@@ -12,7 +13,7 @@ function EditAdminConfigWrapper() {
 
 export default function EditAdminConfigPage() {
     return (
-        <Suspense>
+        <Suspense fallback={<PageLoading />}>
             <EditAdminConfigWrapper />
         </Suspense>
     );

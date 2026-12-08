@@ -212,7 +212,8 @@ export default function GenerateStory({ editItem, extraSection, draft }: Props) 
             } else {
                 const result = await dispatch(generateAdminStory(formData)).unwrap();
                 const createdId = result?.data?.story?.adminstory_id;
-                if (draft) router.push(createdId ? `/admin-story/edit/${createdId}?narrate=1` : "/admin-story/all");
+                // Every new story opens its story page: its languages are already being written there.
+                router.push(createdId ? `/admin-story/studio/${createdId}` : "/admin-story/all");
             }
         } catch (error: any) {
             toast.error(error || "Something went wrong");

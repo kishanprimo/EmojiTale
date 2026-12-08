@@ -19,8 +19,13 @@ export interface AiDraftQuality {
     attempts?: number;
     hard?: string[];
     soft?: string[];
+    /** The editor's verdict on the final text (read again after a kept revision). */
     review?: { pass: boolean; scores: Record<string, number>; problems: string[] } | "failed";
+    /** What the editor found before the revision, when one was kept. */
+    first_review?: { pass: boolean; scores: Record<string, number>; problems: string[] };
     revised?: number | "rejected" | null;
+    /** Names from the topic the writer had to change, and the story's names instead. */
+    renamed?: { from: string; reason: "overused" | "earlier_draft"; to: string[] }[];
     closest?: { title: string; score: number } | null;
     similarity_limit?: number;
     compared_with?: number;

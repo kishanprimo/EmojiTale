@@ -260,6 +260,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                 { href: "/admin-story/all", label: "All Stories" },
                 { href: "/admin-story/generate", label: "Generate Story" },
                 { href: "/admin-story/ai", label: "Write with AI" },
+                { href: "/admin-story/elevenlabs", label: "ElevenLabs key" },
               ]} />
               <CollapseMenu label="Admin Notification" icon={Bell} prefix="/notifications" links={[
                 { href: "/notifications/all", label: "All Notifications" },

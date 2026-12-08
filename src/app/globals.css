@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
+  --background: #f8fafc; /* same as the dashboard, so loading frames match it */
   --foreground: #171717;
 }
 
@@ -12,11 +12,10 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* The panel is light only: a dark-mode computer must not paint the page black
+   (it showed as a black flash while a page was loading). */
+:root {
+  color-scheme: light;
 }
 
 body {

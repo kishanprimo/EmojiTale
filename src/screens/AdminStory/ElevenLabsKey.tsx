@@ -1,0 +1,261 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { toast } from "react-hot-toast";
+import { isAxiosError } from "axios";
+import { CheckCircle2, ExternalLink, Eye, EyeOff, KeyRound, Loader2, RefreshCw, ShieldCheck, Trash2, TriangleAlert } from "lucide-react";
+import DashboardLayout from "@/layouts/DashboardLayout";
+import api from "@/lib/axiosConfiguration";
+
+interface KeyCheck {
+    ok: boolean;
+    error?: string;
+    warnings: string[];
+    credits?: { used: number; limit: number; resets_at: string | null; tier: string | null };
+}
+
+interface KeyStatus {
+    /** panel: set here · env: the server .env · none: not set */
+    source: "panel" | "env" | "none";
+    last4: string | null;
+    /** The key with its middle half hidden. */
+    masked: string | null;
+    updated_at: string | null;
+    env_key: boolean;
+    check?: KeyCheck;
+}
+
+const errorMessage = (error: unknown, fallback: string) =>
+    (isAxiosError(error) && typeof error.response?.data?.message === "string" && error.response.data.message) || fallback;
+
+const SOURCE_LABEL: Record<KeyStatus["source"], string> = {
+    panel: "Set here in the panel",
+    env: "From the server .env file",
+    none: "No key: ElevenLabs is off",
+};
+
+/**
+ * The ElevenLabs API key: see which key is in use and its credits, change it, and a guide to
+ * making a new one. The key is tested before it is saved and stored encrypted on the server;
+ * only its last 4 characters are ever shown again.
+ */
+export default function ElevenLabsKey() {
+    const [status, setStatus] = useState<KeyStatus | null>(null);
+    const [checking, setChecking] = useState(false);
+    const [key, setKey] = useState("");
+    const [show, setShow] = useState(false);
+    const [saving, setSaving] = useState(false);
+
+    const load = useCallback(async (check = true) => {
+        setChecking(check);
+        try {
+            const res = await api.get("/admin-story/ai/elevenlabs-key", { params: check ? { check: 1 } : {} });
+            setStatus(res.data.data);
+        } catch (error) {
+            toast.error(errorMessage(error, "Could not read the key status"));
+        } finally {
+            setChecking(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        const first = setTimeout(() => load(true), 0);
+        return () => clearTimeout(first);
+    }, [load]);
+
+    const save = async () => {
+        setSaving(true);
+        try {
+            const res = await api.put("/admin-story/ai/elevenlabs-key", { api_key: key.trim() });
+            setStatus(res.data.data);
+            setKey("");
+            toast.success("Key tested and saved: it is used from now on");
+        } catch (error) {
+            toast.error(errorMessage(error, "Could not save the key"));
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const remove = async () => {
+        const fallback = status?.env_key ? "The server .env key will be used again." : "ElevenLabs will be off until a key is added.";
+        if (!window.confirm(`Remove the key set here? ${fallback}`)) return;
+        try {
+            const res = await api.delete("/admin-story/ai/elevenlabs-key");
+            setStatus(res.data.data);
+            toast.success("Removed");
+            void load(true);
+        } catch (error) {
+            toast.error(errorMessage(error, "Could not remove the key"));
+        }
+    };
+
+    const credits = status?.check?.credits;
+    const left = credits ? Math.max(0, credits.limit - credits.used) : null;
+
+    return (
+        <DashboardLayout>
+            <div className="mx-auto max-w-3xl space-y-5 p-1">
+                <div className="flex items-center gap-3">
+                    <KeyRound size={22} className="text-[#2563EB]" />
+                    <div>
+                        <h1 className="text-lg font-semibold text-[#101828]">ElevenLabs key</h1>
+                        <p className="text-xs text-[#667085]">The key the server uses to record ElevenLabs voices for library stories.</p>
+                    </div>
+                </div>
+
+                {/* Current key */}
+                <section className="space-y-3 rounded-xl border border-gray-200 bg-white p-4">
+                    <div className="flex items-center gap-2">
+                        <p className="mr-auto text-sm font-semibold text-[#101828]">Key in use</p>
+                        <button
+                            type="button"
+                            onClick={() => load(true)}
+                            disabled={checking}
+                            className="flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-[#344054] hover:bg-gray-50 disabled:opacity-50"
+                        >
+                            {checking ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />} Test again
+                        </button>
+                    </div>
+                    {!status ? (
+                        <div className="flex items-center gap-2 text-sm text-[#667085]">
+                            <Loader2 size={14} className="animate-spin" /> Loading…
+                        </div>
+                    ) : (
+                        <div className="space-y-2">
+                            <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
+                                <p className="break-all font-mono text-[#101828]">{status.masked ?? "—"}</p>
+                                <p className="text-[#475467]">{SOURCE_LABEL[status.source]}</p>
+                                {status.updated_at && <p className="text-xs text-[#667085]">changed {new Date(status.updated_at).toLocaleString()}</p>}
+                            </div>
+                            {status.check && !status.check.ok && (
+                                <p className="flex items-center gap-2 rounded-lg bg-red-50 p-2 text-sm text-red-700">
+                                    <TriangleAlert size={15} /> {status.check.error}
+                                </p>
+                            )}
+                            {status.check?.ok && (
+                                <p className="flex items-center gap-2 text-sm text-green-700">
+                                    <CheckCircle2 size={15} /> ElevenLabs accepts this key
+                                </p>
+                            )}
+                            {credits && (
+                                <div className="space-y-1">
+                                    <div className="h-2 overflow-hidden rounded-full bg-gray-100">
+                                        <div
+                                            className="h-full rounded-full bg-[#2563EB]"
+                                            style={{ width: `${credits.limit ? Math.min(100, (credits.used / credits.limit) * 100) : 0}%` }}
+                                        />
+                                    </div>
+                                    <p className="text-xs text-[#475467]">
+                                        <b>{left?.toLocaleString()}</b> characters left of {credits.limit.toLocaleString()}
+                                        {credits.tier ? ` · plan: ${credits.tier}` : ""}
+                                        {credits.resets_at ? ` · resets ${new Date(credits.resets_at).toLocaleDateString()}` : ""}
+                                        {" · "}a story is about 2,000–3,000 characters per language
+                                    </p>
+                                </div>
+                            )}
+                            {status.check?.warnings.map((w) => (
+                                <p key={w} className="rounded-lg bg-amber-50 p-2 text-xs text-amber-900">
+                                    {w}
+                                </p>
+                            ))}
+                            {status.source === "panel" && (
+                                <button type="button" onClick={remove} className="flex items-center gap-1 text-xs font-medium text-[#98A2B3] hover:text-red-600">
+                                    <Trash2 size={12} /> Remove the key set here
+                                </button>
+                            )}
+                        </div>
+                    )}
+                </section>
+
+                {/* Change it */}
+                <section className="space-y-3 rounded-xl border border-gray-200 bg-white p-4">
+                    <p className="text-sm font-semibold text-[#101828]">{status?.last4 ? "Change the key" : "Add a key"}</p>
+                    <div className="flex flex-wrap gap-2">
+                        <div className="relative min-w-[280px] flex-1">
+                            <input
+                                type={show ? "text" : "password"}
+                                value={key}
+                                onChange={(e) => setKey(e.target.value)}
+                                placeholder="Paste the new ElevenLabs API key (sk_…)"
+                                autoComplete="off"
+                                spellCheck={false}
+                                className="h-10 w-full rounded-lg border border-gray-300 bg-white pl-3 pr-10 font-mono text-sm text-[#101828] outline-none focus:border-blue-500"
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setShow((s) => !s)}
+                                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500"
+                                title={show ? "Hide" : "Show"}
+                            >
+                                {show ? <EyeOff size={16} /> : <Eye size={16} />}
+                            </button>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={save}
+                            disabled={saving || key.trim().length < 20}
+                            className="flex h-10 items-center gap-2 rounded-[10px] bg-[#2563EB] px-4 text-sm font-medium text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+                        >
+                            {saving && <Loader2 size={14} className="animate-spin" />}
+                            Test and save
+                        </button>
+                    </div>
+                    <p className="flex items-start gap-2 text-xs text-[#667085]">
+                        <ShieldCheck size={14} className="mt-0.5 shrink-0 text-green-600" />
+                        The key is tried with ElevenLabs first; a key ElevenLabs refuses is not saved. It is stored encrypted on the server and only ever
+                        shown with its middle half hidden. It takes effect at once: no restart needed, and recordings already made stay as they are.
+                    </p>
+                </section>
+
+                {/* Guide */}
+                <section className="space-y-3 rounded-xl border border-gray-200 bg-white p-4">
+                    <p className="text-sm font-semibold text-[#101828]">How to make a new key</p>
+                    <ol className="list-decimal space-y-2 pl-5 text-sm text-[#344054]">
+                        <li>
+                            Sign in to ElevenLabs with the account that has the credits, and open{" "}
+                            <a
+                                href="https://elevenlabs.io/app/settings/api-keys"
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 font-medium text-[#2563EB] underline"
+                            >
+                                API Keys <ExternalLink size={12} />
+                            </a>{" "}
+                            (if the link has moved: left menu → <b>Developers</b> → <b>API Keys</b>).
+                        </li>
+                        <li>
+                            Press <b>Create API Key</b> and name it so you know where it is used, e.g. <i>EmoTales server</i>.
+                        </li>
+                        <li>
+                            Set the permissions (everything else can stay <i>No access</i>):
+                            <ul className="mt-1 list-disc space-y-0.5 pl-5 text-[13px]">
+                                <li>
+                                    <b>Text to Speech: Access</b>: needed, this is what records the stories.
+                                </li>
+                                <li>
+                                    <b>Voices: Read</b>: lets the panel list all voices (without it, only the ★ favourites).
+                                </li>
+                                <li>
+                                    <b>User: Read</b>: lets this page show the credits left.
+                                </li>
+                            </ul>
+                        </li>
+                        <li>Optional: set a credit limit on the key, so it can never use more than you want.</li>
+                        <li>
+                            Press <b>Create</b> and copy the key at once: ElevenLabs shows it only this one time.
+                        </li>
+                        <li>
+                            Paste it above and press <b>Test and save</b>. Green means it works; a yellow note means a permission from step 3 is off.
+                        </li>
+                        <li>When the new key works here, delete the old key in ElevenLabs so it can no longer be used.</li>
+                    </ol>
+                    <p className="rounded-lg bg-[#F5F8FF] p-2 text-xs text-[#344054]">
+                        Never share the key in chat or email and never put it in the app: only this page (or the server .env) should hold it. If a key
+                        leaks, delete it in ElevenLabs straight away and add a new one here.
+                    </p>
+                </section>
+            </div>
+        </DashboardLayout>
+    );
+}

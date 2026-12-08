@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import GenerateStory from "./GenerateStory";
-import ElevenLabsPanel from "./ElevenLabsPanel";
+import StudioLink from "./StudioLink";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { getAdminStories } from "@/store/slices/AdminStorySlices/adminStoryThunk";
 
@@ -45,10 +45,10 @@ export default function EditAdminStory({ id }: Props) {
                 <div className="mt-6 space-y-3">
                     {narrate && (
                         <p className="text-sm text-[#667085]">
-                            Saved. Translations are being made now. Read the story once more, then confirm the audio below.
+                            Saved. The story page shows its languages and audio.
                         </p>
                     )}
-                    <ElevenLabsPanel storyId={id} highlight={narrate} />
+                    <StudioLink storyId={id} highlight={narrate} />
                 </div>
             }
         />

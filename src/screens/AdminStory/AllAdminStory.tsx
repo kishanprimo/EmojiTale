@@ -21,7 +21,7 @@ import { toggleStoryPremiumStatus, toggleStoryStatus } from "@/store/slices/Admi
 import { toast } from "react-hot-toast";
 import { AdminStoryItem } from "@/types/AdminStoryTypes/adminStoryTypes";
 import NarrationPanel from "./NarrationPanel";
-import ElevenLabsPanel from "./ElevenLabsPanel";
+import StudioLink from "./StudioLink";
 import StoryVoicePreview from "./StoryVoicePreview";
 import { getLanguages } from "@/store/slices/LanguageSlices/languageThunk";
 
@@ -334,7 +334,7 @@ useEffect(() => {
                                 </div>
 
                                 <NarrationPanel key={viewStory.adminstory_id} storyId={viewStory.adminstory_id} />
-                                <ElevenLabsPanel key={`el-${viewStory.adminstory_id}`} storyId={viewStory.adminstory_id} />
+                                <StudioLink key={`studio-${viewStory.adminstory_id}`} storyId={viewStory.adminstory_id} />
                                 {media.length > 0 && (
                                     <StoryVoicePreview
                                         key={`voice-${viewStory.adminstory_id}`}

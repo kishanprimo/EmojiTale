@@ -322,8 +322,16 @@ export default function WriteWithAI() {
                                         </div>
                                         <div className="mt-2 flex flex-wrap gap-2 text-xs">
                                             {review && (
-                                                <span className={`rounded-full px-2.5 py-1 ${review.pass ? "bg-green-50 text-green-700" : "bg-amber-50 text-amber-700"}`}>
-                                                    Editor: {review.pass ? "passed" : typeof q?.revised === "number" ? `fixed ${q.revised} point${q.revised === 1 ? "" : "s"}` : "has notes"}
+                                                <span
+                                                    className={`rounded-full px-2.5 py-1 ${review.pass ? "bg-green-50 text-green-700" : "bg-amber-50 text-amber-700"}`}
+                                                    title={review.problems.length ? review.problems.join("\n") : "No notes from the editor"}
+                                                >
+                                                    Editor:{" "}
+                                                    {review.pass
+                                                        ? typeof q?.revised === "number"
+                                                            ? `passed after fixing ${q.revised} point${q.revised === 1 ? "" : "s"}`
+                                                            : "passed"
+                                                        : `${review.problems.length} note${review.problems.length === 1 ? "" : "s"} left`}
                                                 </span>
                                             )}
                                             {q?.closest && (
@@ -339,6 +347,22 @@ export default function WriteWithAI() {
                                             </span>
                                         </div>
                                         {!!q?.hard?.length && <p className="mt-2 text-xs text-amber-700">Still to fix by hand: {q.hard.join("; ")}</p>}
+                                        {q?.renamed?.map((r) => (
+                                            <p key={r.from} className="mt-2 text-xs text-amber-700">
+                                                “{r.from}” from your topic was renamed (the story uses {r.to.join(", ")}):{" "}
+                                                {r.reason === "overused"
+                                                    ? "it is on the list of worn-out names that stories keep reaching for."
+                                                    : "an earlier AI draft already uses it."}{" "}
+                                                You can change it back in the page texts when you save the story.
+                                            </p>
+                                        ))}
+                                        {review && !review.pass && review.problems.length > 0 && (
+                                            <ul className="mt-2 list-disc pl-5 text-xs text-[#667085]">
+                                                {review.problems.map((p) => (
+                                                    <li key={p}>{p}</li>
+                                                ))}
+                                            </ul>
+                                        )}
                                     </div>
                                     {draft.status === "used" && draft.adminstory_id ? (
                                         <button
