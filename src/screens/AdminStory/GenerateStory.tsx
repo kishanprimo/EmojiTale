@@ -27,12 +27,6 @@ interface StoryPage {
     picture?: string; // AI draft: what the illustrator should draw for this page
 }
 
-async function urlToFile(url: string, fileName: string): Promise<File> {
-    const res = await fetch(url);
-    const blob = await res.blob();
-    return new File([blob], fileName, { type: blob.type });
-}
-
 interface Props {
     editItem?: AdminStoryItem;
     extraSection?: React.ReactNode;
@@ -151,6 +145,7 @@ export default function GenerateStory({ editItem, extraSection, draft }: Props) 
     };
 
     const handleSubmit = async () => {
+        if (loading) return;
         const errors: string[] = [];
         if (!title.trim()) errors.push("Story title");
         if (!categoryId) errors.push("Story category");
@@ -162,6 +157,11 @@ export default function GenerateStory({ editItem, extraSection, draft }: Props) 
 
         if (errors.length) {
             toast.error(`All fields are required: ${errors.join(", ")}`);
+            return;
+        }
+
+        if (isEdit && pages.some((p) => !p.storymedia_id && !p.image)) {
+            toast.error("Please choose an image for new pages");
             return;
         }
 
@@ -178,26 +178,32 @@ export default function GenerateStory({ editItem, extraSection, draft }: Props) 
             // Brand-new pages (no storymedia_id): always send as content+images
             const newPages = pages.filter((p) => !p.storymedia_id);
             for (const page of newPages) {
-                if (!page.image) { toast.error("Please choose an image for new pages"); return; }
                 formData.append("content", page.content.trim());
-                formData.append("images", page.image);
+                formData.append("images", page.image as File);
             }
 
-            // Existing pages the user edited (content changed or image replaced):
-            // backend has no in-place update, so remove the old media and re-add it as a new pair.
-            const editedExistingPages = pages.filter(
-                (p) => p.storymedia_id && (p.image || p.content.trim() !== p.originalContent)
-            );
-            const removeIds = [...removedMediaIds, ...editedExistingPages.map((p) => p.storymedia_id!)];
-
-            for (const page of editedExistingPages) {
-                const file = page.image ?? (await urlToFile(page.preview, `page-${page.storymedia_id}.jpg`));
-                formData.append("content", page.content.trim());
-                formData.append("images", file);
+            // Existing pages are edited in place (same id, same position), so the
+            // story order never changes and untouched pictures are never re-uploaded.
+            const mediaUpdates: { storymedia_id: number; content?: string; replace_image?: boolean }[] = [];
+            for (const page of pages) {
+                if (!page.storymedia_id) continue;
+                const content = page.content.trim();
+                const textChanged = content !== (page.originalContent ?? "").trim();
+                if (!textChanged && !page.image) continue;
+                mediaUpdates.push({
+                    storymedia_id: page.storymedia_id,
+                    ...(textChanged && { content }),
+                    ...(page.image && { replace_image: true }),
+                });
+                if (page.image) formData.append("replace_images", page.image);
             }
+            if (mediaUpdates.length) formData.append("media_updates", JSON.stringify(mediaUpdates));
 
-            for (const id of removeIds) {
+            for (const id of removedMediaIds) {
                 formData.append("remove_media_ids", String(id));
+            }
+            for (const page of pages) {
+                if (page.storymedia_id) formData.append("page_order", String(page.storymedia_id));
             }
         } else {
             pages.forEach((page) => {
@@ -215,8 +221,8 @@ export default function GenerateStory({ editItem, extraSection, draft }: Props) 
                 // Every new story opens its story page: its languages are already being written there.
                 router.push(createdId ? `/admin-story/studio/${createdId}` : "/admin-story/all");
             }
-        } catch (error: any) {
-            toast.error(error || "Something went wrong");
+        } catch (error: unknown) {
+            toast.error(typeof error === "string" ? error : error instanceof Error ? error.message : "Something went wrong");
         }
     };
 
