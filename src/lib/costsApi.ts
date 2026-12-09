@@ -1,0 +1,143 @@
+import axios from "@/lib/axiosConfiguration";
+
+/** App running costs (backend: /api/admin/costs/*). All money is USD. */
+
+export type CostUnit = "tokens" | "chars" | "minutes";
+export type Billing = "one_time" | "monthly" | "yearly";
+
+export interface CostSummary {
+    from: string;
+    to: string;
+    metered_usd: number;
+    fixed_usd: number;
+    total_usd: number;
+    calls: number;
+    unpriced_calls: number;
+    unpriced_models: string[];
+    active_users: number;
+    cost_per_active_user: number | null;
+    stories_created: number;
+    story_cost_per_story: number | null;
+    daily: { day: string; metered_usd: number; fixed_usd: number }[];
+    by_feature: { feature: string; calls: number; cost_usd: number }[];
+    by_model: { provider: string; model: string; unit: CostUnit; calls: number; input_units: number; output_units: number; cost_usd: number; unpriced: boolean }[];
+    by_endpoint: { endpoint: string; calls: number; cost_usd: number }[];
+    top_users: { user_id: number; name: string | null; email: string | null; calls: number; cost_usd: number }[];
+    fixed_by_expense: { expense_id: number; name: string; category: string; cost_usd: number }[];
+}
+
+export interface MonthCost {
+    month: string;
+    metered_usd: number;
+    fixed_usd: number;
+    total_usd: number;
+}
+
+export interface CostRate {
+    rate_id: number;
+    provider: string;
+    model: string;
+    unit: CostUnit;
+    input_price: number;
+    output_price: number;
+    note: string | null;
+}
+
+export interface CostExpense {
+    expense_id: number;
+    name: string;
+    vendor: string | null;
+    category: string;
+    amount_usd: number;
+    billing: Billing;
+    start_date: string;
+    end_date: string | null;
+    notes: string | null;
+}
+
+export interface CostLogRow {
+    usage_id: number;
+    provider: string;
+    service: string;
+    feature: string;
+    endpoint: string | null;
+    model: string;
+    unit: CostUnit;
+    input_units: number;
+    output_units: number;
+    cost_usd: number;
+    unpriced: boolean;
+    user_id: number | null;
+    admin_id: number | null;
+    createdAt: string;
+}
+
+const data = <T,>(p: Promise<{ data: { data: T } }>) => p.then((r) => r.data.data);
+
+export const costsApi = {
+    summary: (from: string, to: string) => data<CostSummary>(axios.get("/admin/costs/summary", { params: { from, to } })),
+    monthly: (months = 12) => data<MonthCost[]>(axios.get("/admin/costs/monthly", { params: { months } })),
+    logs: (params: { page: number; limit: number; feature?: string; provider?: string; user_id?: number }) =>
+        data<{ rows: CostLogRow[]; total: number; page: number; limit: number }>(axios.get("/admin/costs/logs", { params })),
+    rates: () => data<CostRate[]>(axios.get("/admin/costs/rates")),
+    saveRate: (id: number | null, body: Partial<CostRate>) =>
+        data<CostRate>(id ? axios.put(`/admin/costs/rates/${id}`, body) : axios.post("/admin/costs/rates", body)),
+    expenses: () => data<CostExpense[]>(axios.get("/admin/costs/expenses")),
+    saveExpense: (id: number | null, body: Omit<CostExpense, "expense_id">) =>
+        data<CostExpense>(id ? axios.put(`/admin/costs/expenses/${id}`, body) : axios.post("/admin/costs/expenses", body)),
+    removeExpense: (id: number) => data<null>(axios.delete(`/admin/costs/expenses/${id}`)),
+};
+
+/** Plain-language names for the meter's feature labels. */
+export const FEATURE_LABELS: Record<string, string> = {
+    story: "Story writing (AI)",
+    moderation: "Safety check",
+    translation: "Translation",
+    narration_openai: "AI voice narration",
+    narration_elevenlabs: "ElevenLabs narration",
+    word_timings: "Word highlight timings",
+    admin_story_ai: "Admin: Write with AI",
+    ai_json: "Vocabulary & small AI helpers",
+    validation: "Prompt validation",
+};
+export const featureLabel = (f: string) => FEATURE_LABELS[f] ?? f;
+
+export const EXPENSE_CATEGORIES: Record<string, string> = {
+    server: "Server & hosting",
+    storage: "Storage & CDN",
+    ai_plan: "AI plan / subscription",
+    app_store: "App stores",
+    tools: "Tools & services",
+    marketing: "Marketing",
+    other: "Other",
+};
+
+export const UNIT_LABELS: Record<CostUnit, string> = {
+    tokens: "per 1M tokens",
+    chars: "per 1M characters",
+    minutes: "per minute of audio",
+};
+
+/** $ with enough decimals that small AI costs don't show as $0.00. */
+export const usd = (n: number | null | undefined) => {
+    if (n === null || n === undefined) return "—";
+    const abs = Math.abs(n);
+    const digits = abs === 0 || abs >= 100 ? 2 : abs >= 1 ? 2 : abs >= 0.01 ? 3 : 4;
+    return `$${n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
+};
+
+export const units = (n: number, unit: CostUnit) => {
+    if (unit === "minutes") return `${n.toLocaleString("en-US", { maximumFractionDigits: 1 })} min`;
+    const label = unit === "chars" ? "chars" : "tokens";
+    if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M ${label}`;
+    if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K ${label}`;
+    return `${Math.round(n)} ${label}`;
+};
+
+export const apiError = (e: unknown, fallback = "Something went wrong"): string => {
+    const m = (e as { response?: { data?: { message?: unknown } } })?.response?.data?.message;
+    return typeof m === "string" ? m : fallback;
+};
+
+/** YYYY-MM-DD of a date in UTC (the server reports in UTC days). */
+export const isoDay = (d: Date) => d.toISOString().slice(0, 10);
