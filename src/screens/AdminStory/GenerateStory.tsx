@@ -14,6 +14,7 @@ import { resetGenerateStory } from "@/store/slices/AdminStorySlices/generateStor
 import { updateAdminStory } from "@/store/slices/AdminStorySlices/updateAdminStoryThunk";
 import { resetUpdateAdminStory } from "@/store/slices/AdminStorySlices/updateAdminStorySlice";
 import { getStoryCategories } from "@/store/slices/StoryCategorySlices/storyCategoryThunk";
+import { getLanguages } from "@/store/slices/LanguageSlices/languageThunk";
 import { AdminStoryItem } from "@/types/AdminStoryTypes/adminStoryTypes";
 import { AiDraft } from "@/types/AdminStoryTypes/adminStoryAiTypes";
 
@@ -84,12 +85,19 @@ export default function GenerateStory({ editItem, extraSection, draft }: Props) 
     });
     const [activeIndex, setActiveIndex] = useState(0);
     const [removedMediaIds, setRemovedMediaIds] = useState<number[]>([]);
+    /** Languages besides English the admin picked for a new story. Nothing is picked for them. */
+    const [langCodes, setLangCodes] = useState<string[]>([]);
+    const { languages } = useAppSelector((state) => state.language);
+    const otherLanguages = languages.filter((l) => l.code.toLowerCase() !== "en");
+    const toggleLang = (code: string) =>
+        setLangCodes((prev) => (prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code]));
 
     const createdUrlsRef = useRef<Set<string>>(new Set());
 
     useEffect(() => {
         dispatch(getStoryCategories({ page: 1, limit: 100 }));
-    }, [dispatch]);
+        if (!isEdit) dispatch(getLanguages({ page: 1, limit: 100 }));
+    }, [dispatch, isEdit]);
 
     useEffect(() => {
         if (!success) return;
@@ -172,6 +180,8 @@ export default function GenerateStory({ editItem, extraSection, draft }: Props) 
         formData.append("is_active", String(isActive));
         if (coverImage) formData.append("cover_image", coverImage);
         if (draft && !isEdit) formData.append("ai_draft_id", String(draft.draft_id));
+        // Only these languages are written and voiced; the app shows every other language in English.
+        if (!isEdit) formData.append("languages", JSON.stringify(langCodes));
 
         if (isEdit) {
             formData.append("adminstory_id", String(editItem!.adminstory_id));
@@ -310,6 +320,55 @@ export default function GenerateStory({ editItem, extraSection, draft }: Props) 
                                 </div>
                             </div>
                             </div>
+
+                            {/* Languages (new stories only) */}
+                            {!isEdit && (
+                                <div>
+                                    <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                                        <label className="et-label !mb-0">Languages</label>
+                                        <div className="flex gap-2">
+                                            <button
+                                                type="button"
+                                                onClick={() => setLangCodes(otherLanguages.map((l) => l.code.toLowerCase()))}
+                                                className="et-btn et-btn-sm et-btn-secondary"
+                                            >
+                                                Select all
+                                            </button>
+                                            {langCodes.length > 0 && (
+                                                <button type="button" onClick={() => setLangCodes([])} className="et-btn et-btn-sm et-btn-secondary">
+                                                    Clear
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                    <div className="flex flex-wrap gap-2">
+                                        <span className="inline-flex items-center gap-2 rounded-full border border-[#D9CBF0] bg-[#F6F1FD] px-3 py-1.5 text-[13px] font-semibold text-[#552F92]">
+                                            English · original
+                                        </span>
+                                        {otherLanguages.map((l) => {
+                                            const code = l.code.toLowerCase();
+                                            const on = langCodes.includes(code);
+                                            return (
+                                                <label
+                                                    key={l.language_id}
+                                                    className={`inline-flex cursor-pointer select-none items-center gap-2 rounded-full border px-3 py-1.5 text-[13px] transition ${on ? "border-[#B9A3E0] bg-[#F6F1FD] font-semibold text-[#552F92]" : "border-[#E8E4EF] bg-white text-[#3E3650] hover:border-[#C9BFDB]"}`}
+                                                >
+                                                    <input type="checkbox" className="accent-[#6A3DB0]" checked={on} onChange={() => toggleLang(code)} />
+                                                    {l.flag ? `${l.flag} ` : ""}
+                                                    {l.name}
+                                                </label>
+                                            );
+                                        })}
+                                    </div>
+                                    <p className="et-help mt-2">
+                                        {langCodes.length
+                                            ? `${langCodes.length} language${langCodes.length > 1 ? "s" : ""} will be written and get the free voice, plus English.`
+                                            : "Only English: nothing is translated."}{" "}
+                                        Nothing else is ever translated automatically; families using another language read this story in English. You can add a
+                                        language later on the story page.
+                                    </p>
+                                </div>
+                            )}
 
                             {/* Cover Image */}
                             <div>

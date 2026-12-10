@@ -43,6 +43,19 @@ export interface MonthCost {
     total_usd: number;
 }
 
+export interface StoryCost {
+    adminstory_id: number;
+    total_usd: number;
+    /** Write with AI draft + idea calls. */
+    writing_usd: number;
+    /** Writing the story in its other languages. */
+    languages_usd: number;
+    /** Free voice, ElevenLabs and word timings. */
+    voice_usd: number;
+    other_usd: number;
+    calls: number;
+}
+
 export interface CostRate {
     rate_id: number;
     provider: string;
@@ -90,8 +103,19 @@ export const costsApi = {
     summary: (from: string, to: string, source?: CostSource) =>
         data<CostSummary>(axios.get("/admin/costs/summary", { params: { from, to, ...(source ? { source } : {}) } })),
     monthly: (months = 12) => data<MonthCost[]>(axios.get("/admin/costs/monthly", { params: { months } })),
-    logs: (params: { page: number; limit: number; feature?: string; provider?: string; user_id?: number; admin_id?: number; source?: CostSource }) =>
+    logs: (params: {
+        page: number;
+        limit: number;
+        feature?: string;
+        provider?: string;
+        user_id?: number;
+        admin_id?: number;
+        source?: CostSource;
+        adminstory_id?: number;
+    }) =>
         data<{ rows: CostLogRow[]; total: number; total_cost_usd: number; page: number; limit: number }>(axios.get("/admin/costs/logs", { params })),
+    /** AI spend per library story (admin story list). */
+    storyCosts: (ids: number[]) => data<StoryCost[]>(axios.get("/admin/costs/stories", { params: { ids: ids.join(",") } })),
     rates: () => data<CostRate[]>(axios.get("/admin/costs/rates")),
     saveRate: (id: number | null, body: Partial<CostRate>) =>
         data<CostRate>(id ? axios.put(`/admin/costs/rates/${id}`, body) : axios.post("/admin/costs/rates", body)),
@@ -110,6 +134,7 @@ export const FEATURE_LABELS: Record<string, string> = {
     narration_elevenlabs: "ElevenLabs narration",
     word_timings: "Word highlight timings",
     admin_story_ai: "Admin: Write with AI",
+    story_localizer: "Library story languages",
     ai_json: "Vocabulary & small AI helpers",
     validation: "Prompt validation",
 };

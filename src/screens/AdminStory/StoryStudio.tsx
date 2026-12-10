@@ -33,8 +33,11 @@ const errorMessage = (error: unknown, fallback: string) =>
 
 // ── Voices (ElevenLabs) ───────────────────────────────────────────────────
 
-/** A voice made for this language (ElevenLabs labels it with the language code). */
-const speaks = (v: ElevenLabsVoice, code: string) => (v.labels?.language ?? "").toLowerCase().startsWith(code);
+/** The language a voice was made for ("pt" for "pt-BR"), from its ElevenLabs label; null if unlabelled. */
+const voiceLang = (v: ElevenLabsVoice) => (v.labels?.language ?? "").toLowerCase().split(/[-_]/)[0] || null;
+
+/** A voice made for this language. Not `verified_languages`: nearly every voice lists many there. */
+const speaks = (v: ElevenLabsVoice, code: string) => voiceLang(v) === code;
 
 /** Voices ElevenLabs describes as story narrators: the best fit for bedtime stories. */
 const storyteller = (v: ElevenLabsVoice) => /narrative|story/i.test(`${v.labels?.use_case ?? ""} ${v.labels?.descriptive ?? ""} ${v.name}`);
@@ -758,6 +761,19 @@ function ElevenLabsVoices({ storyId, overview, reload }: { storyId: number; over
     };
 
     const pickIds = new Set(libraryPicks.map((p) => p.id));
+    /** The language a picked voice is made for, when we know it (account voice label or favourite list). */
+    const langOfVoice = (id: string): string | null => {
+        const v = voices.find((x) => x.voice_id === id);
+        if (v) return voiceLang(v);
+        return libraryPicks.find((p) => p.id === id)?.lang?.toLowerCase() ?? null;
+    };
+    const nameOfVoice = (id: string) => voices.find((x) => x.voice_id === id)?.name ?? libraryPicks.find((p) => p.id === id)?.name ?? id;
+    /** Languages whose picked voice was made for another language: those can't be saved. */
+    const wrongLanguage = spoken.filter((l) => {
+        const id = picks[l.code];
+        const lang = id ? langOfVoice(id) : null;
+        return !!lang && lang !== l.code;
+    });
 
     return (
         <div className="space-y-4 border-t border-[#EFEBF4] pt-4">
@@ -783,15 +799,17 @@ function ElevenLabsVoices({ storyId, overview, reload }: { storyId: number; over
             <div className="overflow-hidden rounded-[16px] border border-[#E8E4EF]">
                 {spoken.map((l) => {
                     const voiceId = picks[l.code] ?? "";
-                    const native = l.is_source ? [] : voices.filter((v) => speaks(v, l.code) && !pickIds.has(v.voice_id));
-                    const tellers = voices.filter((v) => !native.includes(v) && !pickIds.has(v.voice_id) && storyteller(v));
-                    const rest = voices.filter((v) => !native.includes(v) && !pickIds.has(v.voice_id) && !storyteller(v));
+                    // Only voices made for this language: an English voice never reads German, a German one never Arabic.
+                    const native = voices
+                        .filter((v) => speaks(v, l.code) && !pickIds.has(v.voice_id))
+                        .sort((x, y) => Number(storyteller(y)) - Number(storyteller(x)));
                     const picksHere = [
                         ...libraryPicks.filter((p) => p.lang === l.code && p.id === recommendedDefault(l.code)),
                         ...libraryPicks.filter((p) => p.lang === l.code && p.id !== recommendedDefault(l.code)),
-                        ...libraryPicks.filter((p) => p.lang !== l.code),
                     ];
-                    const known = voices.some((v) => v.voice_id === voiceId) || pickIds.has(voiceId);
+                    const offered = native.some((v) => v.voice_id === voiceId) || picksHere.some((p) => p.id === voiceId);
+                    const pickedLang = voiceId ? langOfVoice(voiceId) : null;
+                    const wrong = !!pickedLang && pickedLang !== l.code;
                     const a = l.audio;
                     const ready = l.is_source || (l.accepted_current && !l.out_of_date);
                     return (
@@ -806,12 +824,21 @@ function ElevenLabsVoices({ storyId, overview, reload }: { storyId: number; over
                                         className="et-select !min-h-[38px] !py-1.5 text-[13.5px]"
                                     >
                                         <option value="">Free voice only</option>
-                                        {!known && voiceId && <option value={voiceId}>{voiceId}</option>}
+                                        {!offered && voiceId && (
+                                            <option value={voiceId}>
+                                                ⚠ {nameOfVoice(voiceId)} · {wrong ? `${pickedLang!.toUpperCase()} voice, wrong language` : "language not checked"}
+                                            </option>
+                                        )}
+                                        {!picksHere.length && !native.length && (
+                                            <option value="" disabled>
+                                                No {l.name} voice yet: add one in ElevenLabs
+                                            </option>
+                                        )}
                                         {picksHere.length > 0 && (
-                                            <optgroup label="★ Favourites for kids">
+                                            <optgroup label={`★ Favourites for kids · ${l.name}`}>
                                                 {picksHere.map((p) => (
                                                     <option key={`pick-${p.id}`} value={p.id}>
-                                                        {p.id === recommendedDefault(l.code) ? "Best: " : p.lang === l.code ? "★ " : ""}
+                                                        {p.id === recommendedDefault(l.code) ? "Best: " : "★ "}
                                                         {p.name} ({[p.lang?.toUpperCase(), p.gender, p.age].filter(Boolean).join(", ")})
                                                         {!isRecommended(p.id) ? " · your pick" : ""}
                                                     </option>
@@ -827,25 +854,12 @@ function ElevenLabsVoices({ storyId, overview, reload }: { storyId: number; over
                                                 ))}
                                             </optgroup>
                                         )}
-                                        {tellers.length > 0 && (
-                                            <optgroup label="Storytellers">
-                                                {tellers.map((v) => (
-                                                    <option key={v.voice_id} value={v.voice_id}>
-                                                        {voiceLabel(v)}
-                                                    </option>
-                                                ))}
-                                            </optgroup>
-                                        )}
-                                        {rest.length > 0 && (
-                                            <optgroup label="Other voices">
-                                                {rest.map((v) => (
-                                                    <option key={v.voice_id} value={v.voice_id}>
-                                                        {voiceLabel(v)}
-                                                    </option>
-                                                ))}
-                                            </optgroup>
-                                        )}
                                     </select>
+                                    {wrong && (
+                                        <p className="mt-1 text-[12.5px] font-medium text-[#C8324A]">
+                                            {nameOfVoice(voiceId)} is a {pickedLang!.toUpperCase()} voice. Pick a voice made for {l.name}.
+                                        </p>
+                                    )}
                                 </div>
                                 <button
                                     type="button"
@@ -897,7 +911,8 @@ function ElevenLabsVoices({ storyId, overview, reload }: { storyId: number; over
                     <button
                         type="button"
                         onClick={saveVoices}
-                        disabled={saving}
+                        disabled={saving || wrongLanguage.length > 0}
+                        title={wrongLanguage.length ? `Fix the voice for ${wrongLanguage.map((l) => l.name).join(", ")} first` : undefined}
                         className="et-btn et-btn-primary"
                     >
                         {saving && <Loader2 size={14} className="animate-spin" />}

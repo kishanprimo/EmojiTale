@@ -25,6 +25,8 @@ import StudioLink from "./StudioLink";
 import StoryVoicePreview from "./StoryVoicePreview";
 import { getLanguages } from "@/store/slices/LanguageSlices/languageThunk";
 import { PageHeader, EmptyState } from "@/components/ui/kit";
+import Link from "next/link";
+import { costsApi, StoryCost, usd } from "@/lib/costsApi";
 
 const sortedMedia = (story: AdminStoryItem) =>
     [...story.media].sort((a, b) => a.sort_order - b.sort_order);
@@ -43,6 +45,17 @@ export default function AllAdminStory() {
     const [modalPageIndex, setModalPageIndex] = useState(0);
     const [deleteId, setDeleteId] = useState<number | null>(null);
     const [deleteLoading, setDeleteLoading] = useState(false);
+    /** AI spend per story on this page, by id (admin-only endpoint; the app never sees it). */
+    const [costs, setCosts] = useState<Record<number, StoryCost>>({});
+    const storyIds = stories.map((s) => s.adminstory_id).join(",");
+
+    useEffect(() => {
+        if (!storyIds) return;
+        costsApi
+            .storyCosts(storyIds.split(",").map(Number))
+            .then((rows) => setCosts(Object.fromEntries(rows.map((c) => [c.adminstory_id, c]))))
+            .catch(() => undefined);
+    }, [storyIds]);
 
 
  useEffect(() => {
@@ -158,6 +171,7 @@ useEffect(() => {
                                     { label: "Status" },
                                      { label: "Pro only" },
                                     { label: "Created" },
+                                    { label: "AI cost" },
                                     { label: "Actions", className: "text-center" },
                                 ]}
                             />
@@ -241,6 +255,9 @@ useEffect(() => {
                                                         time={new Date(story.createdAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
                                                     />
                                                 </td>
+                                                <td className="whitespace-nowrap">
+                                                    <StoryCostCell cost={costs[story.adminstory_id]} id={story.adminstory_id} />
+                                                </td>
                                                 <td className="text-center">
                                                     <Action
                                                         showView
@@ -256,7 +273,7 @@ useEffect(() => {
                                     })
                                 ) : (
                                     <tr>
-                                        <td colSpan={10} className="!p-0">
+                                        <td colSpan={11} className="!p-0">
                                             <EmptyState
                                                 icon={<SearchX size={24} />}
                                                 title="No stories in the library yet"
@@ -410,5 +427,29 @@ useEffect(() => {
                 />
             )}
         </DashboardLayout>
+    );
+}
+
+/** Total AI spend of one library story, split into writing / languages / voice. */
+function StoryCostCell({ cost, id }: { cost?: StoryCost; id: number }) {
+    if (!cost) return <span className="text-[#A6A0B5]">…</span>;
+    const parts = [
+        ["Writing", cost.writing_usd],
+        ["Languages", cost.languages_usd],
+        ["Voice", cost.voice_usd],
+        ["Other", cost.other_usd],
+    ].filter(([, v]) => (v as number) > 0) as [string, number][];
+    return (
+        <div title="AI spend recorded for this story since 10 Dec 2026, plus its Write with AI draft. Earlier translation and voice spend was not linked to stories.">
+            <p className="font-semibold tabular-nums text-[#221A30]">{usd(cost.total_usd)}</p>
+            {parts.length > 0 && (
+                <p className="text-[12px] tabular-nums text-[#8A8399]">{parts.map(([k, v]) => `${k} ${usd(v)}`).join(" · ")}</p>
+            )}
+            {cost.calls > 0 && (
+                <Link href={`/costs?tab=log&adminstory_id=${id}`} className="text-[12.5px] font-semibold text-[#6A3DB0] hover:underline">
+                    {cost.calls} calls →
+                </Link>
+            )}
+        </div>
     );
 }

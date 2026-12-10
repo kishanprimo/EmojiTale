@@ -14,6 +14,7 @@ export default function LogTab() {
     const params = useSearchParams();
     const userId = Number(params.get("user_id")) || undefined;
     const adminId = Number(params.get("admin_id")) || undefined;
+    const storyId = Number(params.get("adminstory_id")) || undefined;
     const sourceParam = params.get("source");
     const source = sourceParam && sourceParam in SOURCE_LABELS ? (sourceParam as CostSource) : undefined;
     const setSource = (s: string) => router.replace(`/costs?tab=log${s ? `&source=${s}` : ""}`);
@@ -21,16 +22,16 @@ export default function LogTab() {
     const [provider, setProvider] = useState("");
     const [page, setPage] = useState(1);
     // Keyed by the query it answers, so changing a filter shows the skeleton.
-    const query = JSON.stringify({ page, feature, provider, userId, adminId, source });
+    const query = JSON.stringify({ page, feature, provider, userId, adminId, source, storyId });
     const [result, setResult] = useState<{ query: string; data: { rows: CostLogRow[]; total: number; total_cost_usd?: number } } | null>(null);
     const data = result?.query === query ? result.data : null;
 
     useEffect(() => {
         costsApi
-            .logs({ page, limit: LIMIT, feature: feature || undefined, provider: provider || undefined, user_id: userId, admin_id: adminId, source })
-            .then((d) => setResult({ query: JSON.stringify({ page, feature, provider, userId, adminId, source }), data: d }))
+            .logs({ page, limit: LIMIT, feature: feature || undefined, provider: provider || undefined, user_id: userId, admin_id: adminId, source, adminstory_id: storyId })
+            .then((d) => setResult({ query: JSON.stringify({ page, feature, provider, userId, adminId, source, storyId }), data: d }))
             .catch((e) => toast.error(apiError(e)));
-    }, [page, feature, provider, userId, adminId, source]);
+    }, [page, feature, provider, userId, adminId, source, storyId]);
 
     const pages = data ? Math.max(1, Math.ceil(data.total / LIMIT)) : 1;
 
@@ -62,6 +63,11 @@ export default function LogTab() {
                 {adminId && (
                     <button onClick={() => router.replace("/costs?tab=log&source=admin")} aria-label={`Clear admin #${adminId} filter`} className="inline-flex items-center gap-1.5 rounded-full bg-[#F1ECFA] px-3 py-1.5 text-[13px] font-semibold text-[#552F92] transition hover:bg-[#E7DCF7]">
                         Admin #{adminId} <X size={14} aria-hidden />
+                    </button>
+                )}
+                {storyId && (
+                    <button onClick={() => router.replace("/costs?tab=log")} aria-label={`Clear story #${storyId} filter`} className="inline-flex items-center gap-1.5 rounded-full bg-[#F1ECFA] px-3 py-1.5 text-[13px] font-semibold text-[#552F92] transition hover:bg-[#E7DCF7]">
+                        Story #{storyId} <X size={14} aria-hidden />
                     </button>
                 )}
                 {userId && (
