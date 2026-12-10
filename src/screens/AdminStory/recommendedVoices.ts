@@ -53,6 +53,15 @@ export const RECOMMENDED_VOICES: RecommendedVoice[] = [
         "default": true
     },
     {
+        "id": "1C5CusbygKaJF7SwzOI0",
+        "name": "Maya June - Bedtime Comfort",
+        "lang": "en",
+        "gender": "female",
+        "age": "middle aged",
+        "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/69f9e625046448fd8551a9a4e2d85d43/voices/1C5CusbygKaJF7SwzOI0/UJfIhlWdbK5SG7mT2Y4O.mp3",
+        "default": false
+    },
+    {
         "id": "ocZQ262SsZb9RIxcQBOj",
         "name": "Lulu Lolipop - High-Pitched and Bubbly",
         "lang": "en",
