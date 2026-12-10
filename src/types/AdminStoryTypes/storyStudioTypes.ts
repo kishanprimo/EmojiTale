@@ -60,6 +60,8 @@ export interface StudioOverview {
     is_active: boolean;
     pages: { storymedia_id: number; image: string; text: string }[];
     provider: "openai" | "elevenlabs";
+    /** The free voice is being recorded right now (missing on older servers). */
+    free_voice_running?: boolean;
     configured: boolean;
     model: string;
     languages: StudioLanguage[];

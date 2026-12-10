@@ -196,7 +196,10 @@ export default function StoryStudio({ id }: { id: number }) {
         (l) =>
             l.status === "translating" ||
             l.audio?.status === "generating" ||
-            (overview.provider === "openai" && l.free_audio.total > 0 && l.free_audio.ready < l.free_audio.total)
+            (overview.provider === "openai" &&
+                l.free_audio.total > 0 &&
+                l.free_audio.ready < l.free_audio.total &&
+                overview.free_voice_running !== false)
     );
     useEffect(() => {
         if (!busy) return;
@@ -614,8 +617,25 @@ function LanguageEditor({ storyId, lang, reload }: { storyId: number; lang: Stud
 
 function AudioSection({ storyId, overview, reload }: { storyId: number; overview: StudioOverview; reload: () => Promise<void> }) {
     const [switching, setSwitching] = useState(false);
+    const [resuming, setResuming] = useState(false);
     const eleven = overview.provider === "elevenlabs";
     const spoken = overview.languages.filter((l) => l.selected);
+    // Older servers don't say; then "unfinished" is shown as in progress, as before.
+    const recording = overview.free_voice_running !== false;
+    const unfinished = spoken.some((l) => l.free_audio.ready < l.free_audio.total);
+
+    const resumeFreeVoice = async () => {
+        setResuming(true);
+        try {
+            await api.post(`/admin-story/${storyId}/studio/free-voice`);
+            toast.success("Free voice recording started");
+            await reload();
+        } catch (error) {
+            toast.error(errorMessage(error, "Could not start the free voice"));
+        } finally {
+            setResuming(false);
+        }
+    };
 
     const setProvider = async (provider: "openai" | "elevenlabs") => {
         if (provider === overview.provider) return;
@@ -667,13 +687,26 @@ function AudioSection({ storyId, overview, reload }: { storyId: number; overview
             </div>
 
             <div className="flex flex-wrap gap-2">
-                {spoken.map((l) => (
-                    <Badge key={l.code} tone={l.free_audio.ready >= l.free_audio.total ? "green" : "blue"}>
-                        {l.free_audio.ready < l.free_audio.total && <Loader2 size={11} className="animate-spin" />}
-                        {l.name}: free voice {l.free_audio.ready}/{l.free_audio.total}
-                    </Badge>
-                ))}
+                {spoken.map((l) => {
+                    const done = l.free_audio.ready >= l.free_audio.total;
+                    return (
+                        <Badge key={l.code} tone={done ? "green" : recording ? "blue" : "amber"}>
+                            {!done && recording && <Loader2 size={11} className="animate-spin" />}
+                            {l.name}: free voice {l.free_audio.ready}/{l.free_audio.total}
+                            {!done && !recording && " · paused"}
+                        </Badge>
+                    );
+                })}
             </div>
+            {unfinished && !recording && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[#F3DDB0] bg-[#FFF8EA] px-4 py-3 text-[13px] text-[#5E3C00]">
+                    <span>The free voice stopped before every page was recorded (for example the server restarted). Pick it up where it left off.</span>
+                    <button type="button" onClick={resumeFreeVoice} disabled={resuming} className="et-btn et-btn-sm et-btn-primary">
+                        {resuming ? <Loader2 size={14} className="animate-spin" /> : <RotateCcw size={14} />}
+                        Resume free voice
+                    </button>
+                </div>
+            )}
 
             {eleven && <ElevenLabsVoices storyId={storyId} overview={overview} reload={reload} />}
             </div>
