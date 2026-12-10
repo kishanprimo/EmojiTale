@@ -9,6 +9,10 @@ export type Billing = "one_time" | "monthly" | "yearly";
 export interface CostSummary {
     from: string;
     to: string;
+    /** The source every AI figure is limited to; null = everyone. */
+    source: CostSource | null;
+    /** All AI spend in the range, whatever the source filter. */
+    everyone_metered_usd: number;
     metered_usd: number;
     fixed_usd: number;
     total_usd: number;
@@ -32,6 +36,9 @@ export interface CostSummary {
 export interface MonthCost {
     month: string;
     metered_usd: number;
+    app_usd: number;
+    admin_usd: number;
+    system_usd: number;
     fixed_usd: number;
     total_usd: number;
 }
@@ -80,10 +87,11 @@ export interface CostLogRow {
 const data = <T,>(p: Promise<{ data: { data: T } }>) => p.then((r) => r.data.data);
 
 export const costsApi = {
-    summary: (from: string, to: string) => data<CostSummary>(axios.get("/admin/costs/summary", { params: { from, to } })),
+    summary: (from: string, to: string, source?: CostSource) =>
+        data<CostSummary>(axios.get("/admin/costs/summary", { params: { from, to, ...(source ? { source } : {}) } })),
     monthly: (months = 12) => data<MonthCost[]>(axios.get("/admin/costs/monthly", { params: { months } })),
     logs: (params: { page: number; limit: number; feature?: string; provider?: string; user_id?: number; admin_id?: number; source?: CostSource }) =>
-        data<{ rows: CostLogRow[]; total: number; page: number; limit: number }>(axios.get("/admin/costs/logs", { params })),
+        data<{ rows: CostLogRow[]; total: number; total_cost_usd: number; page: number; limit: number }>(axios.get("/admin/costs/logs", { params })),
     rates: () => data<CostRate[]>(axios.get("/admin/costs/rates")),
     saveRate: (id: number | null, body: Partial<CostRate>) =>
         data<CostRate>(id ? axios.put(`/admin/costs/rates/${id}`, body) : axios.post("/admin/costs/rates", body)),

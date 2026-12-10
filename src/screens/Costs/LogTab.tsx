@@ -22,7 +22,7 @@ export default function LogTab() {
     const [page, setPage] = useState(1);
     // Keyed by the query it answers, so changing a filter shows the skeleton.
     const query = JSON.stringify({ page, feature, provider, userId, adminId, source });
-    const [result, setResult] = useState<{ query: string; data: { rows: CostLogRow[]; total: number } } | null>(null);
+    const [result, setResult] = useState<{ query: string; data: { rows: CostLogRow[]; total: number; total_cost_usd?: number } } | null>(null);
     const data = result?.query === query ? result.data : null;
 
     useEffect(() => {
@@ -69,7 +69,21 @@ export default function LogTab() {
                         User #{userId} <X size={14} aria-hidden />
                     </button>
                 )}
-                <span className="ml-auto text-[13.5px] tabular-nums text-[#6C6580]">{data ? `${data.total.toLocaleString()} calls` : ""}</span>
+                <span className="ml-auto text-[13.5px] tabular-nums text-[#6C6580]">
+                    {data ? (
+                        <>
+                            {data.total.toLocaleString()} calls
+                            {data.total_cost_usd !== undefined && (
+                                <>
+                                    {" · "}
+                                    <b className="text-[#221A30]">{usd(data.total_cost_usd)}</b> total for this filter (all time)
+                                </>
+                            )}
+                        </>
+                    ) : (
+                        ""
+                    )}
+                </span>
             </div>
 
             <div className="et-panel overflow-x-auto">

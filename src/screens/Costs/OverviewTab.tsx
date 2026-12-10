@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { AlertTriangle } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { apiError, CostSummary, costsApi, EXPENSE_CATEGORIES, featureLabel, isoDay, MonthCost, SOURCE_LABELS, units, usd } from "@/lib/costsApi";
+import { apiError, CostSource, CostSummary, costsApi, EXPENSE_CATEGORIES, featureLabel, isoDay, MonthCost, SOURCE_LABELS, units, usd } from "@/lib/costsApi";
 
 const RANGES = [
     { key: "7", label: "Last 7 days" },
@@ -28,22 +29,33 @@ const rangeDates = (key: string) => {
     return { from: isoDay(new Date(today.getTime() - (Number(key) - 1) * 86_400_000)), to: isoDay(today) };
 };
 
-const AI = "#7C4DBE";
+const SOURCES = Object.keys(SOURCE_LABELS) as CostSource[];
 const SOURCE_COLORS = { app: "#7C4DBE", admin: "#2563EB", system: "#14B8A6" } as const;
 const FIXED = "#A39DB3";
 const CARD = "et-panel p-[22px]";
 const tooltipUsd = (v: unknown) => usd(Number(v));
 
 export default function OverviewTab() {
+    const router = useRouter();
+    const params = useSearchParams();
+    const sourceParam = params.get("source");
+    /** Everyone, or one source: every AI figure below follows it. */
+    const source = sourceParam && sourceParam in SOURCE_LABELS ? (sourceParam as CostSource) : undefined;
+    const setSource = (s?: CostSource) => router.replace(`/costs?tab=overview${s ? `&source=${s}` : ""}`, { scroll: false });
     const [range, setRange] = useState<string>("30");
-    const [result, setResult] = useState<{ range: string; data: CostSummary } | null>(null);
+    const key = `${range}|${source ?? ""}`;
+    const [result, setResult] = useState<{ key: string; data: CostSummary } | null>(null);
     const [months, setMonths] = useState<MonthCost[] | null>(null);
-    const data = result?.range === range ? result.data : null;
+    const data = result?.key === key ? result.data : null;
+    const who = source ? SOURCE_LABELS[source].label : "Everyone";
 
     useEffect(() => {
         const { from, to } = rangeDates(range);
-        costsApi.summary(from, to).then((d) => setResult({ range, data: d })).catch((e) => toast.error(apiError(e)));
-    }, [range]);
+        costsApi
+            .summary(from, to, source)
+            .then((d) => setResult({ key: `${range}|${source ?? ""}`, data: d }))
+            .catch((e) => toast.error(apiError(e)));
+    }, [range, source]);
 
     useEffect(() => {
         costsApi.monthly(12).then(setMonths).catch((e) => toast.error(apiError(e)));
@@ -52,7 +64,21 @@ export default function OverviewTab() {
     return (
         <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-[13.5px] tabular-nums text-[#6C6580]">{data ? `${data.from} → ${data.to} (UTC)` : " "}</p>
+                <div className="et-tabs overflow-x-auto" role="tablist" aria-label="Whose costs to show">
+                    {[undefined, ...SOURCES].map((s) => (
+                        <button
+                            key={s ?? "everyone"}
+                            role="tab"
+                            aria-selected={source === s}
+                            data-active={source === s}
+                            onClick={() => setSource(s)}
+                            className="et-tab inline-flex items-center gap-2 whitespace-nowrap"
+                        >
+                            {s && <span className="h-2 w-2 rounded-full" style={{ background: SOURCE_COLORS[s] }} aria-hidden />}
+                            {s ? SOURCE_LABELS[s].label : "Everyone"}
+                        </button>
+                    ))}
+                </div>
                 <select value={range} onChange={(e) => setRange(e.target.value)} aria-label="Date range" className="et-select w-auto min-w-[180px]">
                     {RANGES.map((r) => (
                         <option key={r.key} value={r.key}>
@@ -61,6 +87,10 @@ export default function OverviewTab() {
                     ))}
                 </select>
             </div>
+
+            <p className="-mt-3 text-[13.5px] tabular-nums text-[#6C6580]">
+                {data ? `${data.from} → ${data.to} (UTC) · showing ${source ? `${who} only (AI usage; fixed costs are in Everyone)` : "everyone, AI usage + fixed costs"}` : " "}
+            </p>
 
             {!data ? (
                 <div className="h-64 animate-pulse rounded-[20px] bg-[#EFEBF5]" />
@@ -80,23 +110,43 @@ export default function OverviewTab() {
                     )}
 
                     <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-                        <Stat label="Total cost" value={usd(data.total_usd)} strong />
-                        <Stat label="AI & API usage" value={usd(data.metered_usd)} sub={`${data.calls.toLocaleString()} calls`} />
-                        <Stat label="Fixed costs" value={usd(data.fixed_usd)} sub="server, stores, tools…" />
-                        <Stat label="AI cost per new story" value={usd(data.story_cost_per_story)} sub={`${data.stories_created.toLocaleString()} stories made`} />
+                        {source ? (
+                            <>
+                                <Stat label={`${who}: AI cost`} value={usd(data.metered_usd)} sub={`${data.calls.toLocaleString()} calls`} strong />
+                                <Stat
+                                    label="Share of all AI cost"
+                                    value={data.everyone_metered_usd ? `${Math.round((data.metered_usd / data.everyone_metered_usd) * 100)}%` : "—"}
+                                    sub={`of ${usd(data.everyone_metered_usd)} for everyone`}
+                                />
+                                <Stat label="Everyone: total cost" value={usd(data.everyone_metered_usd + data.fixed_usd)} sub="all AI usage + fixed costs" />
+                            </>
+                        ) : (
+                            <>
+                                <Stat label="Total cost" value={usd(data.total_usd)} sub="AI usage + fixed costs" strong />
+                                <Stat label="AI & API usage" value={usd(data.metered_usd)} sub={`${data.calls.toLocaleString()} calls · app + admin + background`} />
+                                <Stat label="Fixed costs" value={usd(data.fixed_usd)} sub="server, stores, tools…" />
+                            </>
+                        )}
+                        {(!source || source === "app") && (
+                            <>
+                                <Stat label="AI cost per new story" value={usd(data.story_cost_per_story)} sub={`${data.stories_created.toLocaleString()} stories made`} />
                         <Stat label="AI cost per active user" value={usd(data.cost_per_active_user)} sub={`${data.active_users.toLocaleString()} users made calls`} />
+                            </>
+                        )}
                     </div>
 
                     <div className={CARD}>
                         <h3 className="et-section-title">Who spent the AI money</h3>
-                        <p className="et-section-sub mb-4">Every AI call is linked to whoever caused it. Open one to see its calls.</p>
+                        <p className="et-section-sub mb-4">
+                            Every AI call is linked to whoever caused it. The three add up to {usd(data.everyone_metered_usd)}. Pick one to show only its costs on this page.
+                        </p>
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                             {(data.by_source ?? []).map((s) => (
-                                <Link
+                                <div
                                     key={s.source}
-                                    href={`/costs?tab=log&source=${s.source}`}
-                                    className="rounded-[14px] border border-[#E8E4EF] bg-[#FCFBFE] p-4 transition hover:border-[#C9BFDB] hover:bg-white"
+                                    className={`rounded-[14px] border p-4 transition ${source === s.source ? "border-[#B9A3E0] bg-[#F6F1FD]" : "border-[#E8E4EF] bg-[#FCFBFE] hover:border-[#C9BFDB] hover:bg-white"}`}
                                 >
+                                    <button onClick={() => setSource(source === s.source ? undefined : s.source)} className="block w-full text-left" aria-pressed={source === s.source}>
                                     <div className="flex items-center gap-2">
                                         <span className="h-2.5 w-2.5 rounded-full" style={{ background: SOURCE_COLORS[s.source] }} />
                                         <p className="text-[14px] font-semibold text-[#221A30]">{SOURCE_LABELS[s.source].label}</p>
@@ -104,17 +154,21 @@ export default function OverviewTab() {
                                     <p className="mt-2 font-[family-name:var(--font-display)] text-2xl font-semibold tabular-nums text-[#221A30]">{usd(s.cost_usd)}</p>
                                     <p className="text-[12.5px] tabular-nums text-[#6C6580]">
                                         {s.calls.toLocaleString()} calls
-                                        {data.metered_usd ? ` · ${Math.round((s.cost_usd / data.metered_usd) * 100)}% of AI cost` : ""}
+                                        {data.everyone_metered_usd ? ` · ${Math.round((s.cost_usd / data.everyone_metered_usd) * 100)}% of AI cost` : ""}
                                     </p>
                                     <p className="mt-1 text-[12.5px] text-[#8A8399]">{SOURCE_LABELS[s.source].hint}</p>
-                                </Link>
+                                    </button>
+                                    <Link href={`/costs?tab=log&source=${s.source}`} className="mt-2 inline-block text-[13px] font-semibold text-[#6A3DB0] hover:underline">
+                                        See every call →
+                                    </Link>
+                                </div>
                             ))}
                         </div>
                     </div>
 
                     <div className={CARD}>
                         <h3 className="et-section-title">Cost per day</h3>
-                        <p className="et-section-sub mb-4">AI usage split by who caused it, with fixed costs spread across the days.</p>
+                        <p className="et-section-sub mb-4">{source ? `${who} AI usage only.` : "AI usage split by who caused it, with fixed costs spread across the days."}</p>
                         <ResponsiveContainer width="100%" height={260}>
                             <BarChart data={data.daily}>
                                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -122,15 +176,15 @@ export default function OverviewTab() {
                                 <YAxis tick={{ fontSize: 12 }} tickFormatter={(v: number) => `$${v}`} width={56} />
                                 <Tooltip formatter={tooltipUsd} />
                                 <Legend />
-                                <Bar dataKey="app_usd" name="App users" stackId="c" fill={SOURCE_COLORS.app} />
-                                <Bar dataKey="admin_usd" name="Admin panel" stackId="c" fill={SOURCE_COLORS.admin} />
-                                <Bar dataKey="system_usd" name="Background jobs" stackId="c" fill={SOURCE_COLORS.system} />
-                                <Bar dataKey="fixed_usd" name="Fixed costs" stackId="c" fill={FIXED} radius={[4, 4, 0, 0]} />
+                                {SOURCES.filter((s) => !source || s === source).map((s) => (
+                                    <Bar key={s} dataKey={`${s}_usd`} name={SOURCE_LABELS[s].label} stackId="c" fill={SOURCE_COLORS[s]} />
+                                ))}
+                                {!source && <Bar dataKey="fixed_usd" name="Fixed costs" stackId="c" fill={FIXED} radius={[4, 4, 0, 0]} />}
                             </BarChart>
                         </ResponsiveContainer>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                    <div className={`grid grid-cols-1 gap-6 ${source ? "" : "lg:grid-cols-2"}`}>
                         <Table
                             title="Where the AI money goes"
                             head={["Feature", "Calls", "Cost", "Share"]}
@@ -141,7 +195,7 @@ export default function OverviewTab() {
                                 data.metered_usd ? `${Math.round((f.cost_usd / data.metered_usd) * 100)}%` : "—",
                             ])}
                         />
-                        <Table
+                        {!source && <Table
                             title="Fixed costs in this range"
                             head={["Expense", "Category", "Cost"]}
                             rows={data.fixed_by_expense.map((e) => [e.name, EXPENSE_CATEGORIES[e.category] ?? e.category, usd(e.cost_usd)])}
@@ -153,7 +207,7 @@ export default function OverviewTab() {
                                     </Link>
                                 </>
                             }
-                        />
+                        />}
                     </div>
 
                     <Table
@@ -171,7 +225,7 @@ export default function OverviewTab() {
                         ])}
                     />
 
-                    <Table
+                    {(!source || source === "admin") && <Table
                         title="Admin panel usage"
                         head={["Admin", "Calls", "Cost"]}
                         rows={(data.top_admins ?? []).map((a) => [
@@ -182,10 +236,10 @@ export default function OverviewTab() {
                             usd(a.cost_usd),
                         ])}
                         empty="No AI used from the admin panel in this range."
-                    />
+                    />}
 
-                    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                        <Table
+                    <div className={`grid grid-cols-1 gap-6 ${!source || source === "app" ? "lg:grid-cols-2" : ""}`}>
+                        {(!source || source === "app") && <Table
                             title="Most expensive app users"
                             head={["User", "Calls", "Cost"]}
                             rows={data.top_users.map((u) => [
@@ -195,7 +249,7 @@ export default function OverviewTab() {
                                 u.calls.toLocaleString(),
                                 usd(u.cost_usd),
                             ])}
-                        />
+                        />}
                         <Table
                             title="By API endpoint"
                             head={["Endpoint", "Calls", "Cost"]}
@@ -206,7 +260,8 @@ export default function OverviewTab() {
             )}
 
             <div className={CARD}>
-                <h3 className="et-section-title mb-4">Last 12 months</h3>
+                <h3 className="et-section-title">Last 12 months</h3>
+                <p className="et-section-sub mb-4">{source ? `${who} AI usage only.` : "AI usage by who caused it, plus fixed costs."}</p>
                 {!months ? (
                     <div className="h-56 animate-pulse rounded-[14px] bg-[#EFEBF5]" />
                 ) : (
@@ -217,8 +272,10 @@ export default function OverviewTab() {
                             <YAxis tick={{ fontSize: 12 }} tickFormatter={(v: number) => `$${v}`} width={56} />
                             <Tooltip formatter={tooltipUsd} />
                             <Legend />
-                            <Bar dataKey="metered_usd" name="AI & API usage" stackId="m" fill={AI} />
-                            <Bar dataKey="fixed_usd" name="Fixed costs" stackId="m" fill={FIXED} radius={[4, 4, 0, 0]} />
+                            {SOURCES.filter((s) => !source || s === source).map((s) => (
+                                <Bar key={s} dataKey={`${s}_usd`} name={SOURCE_LABELS[s].label} stackId="m" fill={SOURCE_COLORS[s]} />
+                            ))}
+                            {!source && <Bar dataKey="fixed_usd" name="Fixed costs" stackId="m" fill={FIXED} radius={[4, 4, 0, 0]} />}
                         </BarChart>
                     </ResponsiveContainer>
                 )}
