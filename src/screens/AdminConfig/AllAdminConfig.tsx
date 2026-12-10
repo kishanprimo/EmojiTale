@@ -5,7 +5,8 @@ import DashboardLayout from "@/layouts/DashboardLayout";
 import TableHeader from "@/components/common/TableHeader";
 import TableSkeleton from "@/components/common/TableSkeleton";
 import DateTime from "@/components/common/DateTime";
-import { Download, ChevronDown, SearchX, Pencil, Loader2 } from "lucide-react";
+import { Download, ChevronDown, SearchX, Pencil, Loader2, RefreshCw } from "lucide-react";
+import { PageHeader, EmptyState } from "@/components/ui/kit";
 import { useRouter } from "next/navigation";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -88,116 +89,124 @@ export default function AllAdminConfig() {
 
     return (
         <DashboardLayout>
-            <div className="px-4 sm:px-8 pt-4 pb-12 font-inter">
+            <div className="et-page">
 
                 {/* Header */}
-                <div className="relative mb-8 flex items-center justify-between">
-                    <h1 className="text-[28px] font-semibold text-[#101828] font-poppins">Admin Configurations</h1>
-                    <button
-                        onClick={handleSyncPlan}
-                        disabled={syncing}
-                        className="absolute left-1/2 flex -translate-x-1/2 cursor-pointer items-center gap-2 rounded-[10px] bg-[#7F56D9] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#6941C6] disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                        {syncing && <Loader2 size={16} className="animate-spin" />}
-                        {syncing ? "Syncing..." : "Update Plan"}
-                    </button>
-                    <div className="flex items-center gap-3">
-
-                        {/* Export */}
-                        <div className="relative shrink-0">
+                <PageHeader
+                    title="Admin configuration"
+                    description="Server settings the app reads at runtime. Each key holds one value; edit a row to change it."
+                    actions={
+                        <>
                             <button
-                                onClick={() => setExportOpen(!exportOpen)}
-                                className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
+                                onClick={handleSyncPlan}
+                                disabled={syncing}
+                                className="et-btn et-btn-soft"
                             >
-                                <Download size={18} />
-                                Export
-                                <ChevronDown size={16} className={`transition ${exportOpen ? "rotate-180" : ""}`} />
+                                {syncing ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} />}
+                                {syncing ? "Updating…" : "Update plans from RevenueCat"}
                             </button>
-                            {exportOpen && (
-                                <div className="absolute right-0 z-50 mt-2 w-40 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
-                                    <button
-                                        onClick={() => { handleExportPDF(); setExportOpen(false); }}
-                                        className="w-full px-4 py-3 text-left text-sm font-medium text-[#344054] transition-colors hover:bg-gray-50 hover:text-[#101828]"
-                                    >
-                                        Export as PDF
-                                    </button>
-                                    <button
-                                        onClick={() => { handleExportCSV(); setExportOpen(false); }}
-                                        className="w-full border-t border-gray-100 px-4 py-3 text-left text-sm font-medium text-[#344054] transition-colors hover:bg-gray-50 hover:text-[#101828]"
-                                    >
-                                        Export as CSV
-                                    </button>
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                </div>
+
+                            {/* Export */}
+                            <div className="relative shrink-0">
+                                <button
+                                    type="button"
+                                    onClick={() => setExportOpen(!exportOpen)}
+                                    aria-haspopup="menu"
+                                    aria-expanded={exportOpen}
+                                    className="et-btn et-btn-secondary"
+                                >
+                                    <Download size={17} />
+                                    Export
+                                    <ChevronDown size={16} className={`transition ${exportOpen ? "rotate-180" : ""}`} />
+                                </button>
+                                {exportOpen && (
+                                    <div className="absolute right-0 z-50 mt-2 w-44 overflow-hidden rounded-xl border border-[#E8E4EF] bg-white py-1 shadow-[0_12px_32px_-12px_rgba(34,26,48,0.25)]">
+                                        <button
+                                            onClick={() => { handleExportPDF(); setExportOpen(false); }}
+                                            className="w-full px-4 py-2.5 text-left text-sm font-medium text-[#3E3650] transition-colors hover:bg-[#F6F2FC] hover:text-[#221A30]"
+                                        >
+                                            Export as PDF
+                                        </button>
+                                        <button
+                                            onClick={() => { handleExportCSV(); setExportOpen(false); }}
+                                            className="w-full px-4 py-2.5 text-left text-sm font-medium text-[#3E3650] transition-colors hover:bg-[#F6F2FC] hover:text-[#221A30]"
+                                        >
+                                            Export as CSV
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+                        </>
+                    }
+                />
 
                 {/* Table */}
-                <div className="mt-7 overflow-hidden rounded-[10px] border border-gray-200 bg-white">
+                <div className="et-panel overflow-hidden">
                     <div className="w-full overflow-x-auto">
-                        <table className="min-w-[900px] w-full border-collapse text-left">
+                        <table className="et-table min-w-[900px]">
                             <TableHeader
                                 columns={[
                                     { label: "ID" },
-                                    { label: "Key" },
+                                    { label: "Setting" },
                                     { label: "Value" },
-                                    { label: "Description" },
-                                    { label: "Created At" },
-                                    { label: "Updated At" },
-                                    { label: "Action" },
+                                    { label: "Created" },
+                                    { label: "Updated" },
+                                    { label: "Edit", className: "text-right" },
                                 ]}
                             />
-                            <tbody className="divide-y divide-gray-100">
+                            <tbody>
                                 {loading ? (
                                     <TableSkeleton rows={5} />
                                 ) : configs.length > 0 ? (
                                     configs.map((config) => (
-                                        <tr key={config.config_id} className="transition-all duration-200 hover:bg-[#F9FAFB]">
-                                            <td className="px-6 py-4 text-sm font-semibold text-[#101828]">
-                                                #{config.config_id}
+                                        <tr key={config.config_id}>
+                                            <td className="align-top">
+                                                <span className="et-id">#{config.config_id}</span>
                                             </td>
-                                            <td className="px-6 py-4 text-sm font-medium text-[#101828]">
-                                                {config.key}
+                                            <td className="max-w-[380px] align-top">
+                                                <code className="font-mono text-[13px] font-semibold text-[#221A30] break-all">{config.key}</code>
+                                                {config.description ? (
+                                                    <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-[#7A7389]">{config.description}</p>
+                                                ) : null}
                                             </td>
-                                            <td className="px-6 py-4 text-sm text-[#475467]">
-                                                {config.value}
+                                            <td className="max-w-[280px] align-top">
+                                                <span className="inline-block max-w-full break-all rounded-[10px] border border-[#E8E4EF] bg-[#FAF8FC] px-2.5 py-1 font-mono text-[13px] font-medium tabular-nums text-[#3E3650]">
+                                                    {config.value}
+                                                </span>
                                             </td>
-                                            <td className="px-6 py-4 text-sm text-[#667085] max-w-[280px]">
-                                                <p className="line-clamp-2">{config.description}</p>
-                                            </td>
-                                            <td className="px-6 py-4">
+                                            <td className="align-top">
                                                 <DateTime
                                                     date={new Date(config.createdAt).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
                                                     time={new Date(config.createdAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
                                                 />
                                             </td>
-                                            <td className="px-6 py-4">
+                                            <td className="align-top">
                                                 <DateTime
                                                     date={new Date(config.updatedAt).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
                                                     time={new Date(config.updatedAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
                                                 />
                                             </td>
-                                            <td className="px-6 py-4">
-                                                <button
-                                                    onClick={() => router.push(`/admin-config/edit/${encodeURIComponent(config.key)}?value=${encodeURIComponent(config.value)}`)}
-                                                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-[#667085] transition-colors hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]"
-                                                >
-                                                    <Pencil size={14} />
-                                                </button>
+                                            <td className="align-top">
+                                                <div className="flex justify-end">
+                                                    <button
+                                                        onClick={() => router.push(`/admin-config/edit/${encodeURIComponent(config.key)}?value=${encodeURIComponent(config.value)}`)}
+                                                        aria-label={`Edit ${config.key}`}
+                                                        className="et-icon-btn"
+                                                    >
+                                                        <Pencil size={16} />
+                                                    </button>
+                                                </div>
                                             </td>
                                         </tr>
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan={7} className="py-20">
-                                            <div className="flex flex-col items-center justify-center">
-                                                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#EFF6FF]">
-                                                    <SearchX size={30} className="text-[#2563EB]" />
-                                                </div>
-                                                <h3 className="mt-5 text-xl font-semibold text-[#101828]">No Configs Found</h3>
-                                                <p className="mt-2 text-[15px] text-[#667085]">No configurations available.</p>
-                                            </div>
+                                        <td colSpan={6} className="!p-0">
+                                            <EmptyState
+                                                icon={<SearchX size={24} />}
+                                                title="No settings yet"
+                                                body="Settings appear here once the server creates them."
+                                            />
                                         </td>
                                     </tr>
                                 )}

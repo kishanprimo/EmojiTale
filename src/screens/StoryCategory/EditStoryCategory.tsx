@@ -5,6 +5,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { getStoryCategories } from "@/store/slices/StoryCategorySlices/storyCategoryThunk";
 import { useEffect } from "react";
 import StoryCategoryFormUpdate from "./StoryCategoryFormUpdate";
+import { PageHeader } from "@/components/ui/kit";
 
 interface Props {
     id: number;
@@ -22,12 +23,13 @@ export default function EditStoryCategory({ id }: Props) {
 
     return (
         <DashboardLayout>
-            <div className="p-6">
+            <div className="et-page">
+                <PageHeader title="Edit story category" description="Change the name, picture or any translation." />
                 {editItem ? (
                     <StoryCategoryFormUpdate editItem={editItem} />
                 ) : (
-                    <div className="bg-white border border-gray-200 rounded-[12px] flex items-center justify-center h-40">
-                        <p className="text-sm text-[#667085]">Loading category...</p>
+                    <div className="et-panel flex h-40 max-w-3xl items-center justify-center">
+                        <p className="text-sm text-[#6C6580]">Loading category...</p>
                     </div>
                 )}
             </div>

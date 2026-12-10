@@ -32,36 +32,44 @@ export default function SettingsTab() {
     };
 
     return (
-        <div className="max-w-xl rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
-            <h3 className="font-bold text-gray-900">How fast pets grow</h3>
-            <p className="mb-5 text-sm text-gray-500">
-                A pet is fed once a day when the child finishes or creates a story. The first story hatches the egg into a Baby. Set how many story days it takes to reach each next stage.
-            </p>
-            {!feeds ? (
-                <div className="h-24 animate-pulse rounded-xl bg-gray-100" />
-            ) : (
-                <div className="grid grid-cols-3 gap-4">
-                    {LABELS.map((label, i) => (
-                        <label key={label} className="block">
-                            <span className="text-sm font-semibold text-gray-700">{label} at</span>
-                            <div className="mt-1 flex items-center gap-2">
-                                <input
-                                    type="number"
-                                    min={2}
-                                    value={feeds[i]}
-                                    onChange={(e) => setFeeds(feeds.map((v, j) => (j === i ? Number(e.target.value) : v)))}
-                                    className="w-full rounded-xl border border-gray-200 px-3 py-2.5"
-                                />
-                                <span className="text-xs text-gray-500">days</span>
-                            </div>
-                        </label>
-                    ))}
+        <section className="et-panel max-w-2xl">
+            <div className="et-panel-head">
+                <div>
+                    <h2 className="et-section-title">How fast pets grow</h2>
+                    <p className="et-section-sub max-w-[60ch]">
+                        A pet is fed once a day when the child finishes or creates a story. The first story hatches the egg into a Baby. Set how many story days it takes to reach each next stage.
+                    </p>
                 </div>
-            )}
-            {feeds && !valid && <p className="mt-3 text-sm text-red-500">Each stage must need more days than the one before.</p>}
-            <Button className="mt-6" onClick={save} loading={saving} disabled={!valid}>
-                Save
-            </Button>
-        </div>
+            </div>
+            <div className="et-panel-body">
+                {!feeds ? (
+                    <div className="h-24 animate-pulse rounded-[14px] bg-[#EFEBF5]" />
+                ) : (
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                        {LABELS.map((label, i) => (
+                            <label key={label} className="et-well block p-4">
+                                <span className="et-label">{label} at</span>
+                                <div className="flex items-center gap-2">
+                                    <input
+                                        type="number"
+                                        min={2}
+                                        value={feeds[i]}
+                                        onChange={(e) => setFeeds(feeds.map((v, j) => (j === i ? Number(e.target.value) : v)))}
+                                        className="et-input"
+                                    />
+                                    <span className="text-[13px] text-[#6C6580]">days</span>
+                                </div>
+                            </label>
+                        ))}
+                    </div>
+                )}
+                {feeds && !valid && <p className="et-error mt-3">Each stage must need more days than the one before.</p>}
+            </div>
+            <div className="et-panel-foot">
+                <Button onClick={save} loading={saving} disabled={!valid} className="!w-auto px-6">
+                    Save
+                </Button>
+            </div>
+        </section>
     );
 }

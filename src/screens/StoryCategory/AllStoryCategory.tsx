@@ -18,6 +18,7 @@ import { deleteStoryCategory } from "@/store/slices/StoryCategorySlices/deleteSt
 import { toggleCategoryStatus } from "@/store/slices/StoryCategorySlices/storyCategorySlice";
 import { toast } from "react-hot-toast";
 import CategoriesDeleteModal from "@/components/common/CategoriesDeleteModal";
+import { EmptyState, PageHeader } from "@/components/ui/kit";
 
 export default function AllStoryCategory() {
     const dispatch = useAppDispatch();
@@ -63,21 +64,24 @@ export default function AllStoryCategory() {
 
     return (
         <DashboardLayout>
-            <div className="px-4 sm:px-8 pt-4 pb-12 font-inter">
+            <div className="et-page">
 
-                <div className="mb-8 flex items-center justify-between">
-                    <h1 className="text-[28px] font-semibold text-[#101828] font-poppins">Story Categories</h1>
-                    <button
-                        onClick={() => router.push("/story-category/add")}
-                        className="flex items-center gap-2 rounded-[10px] bg-[#2563EB] hover:bg-[#1D4ED8] px-4 py-2.5 text-sm font-medium text-white transition-all"
-                    >
-                        <Plus size={16} /> Add Category
-                    </button>
-                </div>
+                <PageHeader
+                    title="Story categories"
+                    description="The groups stories are sorted into in the app. Turn one off to hide it from children."
+                    actions={
+                        <button
+                            onClick={() => router.push("/story-category/add")}
+                            className="et-btn et-btn-primary"
+                        >
+                            <Plus size={18} /> Add category
+                        </button>
+                    }
+                />
 
-                <div className="overflow-hidden rounded-[10px] border border-gray-200 bg-white">
+                <div className="et-panel overflow-hidden">
                     <div className="w-full overflow-x-auto">
-                        <table className="min-w-[800px] w-full border-collapse text-left">
+                        <table className="et-table min-w-[800px]">
                             <TableHeader
                                 showCheckbox={false}
                                 columns={[
@@ -88,34 +92,36 @@ export default function AllStoryCategory() {
                                     { label: "Action" },
                                 ]}
                             />
-                            <tbody className="divide-y divide-gray-100">
+                            <tbody>
                                 {loading ? (
                                     <TableSkeleton rows={limit} />
                                 ) : categories.length > 0 ? (
                                     categories.map((cat) => (
-                                        <tr key={cat.storycategory_id} className="transition-all duration-200 hover:bg-[#F9FAFB]">
-                                            <td className="px-6 py-4 text-sm font-semibold text-[#101828]">
+                                        <tr key={cat.storycategory_id}>
+                                            <td className="et-id">
                                                 #{cat.storycategory_id}
                                             </td>
-                                            <td className="px-6 py-4">
-                                                <Image
-                                                    src={proxiedImage(cat.storycategory_image, cacheBust) ?? "/globe.svg"}
-                                                    alt={cat.storycategory_name}
-                                                    width={48}
-                                                    height={48}
-                                                    className="h-12 w-12 rounded-xl object-cover border border-gray-200"
-                                                />
+                                            <td>
+                                                <div className="et-well h-16 w-16 overflow-hidden p-1">
+                                                    <Image
+                                                        src={proxiedImage(cat.storycategory_image, cacheBust) ?? "/globe.svg"}
+                                                        alt={cat.storycategory_name}
+                                                        width={64}
+                                                        height={64}
+                                                        className="h-full w-full rounded-[10px] object-cover"
+                                                    />
+                                                </div>
                                             </td>
-                                            <td className="px-6 py-4 text-sm font-medium text-[#101828]">
+                                            <td className="font-medium">
                                                 {cat.storycategory_name}
                                             </td>
-                                            <td className="px-6 py-4">
+                                            <td>
                                                 <TogglableSwitch
                                                     isActive={cat.is_active}
                                                     onToggle={() => handleToggle(cat.storycategory_id, cat.is_active)}
                                                 />
                                             </td>
-                                            <td className="px-6 py-4">
+                                            <td>
                                                 <Action
                                                     showView={false}
                                                     showEdit
@@ -128,14 +134,12 @@ export default function AllStoryCategory() {
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan={5} className="py-20">
-                                            <div className="flex flex-col items-center justify-center">
-                                                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#EFF6FF]">
-                                                    <SearchX size={30} className="text-[#2563EB]" />
-                                                </div>
-                                                <h3 className="mt-5 text-xl font-semibold text-[#101828]">No Categories Found</h3>
-                                                <p className="mt-2 text-[15px] text-[#667085]">No story categories have been added yet.</p>
-                                            </div>
+                                        <td colSpan={5} className="!p-0">
+                                            <EmptyState
+                                                icon={<SearchX size={24} />}
+                                                title="No categories found"
+                                                body="No story categories have been added yet. Add the first one with Add category."
+                                            />
                                         </td>
                                     </tr>
                                 )}
@@ -144,7 +148,7 @@ export default function AllStoryCategory() {
                     </div>
                 </div>
 
-                <div className="mt-6 w-full">
+                <div className="mt-4 w-full">
                     <Pagination
                         currentPage={pagination.page}
                         totalPages={pagination.totalPages}

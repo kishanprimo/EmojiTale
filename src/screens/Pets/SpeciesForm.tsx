@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import { ArrowLeft, Wand2 } from "lucide-react";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import Button from "@/components/common/Button";
+import { PageHeader } from "@/components/ui/kit";
 import { measureAnchor } from "@/lib/petAnchor";
 import {
     accessorySrc,
@@ -132,54 +133,67 @@ export default function SpeciesForm({ id }: { id: number | null }) {
 
     return (
         <DashboardLayout>
-            <div className="mx-auto max-w-6xl">
-                <button onClick={() => router.push("/pets?tab=species")} className="mb-4 flex items-center gap-2 text-sm font-semibold text-gray-500 hover:text-gray-800">
-                    <ArrowLeft size={16} /> Pets
-                </button>
-                <h1 className="mb-6 text-2xl font-bold text-gray-900">{id ? `Edit ${existing?.name ?? "pet"}` : "Add a pet"}</h1>
+            <div className="et-page">
+                <PageHeader
+                    back={
+                        <button onClick={() => router.push("/pets?tab=species")} className="et-btn et-btn-secondary et-btn-sm">
+                            <ArrowLeft size={16} /> Pets
+                        </button>
+                    }
+                    title={id ? `Edit ${existing?.name ?? "pet"}` : "Add a pet"}
+                    description="Upload every pose of the character, then check how accessories sit on it."
+                />
 
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_380px]">
                     <div className="space-y-6">
-                        <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <section className="et-panel">
+                            <div className="et-panel-head">
+                                <h2 className="et-section-title">Details</h2>
+                            </div>
+                            <div className="et-panel-body grid grid-cols-1 gap-5 sm:grid-cols-2">
                                 <label className="block">
-                                    <span className="text-sm font-semibold text-gray-700">Name</span>
-                                    <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Baby Fox" className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2.5 outline-none focus:border-[#2563EB]" />
+                                    <span className="et-label">Name</span>
+                                    <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Baby Fox" className="et-input" />
                                 </label>
                                 <label className="block">
-                                    <span className="text-sm font-semibold text-gray-700">Key {id && <span className="font-normal text-gray-400">(can&apos;t change)</span>}</span>
-                                    <input value={key} disabled={!!id} onChange={(e) => setKey(e.target.value.toLowerCase())} placeholder="fox" className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2.5 outline-none focus:border-[#2563EB] disabled:bg-gray-50" />
+                                    <span className="et-label">Key {id && <span className="font-normal text-[#8A8399]">(can&apos;t change)</span>}</span>
+                                    <input value={key} disabled={!!id} onChange={(e) => setKey(e.target.value.toLowerCase())} placeholder="fox" className="et-input font-mono text-[14px]" />
                                 </label>
                                 <label className="block sm:col-span-2">
-                                    <span className="text-sm font-semibold text-gray-700">Name ideas shown after hatching (comma separated)</span>
-                                    <input value={suggestions} onChange={(e) => setSuggestions(e.target.value)} placeholder="Rusty, Amber, Foxy" className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2.5 outline-none focus:border-[#2563EB]" />
+                                    <span className="et-label">Name ideas shown after hatching</span>
+                                    <input value={suggestions} onChange={(e) => setSuggestions(e.target.value)} placeholder="Rusty, Amber, Foxy" className="et-input" />
+                                    <span className="et-help block">Separate names with commas.</span>
                                 </label>
                             </div>
                         </section>
 
-                        <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-                            <h2 className="font-bold text-gray-900">Poses</h2>
-                            <p className="mb-4 text-sm text-gray-500">
-                                Transparent PNG/WebP, same character in every pose. {existing?.is_builtin && "Leave empty to keep the art built into the app."}
-                            </p>
-                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                        <section className="et-panel">
+                            <div className="et-panel-head">
+                                <div>
+                                    <h2 className="et-section-title">Poses</h2>
+                                    <p className="et-section-sub">
+                                        Transparent PNG/WebP, same character in every pose. {existing?.is_builtin && "Leave empty to keep the art built into the app."}
+                                    </p>
+                                </div>
+                            </div>
+                            <div className="et-panel-body grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
                                 {PET_POSES.map((pose) => (
                                     <div
                                         key={pose}
                                         onClick={() => setActivePose(pose)}
-                                        className={`cursor-pointer rounded-xl border-2 p-2 transition ${activePose === pose ? "border-[#2563EB] bg-[#EEF4FF]" : "border-transparent bg-gray-50"}`}
+                                        className={`flex cursor-pointer flex-col rounded-[16px] border p-2.5 transition-colors ${activePose === pose ? "border-[#6A3DB0] bg-[#F6F2FC] ring-1 ring-[#6A3DB0]" : "border-[#EFEBF4] bg-[#FAF8FC] hover:border-[#C9BFDB]"}`}
                                     >
-                                        <div className="mx-auto flex h-24 items-end justify-center">
+                                        <div className="flex h-32 items-end justify-center rounded-[12px] bg-white">
                                             {src(pose) ? (
                                                 // eslint-disable-next-line @next/next/no-img-element
-                                                <img src={src(pose)!} alt={pose} className="h-24 w-24 object-contain object-bottom" />
+                                                <img src={src(pose)!} alt={pose} className="h-28 w-28 object-contain object-bottom" />
                                             ) : (
-                                                <span className="pb-8 text-xs text-gray-400">No image</span>
+                                                <span className="pb-12 text-[12.5px] text-[#A6A0B5]">No image</span>
                                             )}
                                         </div>
-                                        <p className="mt-1 text-center text-sm font-semibold capitalize text-gray-800">{pose}</p>
-                                        <p className="text-center text-[11px] leading-tight text-gray-500">{POSE_HELP[pose]}</p>
-                                        <label className="mt-2 block cursor-pointer rounded-lg bg-white py-1.5 text-center text-xs font-semibold text-[#2563EB] shadow-sm">
+                                        <p className="mt-2 text-center font-[family-name:var(--font-display)] text-[14px] font-semibold capitalize text-[#221A30]">{pose}</p>
+                                        <p className="flex-1 text-center text-[12px] leading-snug text-[#7A7389]">{POSE_HELP[pose]}</p>
+                                        <label className="et-btn et-btn-soft et-btn-sm mt-2.5 w-full">
                                             {src(pose) ? "Replace" : "Upload"}
                                             <input type="file" accept="image/png,image/webp" className="hidden" onChange={(e) => onFile(pose, e.target.files?.[0])} />
                                         </label>
@@ -189,64 +203,73 @@ export default function SpeciesForm({ id }: { id: number | null }) {
                         </section>
                     </div>
 
-                    <aside className="h-fit rounded-2xl border border-gray-100 bg-white p-5 shadow-sm lg:sticky lg:top-6">
-                        <h2 className="font-bold text-gray-900">Try-on preview</h2>
-                        <p className="mb-3 text-sm text-gray-500">Exactly how the app places accessories on the <b className="capitalize">{activePose}</b> pose.</p>
-                        <div className="flex justify-center">
-                            <PetPreview
-                                src={src(activePose)}
-                                anchor={wearing ? anchor : null}
-                                items={wearing && accessory && accessorySrc(accessory) ? [{ src: accessorySrc(accessory)!, slot: accessory.slot, fit: accessory.fit }] : []}
-                                size={260}
-                            />
-                        </div>
-                        <select value={tryOn ?? ""} onChange={(e) => setTryOn(Number(e.target.value))} className="mt-3 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm">
-                            {accessories.map((a) => (
-                                <option key={a.accessory_id} value={a.accessory_id}>
-                                    Try on: {a.name} ({a.slot})
-                                </option>
-                            ))}
-                        </select>
-
-                        {wearing ? (
-                            <div className="mt-4 space-y-3">
-                                <div className="flex items-center justify-between">
-                                    <span className="text-sm font-semibold text-gray-700">Accessory position</span>
-                                    <button onClick={() => remeasure(activePose)} className="flex items-center gap-1 text-xs font-semibold text-[#2563EB]">
-                                        <Wand2 size={14} /> Auto-measure
-                                    </button>
-                                </div>
-                                {anchor ? (
-                                    ANCHOR_FIELDS.map((f) => (
-                                        <label key={f.key} className="block">
-                                            <div className="flex justify-between text-xs text-gray-600">
-                                                <span>{f.label}</span>
-                                                <span>{(anchor[f.key] ?? 0).toFixed(f.step ? 0 : 2)}</span>
-                                            </div>
-                                            <input
-                                                type="range"
-                                                min={f.min}
-                                                max={f.max}
-                                                step={f.step ?? 0.005}
-                                                value={anchor[f.key] ?? 0}
-                                                onChange={(e) => setAnchors((prev) => ({ ...prev, [activePose]: { ...anchor, [f.key]: Number(e.target.value) } }))}
-                                                className="w-full accent-[#2563EB]"
-                                            />
-                                        </label>
-                                    ))
-                                ) : (
-                                    <p className="rounded-lg bg-amber-50 p-3 text-xs text-amber-700">
-                                        {existing?.is_builtin && !previews[activePose] ? "Built-in pose: the app uses its own measured positions." : "Upload this pose to measure it."}
-                                    </p>
-                                )}
+                    <aside className="et-panel h-fit lg:sticky lg:top-6">
+                        <div className="et-panel-head">
+                            <div>
+                                <h2 className="et-section-title">Try-on preview</h2>
+                                <p className="et-section-sub">
+                                    Exactly how the app places accessories on the <b className="font-semibold capitalize text-[#3E3650]">{activePose}</b> pose.
+                                </p>
                             </div>
-                        ) : (
-                            <p className="mt-4 rounded-lg bg-gray-50 p-3 text-xs text-gray-500">The {activePose} pose never wears accessories.</p>
-                        )}
+                        </div>
+                        <div className="et-panel-body">
+                            <div className="et-well flex justify-center p-3">
+                                <PetPreview
+                                    src={src(activePose)}
+                                    anchor={wearing ? anchor : null}
+                                    items={wearing && accessory && accessorySrc(accessory) ? [{ src: accessorySrc(accessory)!, slot: accessory.slot, fit: accessory.fit }] : []}
+                                    size={290}
+                                />
+                            </div>
+                            <select value={tryOn ?? ""} onChange={(e) => setTryOn(Number(e.target.value))} className="et-select mt-3" aria-label="Accessory to try on">
+                                {accessories.map((a) => (
+                                    <option key={a.accessory_id} value={a.accessory_id}>
+                                        Try on: {a.name} ({a.slot})
+                                    </option>
+                                ))}
+                            </select>
 
-                        <Button className="mt-5" onClick={save} loading={saving}>
-                            {id ? "Save changes" : "Add pet"}
-                        </Button>
+                            {wearing ? (
+                                <div className="mt-5 space-y-3">
+                                    <div className="flex items-center justify-between">
+                                        <span className="et-label mb-0">Accessory position</span>
+                                        <button onClick={() => remeasure(activePose)} className="et-btn et-btn-soft et-btn-sm">
+                                            <Wand2 size={14} /> Auto-measure
+                                        </button>
+                                    </div>
+                                    {anchor ? (
+                                        ANCHOR_FIELDS.map((f) => (
+                                            <label key={f.key} className="block">
+                                                <div className="flex justify-between text-[13px] text-[#544C66]">
+                                                    <span>{f.label}</span>
+                                                    <span className="tabular-nums text-[#8A8399]">{(anchor[f.key] ?? 0).toFixed(f.step ? 0 : 2)}</span>
+                                                </div>
+                                                <input
+                                                    type="range"
+                                                    min={f.min}
+                                                    max={f.max}
+                                                    step={f.step ?? 0.005}
+                                                    value={anchor[f.key] ?? 0}
+                                                    onChange={(e) => setAnchors((prev) => ({ ...prev, [activePose]: { ...anchor, [f.key]: Number(e.target.value) } }))}
+                                                    className="w-full accent-[#6A3DB0]"
+                                                />
+                                            </label>
+                                        ))
+                                    ) : (
+                                        <p className="rounded-[12px] border border-amber-200 bg-amber-50 p-3 text-[13px] text-amber-800">
+                                            {existing?.is_builtin && !previews[activePose] ? "Built-in pose: the app uses its own measured positions." : "Upload this pose to measure it."}
+                                        </p>
+                                    )}
+                                </div>
+                            ) : (
+                                <p className="et-well mt-5 p-3 text-[13px] text-[#6C6580]">The {activePose} pose never wears accessories.</p>
+                            )}
+                        </div>
+                        <div className="et-panel-foot">
+                            <Button className="!w-auto px-6" onClick={save} loading={saving}>
+                                {id ? "Save changes" : "Add pet"}
+                            </Button>
+                        </div>
                     </aside>
                 </div>
             </div>

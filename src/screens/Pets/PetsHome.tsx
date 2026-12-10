@@ -7,6 +7,7 @@ import AccessoriesTab from "./AccessoriesTab";
 import EventsTab from "./EventsTab";
 import SettingsTab from "./SettingsTab";
 import InsightsTab from "./InsightsTab";
+import { PageHeader } from "@/components/ui/kit";
 
 const TABS = [
     { key: "species", label: "Pets", Comp: SpeciesTab },
@@ -23,19 +24,26 @@ export default function PetsHome() {
 
     return (
         <DashboardLayout>
-            <div className="mx-auto max-w-7xl">
-                <h1 className="text-2xl font-bold text-gray-900">Story Pets</h1>
-                <p className="mb-5 text-sm text-gray-500">Children feed their pet by reading every day; surprises dress it up.</p>
-                <div className="mb-6 flex gap-1 overflow-x-auto rounded-xl bg-gray-100 p-1">
-                    {TABS.map((t) => (
-                        <button
-                            key={t.key}
-                            onClick={() => router.replace(`/pets?tab=${t.key}`)}
-                            className={`whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold transition ${active.key === t.key ? "bg-white text-[#2563EB] shadow-sm" : "text-gray-600 hover:text-gray-900"}`}
-                        >
-                            {t.label}
-                        </button>
-                    ))}
+            <div className="et-page">
+                <PageHeader
+                    title="Story Pets"
+                    description="Children feed their pet by reading every day; surprises dress it up."
+                />
+                <div className="mb-7 max-w-full overflow-x-auto">
+                    <div className="et-tabs flex-nowrap" role="tablist">
+                        {TABS.map((t) => (
+                            <button
+                                key={t.key}
+                                role="tab"
+                                aria-selected={active.key === t.key}
+                                data-active={active.key === t.key}
+                                onClick={() => router.replace(`/pets?tab=${t.key}`)}
+                                className="et-tab whitespace-nowrap"
+                            >
+                                {t.label}
+                            </button>
+                        ))}
+                    </div>
                 </div>
                 <active.Comp key={active.key} />
             </div>

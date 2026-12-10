@@ -3,7 +3,8 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
-import { Loader2, ChevronDown, Bell } from "lucide-react";
+import { Loader2, Bell, AlertTriangle } from "lucide-react";
+import { PageHeader } from "@/components/ui/kit";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { createNotification } from "@/store/slices/NotificationSlices/addNotificationThunk";
@@ -37,122 +38,130 @@ export default function AddNotification() {
 
     return (
         <DashboardLayout>
-            <div className="h-full bg-gray-50">
-                <div className="h-full p-6">
-                    <div className="grid grid-cols-1 xl:grid-cols-[320px_1fr] gap-6 h-full">
+            <div className="et-page">
 
-                        {/* Left Panel */}
-                        <aside className="h-[calc(100vh-220px)] bg-white border border-gray-200 rounded-[12px] flex flex-col overflow-hidden">
-                            <div className="border-b border-gray-200 p-6">
-                                <h2 className="text-[24px] font-semibold text-[#101828]">Notifications</h2>
-                            </div>
-                            <div className="flex-1 flex flex-col items-center justify-center p-6 text-center gap-4">
-                                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#EEF4FF]">
-                                    <Bell size={28} className="text-[#2563EB]" />
-                                </div>
-                                <div>
-                                    <p className="text-[15px] font-semibold text-[#101828]">Broadcast to All Users</p>
-                                    <p className="mt-1 text-sm text-[#667085]">Send a push notification to all users on iOS, Android, or both platforms at once.</p>
-                                </div>
-                                <div className="w-full mt-2 space-y-3 text-left">
-                                    {[
-                                        { label: "iOS", desc: "Send to Apple device users" },
-                                        { label: "Android", desc: "Send to Android device users" },
-                                        { label: "All", desc: "Send to all platforms" },
-                                    ].map((p) => (
-                                        <div key={p.label} className="flex items-start gap-3 rounded-[10px] border border-gray-100 bg-gray-50 px-4 py-3">
-                                            <div className="mt-0.5 h-2 w-2 rounded-full bg-[#2563EB] shrink-0" />
-                                            <div>
-                                                <p className="text-sm font-semibold text-[#101828]">{p.label}</p>
-                                                <p className="text-xs text-[#667085]">{p.desc}</p>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        </aside>
+                <PageHeader
+                    title="Send notification"
+                    description="Write a push notification and send it to app users on iOS, Android or both."
+                />
 
-                        {/* Right Panel — Form */}
-                        <div className="bg-white border border-gray-200 rounded-[12px] flex flex-col h-full">
-                            <div className="border-b border-gray-200 px-6 py-5">
-                                <h2 className="text-[26px] font-semibold text-[#101828]">Add Notification</h2>
-                                <p className="text-sm text-[#667085] mt-1">Fill in the details below to broadcast a push notification.</p>
-                            </div>
+                <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
 
-                            <div className="flex-1 p-6 space-y-6">
-                                {/* Title */}
-                                <div>
-                                    <label className="block mb-2 text-[15px] font-semibold text-gray-700">
-                                        Title <span className="text-red-500">*</span>
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={title}
-                                        onChange={(e) => setTitle(e.target.value.trimStart())}
-                                        placeholder="Enter notification title"
-                                        className="w-full h-12 rounded-[10px] border border-gray-300 px-4 text-[#101828] placeholder:text-gray-400 outline-none focus:border-blue-500"
-                                    />
-                                </div>
-
-                                {/* Message */}
-                                <div>
-                                    <label className="block mb-2 text-[15px] font-semibold text-gray-700">
-                                        Message <span className="text-red-500">*</span>
-                                    </label>
-                                    <textarea
-                                        value={message}
-                                        onChange={(e) => setMessage(e.target.value.trimStart())}
-                                        placeholder="Enter notification message"
-                                        rows={6}
-                                        className="w-full rounded-[10px] border border-gray-300 px-4 py-3 text-[#101828] placeholder:text-gray-400 outline-none focus:border-blue-500 resize-none"
-                                    />
-                                </div>
-
-                                {/* Platform */}
-                                <div>
-                                    <label className="block mb-2 text-[15px] font-semibold text-gray-700">
-                                        Platform <span className="text-red-500">*</span>
-                                    </label>
-                                    <div className="relative">
-                                        <select
-                                            value={platform}
-                                            onChange={(e) => setPlatform(e.target.value as "ios" | "android" | "all")}
-                                            className="w-full h-12 rounded-[10px] border border-gray-300 bg-white px-4 pr-12 text-[#101828] outline-none appearance-none focus:border-blue-500"
-                                        >
-                                            <option value="all">All</option>
-                                            <option value="ios">iOS</option>
-                                            <option value="android">Android</option>
-                                        </select>
-                                        <ChevronDown size={18} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-500" />
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="border-t border-gray-200 px-6 py-4 flex justify-end gap-3">
-                                <button
-                                    type="button"
-                                    onClick={() => router.push("/notifications/all")}
-                                    className="rounded-[10px] border border-gray-300 px-5 py-2 font-medium text-gray-700 transition-colors hover:bg-gray-50"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={handleSubmit}
-                                    disabled={loading}
-                                    className={`rounded-[10px] px-6 py-2 font-medium text-white transition-all ${loading ? "cursor-not-allowed bg-blue-300" : "bg-[#2563EB] hover:bg-[#1D4ED8]"}`}
-                                >
-                                    {loading ? (
-                                        <span className="flex items-center gap-2">
-                                            <Loader2 size={18} className="animate-spin" />
-                                            Sending...
-                                        </span>
-                                    ) : "Send Notification"}
-                                </button>
+                    {/* Form */}
+                    <section className="et-panel">
+                        <div className="et-panel-head">
+                            <div>
+                                <h2 className="et-section-title">Message</h2>
+                                <p className="et-section-sub">Keep it short and friendly; parents read it on their lock screen.</p>
                             </div>
                         </div>
 
-                    </div>
+                        <div className="et-panel-body space-y-6">
+                            {/* Title */}
+                            <div>
+                                <label htmlFor="notification-title" className="et-label">
+                                    Title <span className="text-[#C8324A]">*</span>
+                                </label>
+                                <input
+                                    id="notification-title"
+                                    type="text"
+                                    value={title}
+                                    onChange={(e) => setTitle(e.target.value.trimStart())}
+                                    placeholder="A new story is waiting"
+                                    className="et-input"
+                                />
+                            </div>
+
+                            {/* Message */}
+                            <div>
+                                <label htmlFor="notification-message" className="et-label">
+                                    Message <span className="text-[#C8324A]">*</span>
+                                </label>
+                                <textarea
+                                    id="notification-message"
+                                    value={message}
+                                    onChange={(e) => setMessage(e.target.value.trimStart())}
+                                    placeholder="What should families know?"
+                                    rows={6}
+                                    className="et-textarea resize-none"
+                                />
+                            </div>
+
+                            {/* Platform */}
+                            <div>
+                                <label htmlFor="notification-platform" className="et-label">
+                                    Send to <span className="text-[#C8324A]">*</span>
+                                </label>
+                                <select
+                                    id="notification-platform"
+                                    value={platform}
+                                    onChange={(e) => setPlatform(e.target.value as "ios" | "android" | "all")}
+                                    className="et-select sm:max-w-xs"
+                                >
+                                    <option value="all">All</option>
+                                    <option value="ios">iOS</option>
+                                    <option value="android">Android</option>
+                                </select>
+                                <p className="et-help">All sends to every user on both platforms.</p>
+                            </div>
+                        </div>
+
+                        <div className="et-panel-foot">
+                            <button
+                                type="button"
+                                onClick={() => router.push("/notifications/all")}
+                                className="et-btn et-btn-secondary"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleSubmit}
+                                disabled={loading}
+                                className="et-btn et-btn-primary"
+                            >
+                                {loading ? (
+                                    <span className="flex items-center gap-2">
+                                        <Loader2 size={18} className="animate-spin" />
+                                        Sending…
+                                    </span>
+                                ) : "Send notification"}
+                            </button>
+                        </div>
+                    </section>
+
+                    {/* Preview */}
+                    <aside className="space-y-4">
+                        <div className="et-panel p-[22px]">
+                            <h2 className="et-section-title">Preview</h2>
+                            <p className="et-section-sub">Roughly how it appears on a phone.</p>
+                            <div className="et-well mt-4 p-4">
+                                <div className="rounded-[14px] bg-white p-3.5 shadow-[0_1px_2px_rgba(34,26,48,0.08)]">
+                                    <div className="flex items-center gap-2 text-[12px] text-[#8A8399]">
+                                        <span className="flex h-5 w-5 items-center justify-center rounded-[6px] bg-[#6A3DB0]">
+                                            <Bell size={11} className="text-white" />
+                                        </span>
+                                        <span className="font-medium text-[#544C66]">EmoTales</span>
+                                        <span className="ml-auto">now</span>
+                                    </div>
+                                    <p className="mt-2 break-words text-[14px] font-semibold text-[#221A30]">
+                                        {title || <span className="text-[#A6A0B5]">Notification title</span>}
+                                    </p>
+                                    <p className="mt-0.5 line-clamp-4 whitespace-pre-line break-words text-[13.5px] leading-snug text-[#544C66]">
+                                        {message || <span className="text-[#A6A0B5]">Your message shows here.</span>}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="flex items-start gap-3 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3.5 text-[13.5px] leading-relaxed text-amber-900">
+                            <AlertTriangle size={17} className="mt-0.5 shrink-0" />
+                            <p>
+                                <b className="font-semibold">This sends a live push right away.</b> It goes to every user on the platform you choose and can&apos;t be recalled.
+                            </p>
+                        </div>
+                    </aside>
+
                 </div>
             </div>
         </DashboardLayout>

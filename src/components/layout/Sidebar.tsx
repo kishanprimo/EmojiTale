@@ -11,7 +11,6 @@ import {
   BadgeCent,
   Image as ImageIcon,
   Smile,
-  Palette,
   BookOpen,
   FolderOpen,
   MessageSquare,
@@ -19,7 +18,6 @@ import {
   Bell,
   Settings,
   ChevronDown,
-  ChevronRight,
   GitMerge,
   FileText,
   Globe,
@@ -29,26 +27,69 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 
-const menuGroups = [
-  {
-    heading: "DASHBOARD",
-    items: [{ name: "Dashboard", href: "/dashboard", icon: LayoutDashboard }],
-  },
-  {
-    heading: "USER MANAGEMENT",
-    items: [
-      { name: "All Users", href: "/users", icon: Users },
-      { name: "Newsletter List", href: "/newsletters", icon: Mail },
-      { name: "Subscription Plan", href: "/plans", icon: Gem },
-      { name: "XP Plan", href: "/plans_xp", icon: BadgeCent },
-    ],
-  },
-];
+/*
+  The sidebar is the book's spine: deep plum, with the logo on a paper label.
+  The open page is a paper-coloured tab that runs straight into the content
+  area (same colour as the page behind the content), with curved notches above
+  and below so it reads as one piece of paper.
+*/
 
 type SidebarProps = {
   sidebarOpen: boolean;
   setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
 };
+
+type ActiveRef = React.RefObject<HTMLAnchorElement | null>;
+
+const rowBase =
+  "relative flex w-full items-center gap-3 rounded-l-full py-2.5 pl-4 pr-3 font-[family-name:var(--font-display)] text-[13.5px] font-medium transition-colors";
+const rowIdle = "text-[#D9D0EA] hover:bg-white/[0.06] hover:text-white";
+const rowActive = "bg-[#F7F5FA] text-[#221A30] font-semibold";
+
+/** The curved notches that join the active tab to the page. */
+function TabNotches() {
+  return (
+    <>
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -top-4 right-0 h-4 w-4"
+        style={{ background: "radial-gradient(circle at 0 0, transparent 15.5px, #F7F5FA 16px)" }}
+      />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -bottom-4 right-0 h-4 w-4"
+        style={{ background: "radial-gradient(circle at 0 100%, transparent 15.5px, #F7F5FA 16px)" }}
+      />
+    </>
+  );
+}
+
+function NavLink({
+  href,
+  label,
+  icon: Icon,
+  active,
+  activeRef,
+}: {
+  href: string;
+  label: string;
+  icon: React.ElementType;
+  active: boolean;
+  activeRef: ActiveRef;
+}) {
+  return (
+    <Link
+      href={href}
+      ref={active ? activeRef : undefined}
+      aria-current={active ? "page" : undefined}
+      className={`${rowBase} ${active ? rowActive : rowIdle}`}
+    >
+      {active && <TabNotches />}
+      <Icon size={19} strokeWidth={1.9} className={active ? "text-[#6A3DB0]" : "text-[#A99BC4]"} />
+      {label}
+    </Link>
+  );
+}
 
 // Generic collapsible menu — open state driven by whether pathname matches prefix
 function CollapseMenu({
@@ -56,11 +97,13 @@ function CollapseMenu({
   icon: Icon,
   prefix,
   links,
+  activeRef,
 }: {
   label: string;
   icon: React.ElementType;
   prefix: string;
   links: { href: string; label: string }[];
+  activeRef: ActiveRef;
 }) {
   const pathname = usePathname();
   const active = pathname.startsWith(prefix);
@@ -75,47 +118,54 @@ function CollapseMenu({
   return (
     <div>
       <button
+        type="button"
         onClick={() => setOpen((o) => !o)}
-        className={`relative flex w-full items-center justify-between px-6 py-3 text-sm font-medium transition-all ${active ? "bg-[#EEF4FF] text-[#2563EB]" : "text-[#374151] hover:bg-gray-50"
-          }`}
+        aria-expanded={open}
+        className={`${rowBase} justify-between ${active ? "text-white" : rowIdle}`}
       >
-        <div className="flex items-center gap-3">
-          <Icon size={20} className={active ? "text-[#2563EB]" : "text-gray-500"} />
+        <span className="flex items-center gap-3">
+          <Icon size={19} strokeWidth={1.9} className={active ? "text-[#CDB8F0]" : "text-[#A99BC4]"} />
           {label}
-        </div>
-        {open ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
+        </span>
+        <ChevronDown
+          size={16}
+          className={`text-[#A99BC4] transition-transform duration-200 ${open ? "" : "-rotate-90"}`}
+        />
       </button>
       {open && (
-        <div className="ml-9 border-l border-gray-200">
-          {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={`block py-2 pl-6 text-sm ${pathname === link.href ? "font-semibold text-[#2563EB]" : "text-[#374151]"
-                }`}
-            >
-              {link.label}
-            </Link>
-          ))}
+        <div className="relative ml-[26px] mt-0.5 mb-1.5 border-l border-white/10">
+          {links.map((link) => {
+            const linkActive = pathname === link.href;
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                ref={linkActive ? activeRef : undefined}
+                aria-current={linkActive ? "page" : undefined}
+                className={`relative block rounded-l-full py-2 pl-5 font-[family-name:var(--font-display)] text-[13px] transition-colors ${linkActive
+                  ? "bg-[#F7F5FA] font-semibold text-[#221A30]"
+                  : "text-[#BFB3D6] hover:text-white"
+                  }`}
+              >
+                {linkActive && <TabNotches />}
+                {link.label}
+              </Link>
+            );
+          })}
         </div>
       )}
     </div>
   );
 }
 
-function AdminConfigMenu() {
-  const pathname = usePathname();
-  const active = pathname.startsWith("/admin-config");
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <Link
-      href="/admin-config/all"
-      className={`relative flex w-full items-center gap-3 px-6 py-3 text-sm font-medium transition-all ${active ? "bg-[#EEF4FF] text-[#2563EB]" : "text-[#374151] hover:bg-gray-50"
-        }`}
-    >
-      {active && <span className="absolute left-0 top-0 h-full w-1 rounded-r-xl bg-[#2563EB]" />}
-      <Settings size={20} className={active ? "text-[#2563EB]" : "text-gray-500"} />
-      Admin Configurations
-    </Link>
+    <div>
+      <p className="mb-1.5 pl-4 font-[family-name:var(--font-display)] text-[12px] font-medium text-[#8E80AB]">
+        {title}
+      </p>
+      <div className="space-y-0.5">{children}</div>
+    </div>
   );
 }
 
@@ -162,189 +212,111 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
     <>
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-30 bg-black/40 lg:hidden"
+          className="fixed inset-0 z-30 bg-[#221A30]/50 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       <aside
-        className={`fixed top-0 left-0 z-40 h-screen w-[280px] border-r border-gray-200 bg-white transition-transform duration-300 lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        className={`fixed top-0 left-0 z-40 flex h-screen w-[280px] flex-col bg-[#2A1F3D] transition-transform duration-300 lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"
           }`}
       >
-        {/* Logo */}
-        <div className="flex h-[70px] items-center border-b border-gray-100 px-6">
-          <Image src="/Login/login_logo.png" alt="Emotale Logo" width={180} height={48} priority />
+        {/* Logo on a paper label, like the title on a book's spine */}
+        <div className="flex h-[70px] shrink-0 items-center px-5">
+          <Link
+            href="/dashboard"
+            className="flex h-[46px] items-center rounded-xl bg-[#FBF9FE] px-3.5 shadow-[0_1px_0_rgba(255,255,255,0.4)_inset,0_6px_16px_rgba(10,4,24,0.35)]"
+          >
+            <Image src="/Login/login_logo.png" alt="EmoTales" width={150} height={40} priority />
+          </Link>
         </div>
 
         {/* Menu */}
-        <div ref={scrollRef} className="h-[calc(100vh-70px)] overflow-y-auto py-6 custom-scrollbar">
-          <nav className="space-y-8">
-            {menuGroups.map((group) => (
-              <div key={group.heading}>
-                <p className="mb-3 px-6 text-[11px] font-bold uppercase tracking-[0.18em] text-[#8A8A8A]">
-                  {group.heading}
-                </p>
-                <div className="space-y-1">
-                  {group.items.map((item) => {
-                    const Icon = item.icon;
-                    const active = pathname === item.href;
-                    return (
-                      <Link
-                        key={item.name}
-                        href={item.href}
-                        ref={active ? activeRef : undefined}
-                        className={`relative flex items-center gap-3 px-6 py-3 text-sm font-medium transition-all ${active ? "bg-[#EEF4FF] text-[#2563EB]" : "text-[#374151] hover:bg-gray-50"
-                          }`}
-                      >
-                        {active && <span className="absolute left-0 top-0 h-full w-1 rounded-r-xl bg-[#2563EB]" />}
-                        <Icon size={20} className={active ? "text-[#2563EB]" : "text-gray-500"} />
-                        {item.name}
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
+        <div ref={scrollRef} className="sidebar-scroll flex-1 overflow-y-auto pt-4 pb-8 pl-3">
+          <nav className="space-y-6">
+            <Group title="Overview">
+              <NavLink href="/dashboard" label="Dashboard" icon={LayoutDashboard} active={pathname === "/dashboard"} activeRef={activeRef} />
+            </Group>
 
-            <div>
-              <p className="mb-3 px-6 text-[11px] font-bold uppercase tracking-[0.18em] text-[#8A8A8A]">AVATAR</p>
-              <CollapseMenu label="Avatar" icon={ImageIcon} prefix="/avatar" links={[
+            <Group title="Users">
+              <NavLink href="/users" label="All Users" icon={Users} active={pathname === "/users"} activeRef={activeRef} />
+              <NavLink href="/newsletters" label="Newsletter List" icon={Mail} active={pathname === "/newsletters"} activeRef={activeRef} />
+              <NavLink href="/plans" label="Subscription Plan" icon={Gem} active={pathname === "/plans"} activeRef={activeRef} />
+              <NavLink href="/plans_xp" label="XP Plan" icon={BadgeCent} active={pathname === "/plans_xp"} activeRef={activeRef} />
+            </Group>
+
+            <Group title="Avatars">
+              <CollapseMenu label="Avatar" icon={ImageIcon} prefix="/avatar" activeRef={activeRef} links={[
                 { href: "/avatar", label: "Avatar List" },
                 { href: "/avatar/add", label: "Add Avatar" },
               ]} />
-            </div>
+            </Group>
 
-            <div>
-              <p className="mb-3 px-6 text-[11px] font-bold uppercase tracking-[0.18em] text-[#8A8A8A]">
-                EMOJI
-              </p>
+            <Group title="Emoji">
+              <CollapseMenu label="Emoji Categories" icon={Smile} prefix="/emoji-categories" activeRef={activeRef} links={[
+                { href: "/emoji-categories", label: "All Categories" },
+                { href: "/emoji-categories/add", label: "Add Category" },
+              ]} />
+              <CollapseMenu label="Emoji" icon={Smile} prefix="/emojis" activeRef={activeRef} links={[
+                { href: "/emojis", label: "Emoji List" },
+                { href: "/emojis/add", label: "Add Emoji" },
+              ]} />
+            </Group>
 
-              <CollapseMenu
-                label="Emoji Categories"
-                icon={Smile}
-                prefix="/emoji-categories"
-                links={[
-                  { href: "/emoji-categories", label: "All Categories" },
-                  { href: "/emoji-categories/add", label: "Add Category" },
-                ]}
-              />
-
-              <CollapseMenu
-                label="Emoji"
-                icon={Smile}
-                prefix="/emojis"
-                links={[
-                  { href: "/emojis", label: "Emoji List" },
-                  { href: "/emojis/add", label: "Add Emoji" },
-                ]}
-              />
-            </div>
-
-            <div>
-              <p className="mb-3 px-6 text-[11px] font-bold uppercase tracking-[0.18em] text-[#8A8A8A]">STORY PETS</p>
-              <CollapseMenu label="Story Pets" icon={PawPrint} prefix="/pets" links={[
+            <Group title="Story pets">
+              <CollapseMenu label="Story Pets" icon={PawPrint} prefix="/pets" activeRef={activeRef} links={[
                 { href: "/pets?tab=species", label: "Pets" },
                 { href: "/pets?tab=accessories", label: "Accessories" },
                 { href: "/pets?tab=events", label: "Events" },
                 { href: "/pets?tab=settings", label: "Growth" },
                 { href: "/pets?tab=insights", label: "Insights" },
               ]} />
-            </div>
+            </Group>
 
-            <div>
-              <p className="mb-3 px-6 text-[11px] font-bold uppercase tracking-[0.18em] text-[#8A8A8A]">ADMIN</p>
-              <CollapseMenu label="Admin Story Category" icon={FolderOpen} prefix="/story-category" links={[
+            <Group title="Library and content">
+              <CollapseMenu label="Admin Story Category" icon={FolderOpen} prefix="/story-category" activeRef={activeRef} links={[
                 { href: "/story-category/all", label: "Story Category List" },
                 { href: "/story-category/add", label: "Add Story Category" },
               ]} />
-              <CollapseMenu label="Admin Story" icon={BookOpen} prefix="/admin-story" links={[
+              <CollapseMenu label="Admin Story" icon={BookOpen} prefix="/admin-story" activeRef={activeRef} links={[
                 { href: "/admin-story/all", label: "All Stories" },
                 { href: "/admin-story/generate", label: "Generate Story" },
                 { href: "/admin-story/ai", label: "Write with AI" },
                 { href: "/admin-story/elevenlabs", label: "ElevenLabs key" },
               ]} />
-              <CollapseMenu label="Admin Notification" icon={Bell} prefix="/notifications" links={[
+              <CollapseMenu label="Admin Notification" icon={Bell} prefix="/notifications" activeRef={activeRef} links={[
                 { href: "/notifications/all", label: "All Notifications" },
                 { href: "/notifications/add", label: "Add Notification" },
               ]} />
-              <CollapseMenu label="Language" icon={Globe} prefix="/language" links={[
+              <CollapseMenu label="Language" icon={Globe} prefix="/language" activeRef={activeRef} links={[
                 { href: "/language/all", label: "Language List" },
                 { href: "/language/add", label: "Add Language" },
               ]} />
+              <NavLink href="/admin-config/all" label="Admin Configurations" icon={Settings} active={pathname.startsWith("/admin-config")} activeRef={activeRef} />
+            </Group>
 
-              <AdminConfigMenu />
-
-
-            </div>
-
-
-            <div>
-              <p className="mb-3 px-6 text-[11px] font-bold uppercase tracking-[0.18em] text-[#8A8A8A]">GROWTH</p>
-
-              <Link
-                href="/feedback"
-                className={`relative flex w-full items-center gap-3 px-6 py-3 text-sm font-medium transition-all ${pathname === "/feedback" ? "bg-[#EEF4FF] text-[#2563EB]" : "text-[#374151] hover:bg-gray-50"
-                  }`}
-              >
-                {pathname === "/feedback" && <span className="absolute left-0 top-0 h-full w-1 rounded-r-xl bg-[#2563EB]" />}
-                <MessageSquare size={20} className={pathname === "/feedback" ? "text-[#2563EB]" : "text-gray-500"} />
-                Feedback
-              </Link>
-              <Link
-                href="/subscriptions"
-                className={`relative flex w-full items-center gap-3 px-6 py-3 text-sm font-medium transition-all ${pathname === "/subscriptions" ? "bg-[#EEF4FF] text-[#2563EB]" : "text-[#374151] hover:bg-gray-50"
-                  }`}
-              >
-                {pathname === "/subscriptions" && <span className="absolute left-0 top-0 h-full w-1 rounded-r-xl bg-[#2563EB]" />}
-                <CreditCard size={20} className={pathname === "/subscriptions" ? "text-[#2563EB]" : "text-gray-500"} />
-                Subscriptions
-              </Link>
-
-              <CollapseMenu label="Badges" icon={Users} prefix="/member-config" links={[
+            <Group title="Growth">
+              <NavLink href="/feedback" label="Feedback" icon={MessageSquare} active={pathname === "/feedback"} activeRef={activeRef} />
+              <NavLink href="/subscriptions" label="Subscriptions" icon={CreditCard} active={pathname === "/subscriptions"} activeRef={activeRef} />
+              <CollapseMenu label="Badges" icon={Users} prefix="/member-config" activeRef={activeRef} links={[
                 { href: "/member-config/all", label: "Badges List" },
                 { href: "/member-config/add", label: "Add Badges" },
               ]} />
-              <Link
-                href="/achievements"
-                className={`relative flex w-full items-center gap-3 px-6 py-3 text-sm font-medium transition-all ${pathname.startsWith("/achievements") ? "bg-[#EEF4FF] text-[#2563EB]" : "text-[#374151] hover:bg-gray-50"
-                  }`}
-              >
-                {pathname.startsWith("/achievements") && <span className="absolute left-0 top-0 h-full w-1 rounded-r-xl bg-[#2563EB]" />}
-                <Trophy size={20} className={pathname.startsWith("/achievements") ? "text-[#2563EB]" : "text-gray-500"} />
-                Achievements
-              </Link>
-              <Link
-                href="/referrals"
-                className={`relative flex w-full items-center gap-3 px-6 py-3 text-sm font-medium transition-all ${pathname === "/referrals" ? "bg-[#EEF4FF] text-[#2563EB]" : "text-[#374151] hover:bg-gray-50"
-                  }`}
-              >
-                {pathname === "/referrals" && <span className="absolute left-0 top-0 h-full w-1 rounded-r-xl bg-[#2563EB]" />}
-                <GitMerge size={20} className={pathname === "/referrals" ? "text-[#2563EB]" : "text-gray-500"} />
-                Referrals & Earn
-              </Link>
-              <Link
-                href="/costs"
-                className={`relative flex w-full items-center gap-3 px-6 py-3 text-sm font-medium transition-all ${pathname.startsWith("/costs") ? "bg-[#EEF4FF] text-[#2563EB]" : "text-[#374151] hover:bg-gray-50"
-                  }`}
-              >
-                {pathname.startsWith("/costs") && <span className="absolute left-0 top-0 h-full w-1 rounded-r-xl bg-[#2563EB]" />}
-                <Wallet size={20} className={pathname.startsWith("/costs") ? "text-[#2563EB]" : "text-gray-500"} />
-                Costs
-              </Link>
-              <CollapseMenu label="Reports" icon={FileText} prefix="/reports" links={[
+              <NavLink href="/achievements" label="Achievements" icon={Trophy} active={pathname.startsWith("/achievements")} activeRef={activeRef} />
+              <NavLink href="/referrals" label="Referrals & Earn" icon={GitMerge} active={pathname === "/referrals"} activeRef={activeRef} />
+              <NavLink href="/costs" label="Costs" icon={Wallet} active={pathname.startsWith("/costs")} activeRef={activeRef} />
+              <CollapseMenu label="Reports" icon={FileText} prefix="/reports" activeRef={activeRef} links={[
                 { href: "/reports/all", label: "All Reports" },
                 { href: "/reports/add", label: "Add Report" },
               ]} />
-
-            </div>
+            </Group>
           </nav>
         </div>
 
         <style>{`
-          .custom-scrollbar::-webkit-scrollbar { width: 4px; }
-          .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-          .custom-scrollbar::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 999px; }
-          .custom-scrollbar { scrollbar-width: thin; scrollbar-color: #d1d5db transparent; }
+          /* no scrollbar gutter, so the open-page tab reaches the page edge */
+          .sidebar-scroll { scrollbar-width: none; }
+          .sidebar-scroll::-webkit-scrollbar { display: none; }
         `}</style>
       </aside>
     </>

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import DashboardLayout from "@/layouts/DashboardLayout";
+import { PageHeader, EmptyState } from "@/components/ui/kit";
 
 import Pagination from "@/components/common/Pagination";
 import TableHeader from "@/components/common/TableHeader";
@@ -115,117 +116,74 @@ export default function UserXPHistory({
 
         <DashboardLayout>
 
-            <div className="px-4 sm:px-8 pt-4 pb-12">
+            <div className="et-page">
 
-                {/* Back Button */}
-
-                <button
-                    onClick={() => router.back()}
-                    className="mb-6 flex items-center gap-2 text-sm font-medium text-[#2563EB] hover:text-[#1D4ED8]"
-                >
-
-                    <ArrowLeft size={16} />
-
-                    Back
-
-                </button>
-
-                {/* Header */}
-
-                <div className="mb-8 flex items-center justify-between">
-
-                    <div>
-
-                        <h1 className="text-[28px] font-semibold text-[#101828] font-poppins">
-
-                            XP History
-
-                        </h1>
-
-                        <p className="mt-1 text-sm text-[#667085]">
-
-                            User XP transaction history
-
-                        </p>
-
-                    </div>
-
-                </div>
+                <PageHeader
+                    back={
+                        <button
+                            onClick={() => router.back()}
+                            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#6A3DB0] hover:text-[#552F92]"
+                        >
+                            <ArrowLeft size={16} />
+                            Back
+                        </button>
+                    }
+                    title="XP history"
+                    description="Every XP this member has earned, bought or spent, newest first."
+                />
 
                 {/* Table */}
-
-                <div className="rounded-[10px] border border-gray-200 bg-white overflow-hidden">
-
+                <div className="et-panel overflow-hidden">
                     <div className="w-full overflow-x-auto">
-
-                        <table className="min-w-[1500px] w-full border-collapse text-left">
-
+                        <table className="et-table min-w-[1300px]">
                             <TableHeader
                                 showCheckbox={false}
                                 columns={[
                                     { label: "Amount" },
-                                    { label: "Balance After" },
+                                    { label: "Balance after" },
                                     { label: "Type" },
                                     { label: "Status" },
                                     { label: "Product" },
                                     { label: "Price" },
                                     { label: "Currency" },
                                     { label: "Note" },
-                                    { label: "Created At" },
+                                    { label: "Date" },
                                 ]}
                             />
 
-                            <tbody className="divide-y divide-gray-100">
+                            <tbody>
                                 {loading ? (
-
                                     <TableSkeleton rows={limit} />
-
                                 ) : xpHistory.length > 0 ? (
-
                                     xpHistory.map((item) => (
-
-                                        <tr
-                                            key={item.xp_transaction_id}
-                                            className="transition-all duration-200 hover:bg-[#F9FAFB]"
-                                        >
+                                        <tr key={item.xp_transaction_id}>
 
                                             {/* Amount */}
-
-                                            <td className="px-5 py-5">
-
+                                            <td>
                                                 <span
-                                                    className={`text-sm font-bold ${getAmountColor(item.amount)}`}
+                                                    className={`tabular-nums font-semibold ${getAmountColor(item.amount)}`}
                                                 >
                                                     {item.amount > 0 ? "+" : ""}
                                                     {item.amount}
                                                 </span>
-
                                             </td>
 
                                             {/* Balance */}
-
-                                            <td className="px-5 py-5 text-sm font-semibold text-[#101828]">
-
+                                            <td className="tabular-nums font-medium text-[#221A30]">
                                                 {item.balance_after}
-
                                             </td>
 
                                             {/* Type */}
-
-                                            <td className="px-5 py-5">
-
+                                            <td>
                                                 <Tags
                                                     text={item.type.replaceAll("_", " ")}
                                                     variant={getTypeVariant(item.type)}
                                                 />
-
                                             </td>
 
                                             {/* Status */}
-
-                                            <td className="px-5 py-5">
-
- <Tags
+                                            <td>
+                                                <Tags
                                                     text={
                                                         item.status
                                                             ? "Active"
@@ -237,53 +195,34 @@ export default function UserXPHistory({
                                                             : "red"
                                                     }
                                                 />
-
                                             </td>
 
                                             {/* Product */}
-
-                                            <td className="px-5 py-5 text-sm text-[#475467]">
-
+                                            <td className="text-[#544C66]">
                                                 {item.product_id ?? "—"}
-
                                             </td>
 
                                             {/* Price */}
-
-                                            <td className="px-5 py-5 text-sm text-[#475467]">
-
+                                            <td className="tabular-nums text-[#544C66]">
                                                 {item.price ?? "—"}
-
                                             </td>
 
                                             {/* Currency */}
-
-                                            <td className="px-5 py-5 text-sm text-[#475467]">
-
+                                            <td className="text-[#544C66]">
                                                 {item.currency ?? "—"}
-
                                             </td>
 
                                             {/* Note */}
-
-                                            <td className="px-5 py-5">
-
+                                            <td>
                                                 <div className="max-w-[260px]">
-
-                                                    <p className="line-clamp-2 text-sm text-[#475467]">
-
+                                                    <p className="line-clamp-2 text-[#544C66]">
                                                         {item.note || "—"}
-
                                                     </p>
-
                                                 </div>
-
                                             </td>
 
                                             {/* Created */}
-
-                                            <td className="px-5 py-5">
-
+                                            <td>
                                                 <DateTime
                                                     date={new Date(item.createdAt).toLocaleDateString(
                                                         "en-US",
@@ -302,61 +241,27 @@ export default function UserXPHistory({
                                                         }
                                                     )}
                                                 />
-
                                             </td>
 
                                         </tr>
-
                                     ))
-
                                 ) : (
-
                                     <tr>
-
-                                        <td
-                                            colSpan={9}
-                                            className="py-24"
-                                        >
-
-                                            <div className="flex flex-col items-center justify-center">
-
-                                                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#EFF6FF]">
-
-                                                    <Coins
-                                                        size={30}
-                                                        className="text-[#2563EB]"
-                                                    />
-
-                                                </div>
-
-                                                <h3 className="mt-5 text-xl font-semibold text-[#101828]">
-
-                                                    No XP History
-
-                                                </h3>
-
-                                                <p className="mt-2 text-sm text-[#667085]">
-
-                                                    This user doesn't have any XP transactions yet.
-
-                                                </p>
-
-                                            </div>
-
+                                        <td colSpan={9} className="!p-0">
+                                            <EmptyState
+                                                icon={<Coins size={24} />}
+                                                title="No XP activity yet"
+                                                body="XP purchases, rewards and story spending for this member will be listed here."
+                                            />
                                         </td>
-
                                     </tr>
-
                                 )}
-
                             </tbody>
-
                         </table>
-
                     </div>
-
                 </div>
-                <div className="mt-6">
+
+                <div className="mt-4">
 
                     <Pagination
                         currentPage={

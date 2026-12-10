@@ -37,51 +37,58 @@ export default function SpeciesTab() {
 
     return (
         <div>
-            <div className="mb-5 flex items-center justify-between">
-                <p className="text-sm text-gray-500">Pets children can pick when they adopt an egg. Hidden pets stay with children who already have them.</p>
-                <Link href="/pets/species/new" className="flex items-center gap-2 rounded-xl bg-[#2563EB] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1D4ED8]">
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <h2 className="et-section-title">Pets</h2>
+                    <p className="et-section-sub max-w-[64ch]">Pets children can pick when they adopt an egg. Hidden pets stay with children who already have them.</p>
+                </div>
+                <Link href="/pets/species/new" className="et-btn et-btn-primary">
                     <Plus size={18} /> Add pet
                 </Link>
             </div>
 
             {!rows ? (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                    {Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-64 animate-pulse rounded-2xl bg-gray-100" />)}
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                    {Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-72 animate-pulse rounded-[20px] bg-[#EFEBF5]" />)}
                 </div>
             ) : (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                     {rows.map((s) => (
-                        <div key={s.species_id} className={`rounded-2xl border border-gray-100 bg-white p-4 shadow-sm ${s.is_active ? "" : "opacity-60"}`}>
-                            <div className="flex items-end justify-center gap-2 rounded-xl bg-[#F8F5FE] py-3">
-                                {(["egg", "baby", "hero"] as const).map((p) => {
-                                    const src = poseSrc(s, p);
-                                    return src ? (
-                                        // eslint-disable-next-line @next/next/no-img-element
-                                        <img key={p} src={src} alt={p} className="h-20 w-20 object-contain" />
-                                    ) : (
-                                        <div key={p} className="h-20 w-20 rounded-lg bg-gray-100" />
-                                    );
-                                })}
-                            </div>
-                            <div className="mt-3 flex items-start justify-between">
-                                <div>
-                                    <p className="font-bold text-gray-900">{s.name}</p>
-                                    <p className="text-xs text-gray-500">
-                                        {s.key} · {s.is_builtin ? "Built-in" : "Custom"} · {s.pets ?? 0} {s.pets === 1 ? "child" : "children"}
-                                    </p>
+                        <div key={s.species_id} className={`et-panel flex flex-col overflow-hidden ${s.is_active ? "" : "opacity-60"}`}>
+                            <div className="p-3 pb-0">
+                                <div className="et-well flex items-end justify-center gap-1 px-2 pb-3 pt-5">
+                                    {(["egg", "baby", "hero"] as const).map((p) => {
+                                        const src = poseSrc(s, p);
+                                        return src ? (
+                                            // eslint-disable-next-line @next/next/no-img-element
+                                            <img key={p} src={src} alt={p} className="aspect-square min-w-0 max-w-24 flex-1 object-contain" />
+                                        ) : (
+                                            <div key={p} className="aspect-square min-w-0 max-w-24 flex-1 rounded-[14px] border border-dashed border-[#DED8E8]" />
+                                        );
+                                    })}
                                 </div>
-                                <TogglableSwitch isActive={s.is_active} onToggle={() => toggle(s)} showLabel={false} />
                             </div>
-                            <p className="mt-2 truncate text-xs text-gray-500">Names: {s.name_suggestions.join(", ") || "—"}</p>
-                            <div className="mt-3 flex gap-2">
-                                <Link href={`/pets/species/${s.species_id}`} className="flex flex-1 items-center justify-center gap-1 rounded-lg border border-gray-200 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">
-                                    <Pencil size={15} /> Edit
-                                </Link>
-                                {!s.is_builtin && (
-                                    <button onClick={() => remove(s)} className="flex items-center justify-center rounded-lg border border-red-100 px-3 text-red-500 hover:bg-red-50" aria-label="Delete">
-                                        <Trash2 size={15} />
-                                    </button>
-                                )}
+                            <div className="flex flex-1 flex-col px-4 pb-4 pt-3.5">
+                                <div className="flex items-start justify-between gap-3">
+                                    <div className="min-w-0">
+                                        <p className="font-[family-name:var(--font-display)] text-[16px] font-semibold text-[#221A30]">{s.name}</p>
+                                        <p className="mt-0.5 text-[13px] text-[#6C6580]">
+                                            <span className="font-mono text-[12px]">{s.key}</span> · {s.is_builtin ? "Built-in" : "Custom"} · {s.pets ?? 0} {s.pets === 1 ? "child" : "children"}
+                                        </p>
+                                    </div>
+                                    <TogglableSwitch isActive={s.is_active} onToggle={() => toggle(s)} showLabel={false} />
+                                </div>
+                                <p className="mt-2 truncate text-[13px] text-[#7A7389]">Names: {s.name_suggestions.join(", ") || "—"}</p>
+                                <div className="mt-auto flex gap-2 pt-4">
+                                    <Link href={`/pets/species/${s.species_id}`} className="et-btn et-btn-secondary et-btn-sm flex-1">
+                                        <Pencil size={15} /> Edit
+                                    </Link>
+                                    {!s.is_builtin && (
+                                        <button onClick={() => remove(s)} className="et-icon-btn danger border border-[#F1C9D0]" aria-label={`Delete ${s.name}`}>
+                                            <Trash2 size={15} />
+                                        </button>
+                                    )}
+                                </div>
                             </div>
                         </div>
                     ))}

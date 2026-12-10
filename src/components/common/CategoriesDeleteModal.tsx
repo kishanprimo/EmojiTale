@@ -14,44 +14,45 @@ export default function CategoriesDeleteModal({
     onClose,
     onConfirm,
 
-    title = "Are you sure want to delete ?",
-    message = "This Item will be deleted Permanently. You can not undo this action.",
+    title = "Delete this item?",
+    message = "It will be removed for good. This can't be undone.",
     confirmText = "Delete",
 
     loading = false, // ADD
 }: DeleteModalProps) {
 
     return (
-        <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/40">
+        <div className="et-backdrop !z-[999]" role="dialog" aria-modal="true">
 
-            <div className="bg-white rounded-2xl max-w-[440px] w-full mx-4 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div className="et-modal max-w-[420px] overflow-hidden">
 
-                {/* Blue header strip */}
-                <div className="bg-[#2563EB] px-8 pt-8 pb-6 flex flex-col items-center text-center">
-                    <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mb-4">
-                        <Trash className="w-8 h-8 text-white" strokeWidth={1.5} />
+                <div className="px-7 pt-7">
+                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FDF1F3]">
+                        <Trash className="h-6 w-6 text-[#C8324A]" strokeWidth={1.8} />
                     </div>
-                    <h3 className="text-xl font-semibold text-white tracking-wide">{title}</h3>
+                    <h3 className="font-[family-name:var(--font-display)] text-[19px] font-semibold text-[#221A30]">{title}</h3>
                 </div>
 
                 {/* Body */}
-                <div className="px-8 py-6 flex flex-col items-center text-center">
-                    <p className="text-gray-500 text-sm leading-relaxed mb-6">{message}</p>
+                <div className="px-7 pb-7 pt-2">
+                    <p className="mb-6 text-[14.5px] leading-relaxed text-[#6C6580]">{message}</p>
 
-                    <div className="flex gap-3 w-full">
+                    <div className="flex w-full justify-end gap-2.5">
                         <button
                             onClick={onClose}
                             disabled={loading}
-                            className="flex-1 px-6 py-2.5 rounded-xl border border-gray-200 text-gray-600 font-semibold hover:bg-gray-50 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                            type="button"
+                            className="et-btn et-btn-secondary"
                         >
                             Cancel
                         </button>
                         <button
                             onClick={onConfirm}
                             disabled={loading}
-                            className="flex-1 px-6 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1d4ed8] text-white font-semibold transition-all active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed"
+                            type="button"
+                            className="et-btn et-btn-danger-solid"
                         >
-                            {loading ? "Deleting..." : confirmText}
+                            {loading ? "Deleting…" : confirmText}
                         </button>
                     </div>
                 </div>

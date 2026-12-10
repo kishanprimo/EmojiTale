@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { proxiedImage } from "@/lib/imageProxy";
 import { toast } from "react-hot-toast";
-import { Loader2, ChevronDown, ChevronLeft, ChevronRight, Sparkles, ImageIcon, Plus, Trash2 } from "lucide-react";
+import { Loader2, ChevronLeft, ChevronRight, Sparkles, ImageIcon, Plus, Trash2 } from "lucide-react";
 import DashboardLayout from "@/layouts/DashboardLayout";
+import { PageHeader } from "@/components/ui/kit";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { generateAdminStory } from "@/store/slices/AdminStorySlices/generateStoryThunk";
 import { resetGenerateStory } from "@/store/slices/AdminStorySlices/generateStorySlice";
@@ -230,63 +231,59 @@ export default function GenerateStory({ editItem, extraSection, draft }: Props) 
 
     return (
         <DashboardLayout>
-            <div className="px-4 sm:px-8 pt-4 pb-12 font-inter">
+            <div className="et-page">
 
                 {/* Header */}
-                <div className="mb-8 flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EEF4FF]">
-                        <Sparkles size={20} className="text-[#2563EB]" />
-                    </div>
-                    <div>
-                        <h1 className="text-[28px] font-semibold text-[#101828] font-poppins">
-                            {isEdit ? "Edit Story" : draft ? "Save AI Story" : "Generate Story"}
-                        </h1>
-                        <p className="text-sm text-[#667085]">
-                            {isEdit
-                                ? "Update the story details and pages."
-                                : draft
-                                  ? "The text is filled in from the AI draft. Edit anything you like and add a picture for every page."
-                                  : "Add pages with an image and text each to auto-generate a story."}
-                        </p>
-                    </div>
-                </div>
+                <PageHeader
+                    title={isEdit ? "Edit story" : draft ? "Save AI story" : "Add story"}
+                    description={
+                        isEdit
+                            ? "Change the story's details and pages. Saved changes reach the app straight away."
+                            : draft
+                              ? "The text is filled in from the AI draft. Edit anything you like and add a picture for every page."
+                              : "Give every page a picture and its text. The story's languages are written once you save."
+                    }
+                />
 
-                <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_400px] gap-6">
 
                     {/* Left — Form */}
-                    <div className="bg-white border border-gray-200 rounded-2xl flex flex-col">
-                        <div className="border-b border-gray-100 px-6 py-5">
-                            <h2 className="text-[17px] font-semibold text-[#101828]">Story Details</h2>
-                            <p className="text-sm text-[#667085] mt-0.5">
-                                {isEdit ? "Update the details below" : "Fill in the details to generate a new story"}
-                            </p>
+                    <div className="et-panel flex flex-col">
+                        <div className="et-panel-head">
+                            <div>
+                                <h2 className="et-section-title">Story details</h2>
+                                <p className="et-section-sub">
+                                    {isEdit ? "Title, category, cover and pages" : "Start with the title and cover, then write the pages"}
+                                </p>
+                            </div>
                         </div>
 
-                        <div className="flex-1 p-6 space-y-6">
+                        <div className="et-panel-body flex-1 space-y-6">
                             {/* Title */}
                             <div>
-                                <label className="block mb-2 text-[14px] font-semibold text-gray-700">
-                                    Story Title <span className="text-red-500">*</span>
+                                <label className="et-label">
+                                    Story title <span className="text-[#C8324A]">*</span>
                                 </label>
                                 <input
                                     type="text"
                                     value={title}
                                     onChange={(e) => setTitle(e.target.value)}
-                                    placeholder="Enter story title..."
-                                    className="w-full h-12 rounded-[10px] border border-gray-300 bg-white px-4 text-[#101828] placeholder:text-gray-400 outline-none focus:border-blue-500 transition-colors"
+                                    placeholder="The Moon Who Lost Her Glow"
+                                    className="et-input"
                                 />
                             </div>
 
+                            <div className="grid gap-6 sm:grid-cols-2">
                             {/* Category */}
                             <div>
-                                <label className="block mb-2 text-[14px] font-semibold text-gray-700">
-                                    Story Category <span className="text-red-500">*</span>
+                                <label className="et-label">
+                                    Category <span className="text-[#C8324A]">*</span>
                                 </label>
-                                <div className="relative">
+                                <div>
                                     <select
                                         value={categoryId}
                                         onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : "")}
-                                        className="w-full h-12 rounded-[10px] border border-gray-300 bg-white px-4 pr-12 text-[#101828] outline-none appearance-none focus:border-blue-500 transition-colors"
+                                        className="et-select"
                                     >
                                         <option value="">Select a category</option>
                                         {categories.map((cat) => (
@@ -295,34 +292,33 @@ export default function GenerateStory({ editItem, extraSection, draft }: Props) 
                                             </option>
                                         ))}
                                     </select>
-                                    <ChevronDown size={18} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-500" />
                                 </div>
                             </div>
 
                             {/* Status */}
                             <div>
-                                <label className="block mb-2 text-[14px] font-semibold text-gray-700">Status</label>
-                                <div className="relative">
+                                <label className="et-label">Status</label>
+                                <div>
                                     <select
                                         value={String(isActive)}
                                         onChange={(e) => setIsActive(e.target.value === "true")}
-                                        className="w-full h-12 rounded-[10px] border border-gray-300 bg-white px-4 pr-12 text-[#101828] outline-none appearance-none focus:border-blue-500 transition-colors"
+                                        className="et-select"
                                     >
                                         <option value="true">Active</option>
                                         <option value="false">Inactive</option>
                                     </select>
-                                    <ChevronDown size={18} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-500" />
                                 </div>
+                            </div>
                             </div>
 
                             {/* Cover Image */}
                             <div>
-                                <label className="block mb-2 text-[14px] font-semibold text-gray-700">
-                                    Cover Image {!isEdit && <span className="text-red-500">*</span>}
+                                <label className="et-label">
+                                    Cover image {!isEdit && <span className="text-[#C8324A]">*</span>}
                                 </label>
-                                <div className="flex overflow-hidden rounded-[10px] border border-gray-300">
-                                    <label className="cursor-pointer border-r border-gray-300 bg-gray-100 px-4 py-2 text-xs font-medium text-[#101828] transition-colors hover:bg-gray-200 whitespace-nowrap">
-                                        Choose Image
+                                <div className="et-dropzone !flex-row !justify-start gap-3 px-3 py-2.5">
+                                    <label className="et-btn et-btn-sm et-btn-secondary cursor-pointer whitespace-nowrap">
+                                        <ImageIcon size={14} /> Choose image
                                         <input
                                             type="file"
                                             accept="image/*"
@@ -330,22 +326,22 @@ export default function GenerateStory({ editItem, extraSection, draft }: Props) 
                                             onChange={handleCoverImageChange}
                                         />
                                     </label>
-                                    <span className="flex items-center px-3 text-xs text-gray-500 truncate">{coverFileName}</span>
+                                    <span className="min-w-0 truncate text-[13px] text-[#6C6580]">{coverFileName}</span>
                                 </div>
                                 {draft?.story?.cover_picture && (
-                                    <p className="mt-2 rounded-lg bg-[#F8FAFF] px-3 py-2 text-xs text-[#3B5BAA]">
+                                    <p className="et-well mt-2 px-3 py-2 text-[13px] leading-relaxed text-[#552F92]">
                                         <span className="font-semibold">Cover idea:</span> {draft.story.cover_picture}
                                     </p>
                                 )}
                                 {coverPreview && (
-                                    <div className="mt-3">
+                                    <div className="et-well mt-3 inline-block p-2">
                                         <Image
                                             src={proxiedImage(coverPreview)!}
                                             alt="Cover preview"
-                                            width={112}
-                                            height={112}
+                                            width={160}
+                                            height={160}
                                             unoptimized
-                                            className="h-28 w-28 rounded-xl object-cover border border-gray-200"
+                                            className="h-40 w-40 rounded-[12px] object-cover"
                                         />
                                     </div>
                                 )}
@@ -353,32 +349,37 @@ export default function GenerateStory({ editItem, extraSection, draft }: Props) 
 
                             {/* Pages */}
                             <div>
-                                <label className="block mb-2 text-[14px] font-semibold text-gray-700">
-                                    Story Pages <span className="text-red-500">*</span>
+                                <label className="et-label">
+                                    Pages <span className="text-[#C8324A]">*</span>
                                 </label>
+                                <p className="et-help -mt-1 mb-3">Each page is one picture and the words read with it. Click a page to see it in the preview.</p>
                                 <div className="space-y-4">
                                     {pages.map((page, index) => (
                                         <div
                                             key={page.id}
                                             onClick={() => setActiveIndex(index)}
-                                            className={`rounded-xl border p-4 space-y-3 cursor-pointer transition-colors ${activeIndex === index ? "border-blue-400 bg-[#F8FAFF]" : "border-gray-200"}`}
+                                            className={`rounded-[16px] border p-4 space-y-3 cursor-pointer transition-colors ${activeIndex === index ? "border-[#6A3DB0] bg-[#FBF9FE] ring-4 ring-[#F1ECFA]" : "border-[#E8E4EF] hover:border-[#C9BFDB]"}`}
                                         >
                                             <div className="flex items-center justify-between">
-                                                <h4 className="text-sm font-semibold text-gray-700">Page {index + 1}</h4>
+                                                <h4 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-[14px] font-semibold text-[#221A30]">
+                                                    <span className={`flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-[12px] ${activeIndex === index ? "bg-[#6A3DB0] text-white" : "bg-[#F1ECFA] text-[#552F92]"}`}>{index + 1}</span>
+                                                    Page {index + 1}
+                                                </h4>
                                                 {pages.length > 1 && (
                                                     <button
                                                         type="button"
                                                         onClick={(e) => { e.stopPropagation(); removePage(page.id); }}
-                                                        className="text-gray-400 hover:text-red-500 transition-colors"
+                                                        aria-label={`Remove page ${index + 1}`}
+                                                        className="et-icon-btn danger"
                                                     >
                                                         <Trash2 size={16} />
                                                     </button>
                                                 )}
                                             </div>
 
-                                            <div className="flex overflow-hidden rounded-[10px] border border-gray-300">
-                                                <label className="cursor-pointer border-r border-gray-300 bg-gray-100 px-4 py-2 text-xs font-medium text-[#101828] transition-colors hover:bg-gray-200 whitespace-nowrap">
-                                                    Choose Image
+                                            <div className="et-dropzone !flex-row !justify-start gap-3 px-3 py-2.5">
+                                                <label className="et-btn et-btn-sm et-btn-secondary cursor-pointer whitespace-nowrap">
+                                                    <ImageIcon size={14} /> Choose image
                                                     <input
                                                         type="file"
                                                         accept="image/*"
@@ -386,22 +387,22 @@ export default function GenerateStory({ editItem, extraSection, draft }: Props) 
                                                         onChange={(e) => handleImageChange(page.id, e)}
                                                     />
                                                 </label>
-                                                <span className="flex items-center px-3 text-xs text-gray-500 truncate">{page.fileName}</span>
+                                                <span className="min-w-0 truncate text-[13px] text-[#6C6580]">{page.fileName}</span>
                                             </div>
                                             {page.picture && (
-                                                <p className="rounded-lg bg-[#F8FAFF] px-3 py-2 text-xs text-[#3B5BAA]">
+                                                <p className="et-well px-3 py-2 text-[13px] leading-relaxed text-[#552F92]">
                                                     <span className="font-semibold">Picture idea:</span> {page.picture}
                                                 </p>
                                             )}
                                             {page.preview && (
-                                                <div className="mt-3">
+                                                <div className="et-well inline-block p-1.5">
                                                     <Image
                                                         src={proxiedImage(page.preview)!}
                                                         alt={`Page ${index + 1} preview`}
-                                                        width={112}
-                                                        height={112}
+                                                        width={128}
+                                                        height={128}
                                                         unoptimized
-                                                        className="h-28 w-28 rounded-xl object-cover border border-gray-200"
+                                                        className="h-32 w-32 rounded-[12px] object-cover"
                                                     />
                                                 </div>
                                             )}
@@ -410,9 +411,9 @@ export default function GenerateStory({ editItem, extraSection, draft }: Props) 
                                                 value={page.content}
                                                 onChange={(e) => updateContent(page.id, e.target.value)}
                                                 onClick={(e) => e.stopPropagation()}
-                                                placeholder="Enter text content for this page..."
+                                                placeholder="Write what is read aloud on this page..."
                                                 rows={draft ? 6 : 3}
-                                                className="w-full resize-y rounded-[10px] border border-gray-300 px-3 py-2 text-sm text-[#101828] placeholder:text-gray-400 outline-none focus:border-blue-500 transition-colors"
+                                                className="et-textarea text-[15px] leading-[1.7]"
                                             />
                                         </div>
                                     ))}
@@ -420,20 +421,20 @@ export default function GenerateStory({ editItem, extraSection, draft }: Props) 
                                     <button
                                         type="button"
                                         onClick={addPage}
-                                        className="flex w-full items-center justify-center gap-2 rounded-[10px] border-2 border-dashed border-gray-300 py-3 text-sm font-medium text-gray-500 transition-colors hover:border-blue-400 hover:text-blue-600"
+                                        className="et-dropzone w-full !flex-row py-3.5 text-[14px] font-medium text-[#552F92]"
                                     >
-                                        <Plus size={16} /> Add Page
+                                        <Plus size={16} /> Add page
                                     </button>
                                 </div>
                             </div>
                         </div>
 
                         {/* Footer */}
-                        <div className="border-t border-gray-100 px-6 py-4 flex justify-end gap-3">
+                        <div className="et-panel-foot">
                             <button
                                 type="button"
                                 onClick={() => router.push("/admin-story/all")}
-                                className="rounded-[10px] border border-gray-300 px-5 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
+                                className="et-btn et-btn-secondary"
                             >
                                 Cancel
                             </button>
@@ -441,25 +442,25 @@ export default function GenerateStory({ editItem, extraSection, draft }: Props) 
                                 type="button"
                                 onClick={handleSubmit}
                                 disabled={loading}
-                                className={`flex items-center gap-2 rounded-[10px] px-6 py-2 text-sm font-medium text-white transition-all ${loading ? "cursor-not-allowed bg-blue-300" : "bg-[#2563EB] hover:bg-[#1D4ED8]"}`}
+                                className="et-btn et-btn-primary"
                             >
                                 {loading ? (
                                     <><Loader2 size={16} className="animate-spin" /> {isEdit ? "Updating..." : "Generating..."}</>
                                 ) : isEdit ? (
-                                    "Update Story"
+                                    "Save changes"
                                 ) : (
-                                    <><Sparkles size={16} /> Generate Story</>
+                                    <><Sparkles size={16} /> {draft ? "Save story" : "Create story"}</>
                                 )}
                             </button>
                         </div>
                     </div>
 
                     {/* Right — Preview */}
-                    <div className="bg-white border border-gray-200 rounded-2xl flex flex-col sticky top-6 self-start">
-                        <div className="border-b border-gray-100 px-6 py-5 flex items-center justify-between">
-                            <div>
-                                <h2 className="text-[17px] font-semibold text-[#101828]">{title.trim() || "Page Preview"}</h2>
-                                <p className="text-sm text-[#667085] mt-0.5">Page {activeIndex + 1} of {pages.length}</p>
+                    <div className="et-panel flex flex-col sticky top-6 self-start">
+                        <div className="et-panel-head">
+                            <div className="min-w-0">
+                                <h2 className="et-section-title truncate">{title.trim() || "Page preview"}</h2>
+                                <p className="et-section-sub">Page {activeIndex + 1} of {pages.length}</p>
                             </div>
                             {pages.length > 1 && (
                                 <div className="flex items-center gap-1">
@@ -467,7 +468,8 @@ export default function GenerateStory({ editItem, extraSection, draft }: Props) 
                                         type="button"
                                         onClick={() => setActiveIndex((i) => Math.max(0, i - 1))}
                                         disabled={activeIndex === 0}
-                                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                                        aria-label="Previous page"
+                                        className="et-icon-btn disabled:cursor-not-allowed disabled:opacity-40"
                                     >
                                         <ChevronLeft size={16} />
                                     </button>
@@ -475,49 +477,48 @@ export default function GenerateStory({ editItem, extraSection, draft }: Props) 
                                         type="button"
                                         onClick={() => setActiveIndex((i) => Math.min(pages.length - 1, i + 1))}
                                         disabled={activeIndex === pages.length - 1}
-                                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                                        aria-label="Next page"
+                                        className="et-icon-btn disabled:cursor-not-allowed disabled:opacity-40"
                                     >
                                         <ChevronRight size={16} />
                                     </button>
                                 </div>
                             )}
                         </div>
-                        <div className="flex flex-col items-center justify-center gap-4 p-6">
+                        <div className="flex flex-col gap-5 p-5">
                             {activePage?.preview ? (
-                                <div className="relative w-full h-[260px]">
+                                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[16px] border border-[#EFEBF4] bg-[#FAF8FC]">
                                     <Image
                                         src={proxiedImage(activePage.preview)!}
                                         alt={`Page ${activeIndex + 1}`}
                                         fill
                                         unoptimized
-                                        className="rounded-xl object-cover border border-gray-200 shadow-sm"
+                                        className="object-cover"
                                     />
                                 </div>
                             ) : (
-                                <div className="flex flex-col items-center gap-3">
-                                    <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-gray-50 border-2 border-dashed border-gray-200">
-                                        <ImageIcon size={32} className="text-gray-300" />
-                                    </div>
-                                    <p className="text-sm text-gray-400">No image selected</p>
+                                <div className="et-well flex aspect-[4/3] w-full flex-col items-center justify-center gap-3">
+                                    <ImageIcon size={32} className="text-[#C9BFDB]" />
+                                    <p className="text-[13.5px] text-[#8A8399]">This page has no picture yet</p>
                                 </div>
                             )}
                             {activePage?.content && (
-                                <p className="text-sm text-gray-600 text-center leading-relaxed line-clamp-5 px-2 whitespace-pre-line">
+                                <p className="px-1 text-[15.5px] leading-[1.75] text-[#3E3650] line-clamp-[10] whitespace-pre-line">
                                     {activePage.content}
                                 </p>
                             )}
                         </div>
-                        <div className="mx-6 mb-6 rounded-xl bg-[#EEF4FF] border border-blue-100 p-4">
-                            <p className="text-xs font-semibold text-[#2563EB] mb-1">How it works</p>
-                            <p className="text-xs text-[#3B82F6] leading-relaxed">
+                        <div className="et-well mx-5 mb-5 p-4">
+                            <p className="mb-1 font-[family-name:var(--font-display)] text-[13px] font-semibold text-[#552F92]">How it works</p>
+                            <p className="text-[13px] leading-relaxed text-[#6C6580]">
                                 {draft
                                     ? "Add a picture for every page and save. Next you can review the story and its translations, then confirm the ElevenLabs audio."
                                     : "Add one or more pages, each with its own image and text. All pages are submitted together to generate a multi-page story."}
                             </p>
                             {!!draft?.story?.characters.length && (
-                                <div className="mt-3 border-t border-blue-100 pt-3">
-                                    <p className="text-xs font-semibold text-[#2563EB] mb-1">Characters (same look on every page)</p>
-                                    <ul className="space-y-1 text-xs text-[#3B82F6]">
+                                <div className="mt-3 border-t border-[#E8E4EF] pt-3">
+                                    <p className="mb-1 font-[family-name:var(--font-display)] text-[13px] font-semibold text-[#552F92]">Characters (same look on every page)</p>
+                                    <ul className="space-y-1 text-[13px] leading-relaxed text-[#6C6580]">
                                         {draft.story.characters.map((c) => (
                                             <li key={c.name}>
                                                 <b>{c.name}:</b> {c.look}
@@ -529,7 +530,7 @@ export default function GenerateStory({ editItem, extraSection, draft }: Props) 
                         </div>
                     </div>
                 </div>
-                  {extraSection}
+                {extraSection}
             </div>
         </DashboardLayout>
     );

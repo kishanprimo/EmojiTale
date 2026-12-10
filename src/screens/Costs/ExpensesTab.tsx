@@ -5,10 +5,11 @@ import toast from "react-hot-toast";
 import { Pencil, Plus, Trash2, X } from "lucide-react";
 import { apiError, Billing, CostExpense, costsApi, EXPENSE_CATEGORIES, isoDay, usd } from "@/lib/costsApi";
 
-const INPUT = "w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm text-[#101828] outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20";
-const LABEL = "mb-1 block text-sm font-medium text-[#344054]";
-export const PRIMARY = "inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#1D4ED8] disabled:opacity-60";
-export const SECONDARY = "inline-flex items-center gap-2 rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50";
+const INPUT = "et-input";
+const SELECT = "et-select";
+const LABEL = "et-label";
+export const PRIMARY = "et-btn et-btn-primary";
+export const SECONDARY = "et-btn et-btn-secondary";
 const BILLING_LABELS: Record<Billing, string> = { monthly: "Every month", yearly: "Every year", one_time: "One time" };
 
 type Draft = { name: string; vendor: string; category: string; amount_usd: string; billing: Billing; start_date: string; end_date: string; notes: string };
@@ -84,9 +85,10 @@ export default function ExpensesTab() {
         <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <p className="text-sm text-gray-500">Costs the app can&apos;t measure by itself. Enter amounts in US dollars.</p>
-                    <p className="mt-1 text-sm text-gray-900">
-                        Running now: <b>{usd(monthly)}</b> per month
+                    <p className="text-[14px] text-[#6C6580]">Costs the app can&apos;t measure by itself. Enter amounts in US dollars.</p>
+                    <p className="mt-1.5 text-[14px] text-[#3E3650]">
+                        Running now:{" "}
+                        <b className="font-[family-name:var(--font-display)] text-[17px] font-semibold tabular-nums text-[#221A30]">{usd(monthly)}</b> per month
                     </p>
                 </div>
                 <button className={PRIMARY} onClick={() => open(null, blank())}>
@@ -95,27 +97,31 @@ export default function ExpensesTab() {
             </div>
 
             {editing && (
-                <div className="rounded-2xl border border-[#2563EB]/20 bg-white p-5 shadow-sm">
-                    <div className="mb-4 flex items-center justify-between">
-                        <h3 className="font-bold text-gray-900">{editing.id ? "Edit expense" : "New expense"}</h3>
-                        <button onClick={() => setEditing(null)} className="text-gray-400 hover:text-gray-700" aria-label="Close">
+                <div className="et-panel">
+                    <div className="et-panel-head">
+                        <h3 className="et-section-title">{editing.id ? "Edit expense" : "New expense"}</h3>
+                        <button onClick={() => setEditing(null)} className="et-icon-btn" aria-label="Close">
                             <X size={18} />
                         </button>
                     </div>
+                    <div className="et-panel-body">
                     {!editing.id && (
-                        <div className="mb-4 flex flex-wrap gap-2">
+                        <div className="mb-5">
+                        <p className="et-help mb-2 mt-0">Start from a common cost:</p>
+                        <div className="flex flex-wrap gap-2">
                             {SUGGESTIONS.map((s) => (
                                 <button
                                     key={s.name}
                                     onClick={() => set({ ...blank(), ...s, start_date: editing.draft.start_date })}
-                                    className="rounded-full border border-gray-200 px-3 py-1 text-xs text-gray-700 hover:border-[#2563EB] hover:text-[#2563EB]"
+                                    className="rounded-full border border-[#E8E4EF] bg-white px-3 py-1.5 text-[13px] font-medium text-[#3E3650] transition hover:border-[#6A3DB0] hover:bg-[#F6F2FC] hover:text-[#552F92]"
                                 >
                                     {s.name}
                                 </button>
                             ))}
                         </div>
+                        </div>
                     )}
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-3">
                         <div>
                             <label className={LABEL}>Name</label>
                             <input className={INPUT} value={editing.draft.name} onChange={(e) => set({ name: e.target.value })} placeholder="API server" />
@@ -126,7 +132,7 @@ export default function ExpensesTab() {
                         </div>
                         <div>
                             <label className={LABEL}>Category</label>
-                            <select className={INPUT} value={editing.draft.category} onChange={(e) => set({ category: e.target.value })}>
+                            <select className={SELECT} value={editing.draft.category} onChange={(e) => set({ category: e.target.value })}>
                                 {Object.entries(EXPENSE_CATEGORIES).map(([k, v]) => (
                                     <option key={k} value={k}>
                                         {v}
@@ -136,11 +142,11 @@ export default function ExpensesTab() {
                         </div>
                         <div>
                             <label className={LABEL}>Amount (USD)</label>
-                            <input className={INPUT} type="number" min="0" step="0.01" value={editing.draft.amount_usd} onChange={(e) => set({ amount_usd: e.target.value })} />
+                            <input className={`${INPUT} tabular-nums`} type="number" min="0" step="0.01" value={editing.draft.amount_usd} onChange={(e) => set({ amount_usd: e.target.value })} />
                         </div>
                         <div>
                             <label className={LABEL}>Paid</label>
-                            <select className={INPUT} value={editing.draft.billing} onChange={(e) => set({ billing: e.target.value as Billing })}>
+                            <select className={SELECT} value={editing.draft.billing} onChange={(e) => set({ billing: e.target.value as Billing })}>
                                 {Object.entries(BILLING_LABELS).map(([k, v]) => (
                                     <option key={k} value={k}>
                                         {v}
@@ -148,7 +154,7 @@ export default function ExpensesTab() {
                                 ))}
                             </select>
                         </div>
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-2 gap-3">
                             <div>
                                 <label className={LABEL}>{editing.draft.billing === "one_time" ? "Paid on" : "From"}</label>
                                 <input className={INPUT} type="date" value={editing.draft.start_date} onChange={(e) => set({ start_date: e.target.value })} />
@@ -165,11 +171,12 @@ export default function ExpensesTab() {
                             <input className={INPUT} value={editing.draft.notes} onChange={(e) => set({ notes: e.target.value })} placeholder="Plan name, invoice number…" />
                         </div>
                     </div>
-                    <p className="mt-3 text-xs text-gray-500">
+                    <p className="et-help mt-4">
                         Leave &ldquo;Until&rdquo; empty while you still pay it. A yearly cost counts as a twelfth each month. If you add a flat AI plan here (such as
                         ElevenLabs), set that provider&apos;s rate to 0 on the Rates tab so it isn&apos;t counted twice.
                     </p>
-                    <div className="mt-4 flex justify-end gap-2">
+                    </div>
+                    <div className="et-panel-foot">
                         <button className={SECONDARY} onClick={() => setEditing(null)}>
                             Cancel
                         </button>
@@ -180,44 +187,44 @@ export default function ExpensesTab() {
                 </div>
             )}
 
-            <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm">
+            <div className="et-panel overflow-x-auto">
                 {!items ? (
-                    <div className="h-40 animate-pulse bg-gray-50" />
+                    <div className="h-40 animate-pulse bg-[#FAF8FC]" />
                 ) : items.length === 0 ? (
-                    <p className="p-10 text-center text-sm text-gray-500">No fixed costs yet. Add your server, store accounts and tools to see your full monthly cost.</p>
+                    <p className="et-empty text-[14px] text-[#6C6580]">No fixed costs yet. Add your server, store accounts and tools to see your full monthly cost.</p>
                 ) : (
-                    <table className="w-full text-sm">
-                        <thead className="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
+                    <table className="et-table min-w-[760px]">
+                        <thead>
                             <tr>
-                                <th className="px-4 py-3">Name</th>
-                                <th className="px-4 py-3">Category</th>
-                                <th className="px-4 py-3">Paid</th>
-                                <th className="px-4 py-3">Dates</th>
-                                <th className="px-4 py-3 text-right">Amount</th>
-                                <th className="px-4 py-3" />
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>Paid</th>
+                                <th>Dates</th>
+                                <th className="text-right">Amount</th>
+                                <th><span className="sr-only">Actions</span></th>
                             </tr>
                         </thead>
                         <tbody>
                             {items.map((e) => {
                                 const ended = !!e.end_date && e.end_date < isoDay(new Date());
                                 return (
-                                    <tr key={e.expense_id} className={`border-t border-gray-50 ${ended ? "text-gray-400" : "text-gray-800"}`}>
-                                        <td className="px-4 py-3">
-                                            <p className="font-semibold">{e.name}</p>
-                                            {(e.vendor || e.notes) && <p className="text-xs text-gray-500">{[e.vendor, e.notes].filter(Boolean).join(" · ")}</p>}
+                                    <tr key={e.expense_id} className={ended ? "text-[#A6A0B5]" : "text-[#3E3650]"}>
+                                        <td>
+                                            <p className={`font-semibold ${ended ? "" : "text-[#221A30]"}`}>{e.name}</p>
+                                            {(e.vendor || e.notes) && <p className="mt-0.5 text-[12.5px] text-[#8A8399]">{[e.vendor, e.notes].filter(Boolean).join(" · ")}</p>}
                                         </td>
-                                        <td className="px-4 py-3">{EXPENSE_CATEGORIES[e.category] ?? e.category}</td>
-                                        <td className="px-4 py-3">{BILLING_LABELS[e.billing]}</td>
-                                        <td className="px-4 py-3 text-xs">
+                                        <td>{EXPENSE_CATEGORIES[e.category] ?? e.category}</td>
+                                        <td>{BILLING_LABELS[e.billing]}</td>
+                                        <td className="whitespace-nowrap text-[13px] tabular-nums">
                                             {e.billing === "one_time" ? e.start_date : `${e.start_date} → ${e.end_date ?? "now"}`}
                                             {ended && " (ended)"}
                                         </td>
-                                        <td className="px-4 py-3 text-right font-semibold">{usd(e.amount_usd)}</td>
-                                        <td className="px-4 py-3">
-                                            <div className="flex justify-end gap-2">
+                                        <td className={`text-right font-semibold tabular-nums ${ended ? "" : "text-[#221A30]"}`}>{usd(e.amount_usd)}</td>
+                                        <td>
+                                            <div className="flex justify-end gap-1">
                                                 <button
-                                                    aria-label="Edit"
-                                                    className="text-gray-400 hover:text-[#2563EB]"
+                                                    aria-label={`Edit ${e.name}`}
+                                                    className="et-icon-btn"
                                                     onClick={() =>
                                                         open(e.expense_id, {
                                                             name: e.name,
@@ -233,7 +240,7 @@ export default function ExpensesTab() {
                                                 >
                                                     <Pencil size={16} />
                                                 </button>
-                                                <button aria-label="Delete" className="text-gray-400 hover:text-red-600" onClick={() => remove(e)}>
+                                                <button aria-label={`Delete ${e.name}`} className="et-icon-btn danger" onClick={() => remove(e)}>
                                                     <Trash2 size={16} />
                                                 </button>
                                             </div>

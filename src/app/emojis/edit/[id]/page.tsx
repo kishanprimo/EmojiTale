@@ -4,7 +4,7 @@ import EmojiForm from "@/screens/Emojis/EmojiForm";
 export default function EditEmojiPage() {
     return (
         <DashboardLayout>
-            <div className="p-6">
+            <div className="et-page">
                 <EmojiForm mode="edit" />
             </div>
         </DashboardLayout>

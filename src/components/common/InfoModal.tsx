@@ -19,21 +19,21 @@ const InfoModal = ({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+    <div className="et-backdrop" role="dialog" aria-modal="true">
       <div
-        className="w-full max-w-md rounded-2xl bg-white shadow-2xl animate-in fade-in zoom-in-95 duration-200"
+        className="et-modal max-w-md"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-8 pt-8 pb-6 text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-blue-50">
-            <Info className="h-8 w-8 text-[#2563EB]" />
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F1ECFA]">
+            <Info className="h-7 w-7 text-[#6A3DB0]" />
           </div>
 
-          <h2 className="mt-5 text-2xl font-semibold text-[#101828]">
+          <h2 className="mt-5 font-[family-name:var(--font-display)] text-[20px] font-semibold text-[#221A30]">
             {title}
           </h2>
 
-          <p className="mt-3 text-[15px] leading-6 text-[#667085]">
+          <p className="mt-3 text-[15px] leading-6 text-[#6C6580]">
             {message}
           </p>
 

@@ -65,25 +65,24 @@ const LoginForm = () => {
     };
 
     return (
-        <div className="w-full max-w-[620px] xl:max-w-[660px]">
+        <div className="w-full max-w-[520px]">
             <Card className="p-10 xl:p-12">
                 {/* Header */}
-                <div className="mb-8 flex flex-col items-center">
+                <div className="mb-8 flex flex-col items-start">
                     <Image
                         src="/Login/login_logo.png"
                         alt="Emotale Logo"
-                        width={200}
-                        height={300}
-                        className="mb-4"
+                        width={170}
+                        height={46}
+                        className="mb-6"
                     />
 
-                    <h1 className="mt-4 text-[52px]
-                                                leading-tight font-bold text-gray-900">
-                        Welcome Back!
+                    <h1 className="mt-2 text-[34px] leading-tight font-semibold tracking-[-0.02em] text-[#221A30]">
+                        Sign in
                     </h1>
 
-                    <p className="mt-2 text-center text-gray-600">
-                        Sign in with your credentials to continue
+                    <p className="mt-2 text-[#6C6580]">
+                        Use your admin email and password.
                     </p>
                 </div>
 
@@ -151,7 +150,7 @@ const LoginForm = () => {
                     >
                         <ArrowRightOnRectangleIcon className="h-5 w-5" />
 
-                        {loading ? "Logging in..." : "Login"}
+                        {loading ? "Signing in…" : "Sign in"}
                     </Button>
                 </form>
             </Card>

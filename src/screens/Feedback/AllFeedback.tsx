@@ -8,6 +8,7 @@ import TableSkeleton from "@/components/common/TableSkeleton";
 import DateTime from "@/components/common/DateTime";
 import Tags from "@/components/common/Tag";
 import { SearchX, Star } from "lucide-react";
+import { PageHeader, EmptyState } from "@/components/ui/kit";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { getFeedbacks } from "@/store/slices/FeedbackSlices/feedbackThunk";
 
@@ -29,14 +30,14 @@ function MessageCell({ message }: { message: string }) {
     const [expanded, setExpanded] = useState(false);
     return (
         <div className="max-w-[280px]">
-            <p className={expanded ? "text-sm text-[#667085] leading-relaxed whitespace-pre-wrap" : "text-sm text-[#667085] line-clamp-2"}>
+            <p className={expanded ? "text-sm text-[#6C6580] leading-relaxed whitespace-pre-wrap" : "text-sm text-[#6C6580] line-clamp-2"}>
                 {message}
             </p>
             <button
                 onClick={() => setExpanded((e) => !e)}
-                className="mt-1 text-xs font-medium text-[#2563EB] hover:underline"
+                className="mt-1 text-xs font-medium text-[#6A3DB0] hover:underline"
             >
-                {expanded ? "...less" : "...more"}
+                {expanded ? "Show less" : "Show more"}
             </button>
         </div>
     );
@@ -65,15 +66,16 @@ export default function AllFeedback() {
 
     return (
         <DashboardLayout>
-            <div className="px-4 sm:px-8 pt-4 pb-12 font-inter">
+            <div className="et-page">
 
-                <div className="mb-8">
-                    <h1 className="text-[28px] font-semibold text-[#101828] font-poppins">Feedback</h1>
-                </div>
+                <PageHeader
+                    title="Feedback"
+                    description="What parents tell us from the app: bug reports, feature ideas and reviews."
+                />
 
-                <div className="overflow-hidden rounded-[10px] border border-gray-200 bg-white">
+                <div className="et-panel overflow-hidden">
                     <div className="w-full overflow-x-auto">
-                        <table className="min-w-[1000px] w-full border-collapse text-left">
+                        <table className="et-table min-w-[1000px]">
                             <TableHeader
                                 showCheckbox={false}
                                 columns={[
@@ -84,40 +86,40 @@ export default function AllFeedback() {
                                     { label: "Rating" },
                                     { label: "Username" },
                                     { label: "Email" },
-                                    { label: "Created At" },
+                                    { label: "Sent" },
                                 ]}
                             />
-                            <tbody className="divide-y divide-gray-100">
+                            <tbody>
                                 {loading ? (
                                     <TableSkeleton rows={limit} />
                                 ) : feedbacks.length > 0 ? (
                                     feedbacks.map((fb) => (
-                                        <tr key={fb.feedback_id} className="transition-all duration-200 hover:bg-[#F9FAFB]">
-                                            <td className="px-6 py-4 text-sm font-semibold text-[#101828]">
+                                        <tr key={fb.feedback_id}>
+                                            <td className="et-id">
                                                 #{fb.feedback_id}
                                             </td>
-                                            <td className="px-6 py-4">
+                                            <td>
                                                 <Tags
                                                     text={fb.feedback_type}
                                                     variant={typeVariant(fb.feedback_type)}
                                                 />
                                             </td>
-                                            <td className="px-6 py-4 text-sm font-medium text-[#101828] max-w-[180px]">
+                                            <td className="max-w-[180px] font-medium text-[#221A30]">
                                                 <p className="line-clamp-2">{fb.subject}</p>
                                             </td>
-                                            <td className="px-6 py-4">
+                                            <td>
                                                 <MessageCell message={fb.message} />
                                             </td>
-                                            <td className="px-6 py-4">
+                                            <td>
                                                 <StarRating rating={fb.overall_rating} />
                                             </td>
-                                            <td className="px-6 py-4 text-sm font-medium text-[#101828]">
+                                            <td className="font-medium text-[#221A30]">
                                                 {fb.user?.username ?? "-"}
                                             </td>
-                                            <td className="px-6 py-4 text-sm text-[#667085]">
+                                            <td className="text-[#6C6580]">
                                                 {fb.user?.email ?? "-"}
                                             </td>
-                                            <td className="px-6 py-4">
+                                            <td>
                                                 <DateTime
                                                     date={new Date(fb.createdAt).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
                                                     time={new Date(fb.createdAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
@@ -127,14 +129,12 @@ export default function AllFeedback() {
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan={8} className="py-20">
-                                            <div className="flex flex-col items-center justify-center">
-                                                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#EFF6FF]">
-                                                    <SearchX size={30} className="text-[#2563EB]" />
-                                                </div>
-                                                <h3 className="mt-5 text-xl font-semibold text-[#101828]">No Feedback Found</h3>
-                                                <p className="mt-2 text-[15px] text-[#667085]">No feedback has been submitted yet.</p>
-                                            </div>
+                                        <td colSpan={8} className="!p-0">
+                                            <EmptyState
+                                                icon={<SearchX size={24} />}
+                                                title="No feedback yet"
+                                                body="When a parent sends feedback from the app, it shows up here."
+                                            />
                                         </td>
                                     </tr>
                                 )}
@@ -143,7 +143,7 @@ export default function AllFeedback() {
                     </div>
                 </div>
 
-                <div className="mt-6 w-full">
+                <div className="mt-4 w-full">
                     <Pagination
                         currentPage={pagination.page}
                         totalPages={pagination.totalPages}

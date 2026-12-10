@@ -36,48 +36,47 @@ export default function StatsCards({
             {stats.map((stat, i) => (
                 <div
                     key={i}
-                    className="bg-white p-5 rounded-[10px] border border-gray-200 flex items-center gap-4 min-w-0 h-[120px]"
+                    className="et-panel flex min-w-0 flex-col justify-between gap-4 p-5"
                 >
-                    <div
-                        className={`w-[58px] h-[58px] shrink-0 rounded-[12px] ${stat.bg} flex items-center justify-center`}
-                    >
-                        {stat.icon}
-                    </div>
-
-                    <div className="flex flex-col justify-center min-w-0">
-                        <p className="text-[14px] font-semibold text-[#344054] truncate font-poppins">
+                    <div className="flex items-start justify-between gap-3">
+                        <p className="truncate font-[family-name:var(--font-display)] text-[13.5px] font-medium text-[#6C6580]">
                             {stat.label}
                         </p>
+                        <div
+                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] ${stat.bg} [&_svg]:h-[18px] [&_svg]:w-[18px]`}
+                        >
+                            {stat.icon}
+                        </div>
+                    </div>
 
+                    <div className="min-w-0">
                         {loading ? (
-                            <div className="h-7 w-20 bg-gray-200 rounded animate-pulse mt-1" />
+                            <div className="h-8 w-24 rounded-lg bg-[#EEEAF3] animate-pulse" />
                         ) : (
-                            <h3 className="text-[24px] font-bold text-[#101828] leading-tight mt-[1px]">
+                            <h3 className="truncate font-[family-name:var(--font-display)] text-[30px] font-semibold leading-none tracking-[-0.03em] text-[#221A30] tabular-nums">
                                 {stat.value}
                             </h3>
                         )}
 
                         {stat.sub ? (
-                            <p className="text-[12px] text-gray-500 truncate mt-[1px]">{stat.sub}</p>
+                            <p className="mt-2 truncate text-[13px] text-[#7A7389]">{stat.sub}</p>
                         ) : stat.change !== undefined ? (
-                            <div
-                                className={`flex items-center gap-1 mt-1 ${stat.change >= 0 ? "text-green-600" : "text-red-600"
-                                    }`}
-                            >
-                                {stat.change >= 0 ? (
-                                    <TrendingUp size={14} />
-                                ) : (
-                                    <TrendingDown size={14} />
-                                )}
-
-                                {loading ? (
-                                    <div className="h-3 w-24 bg-gray-200 rounded animate-pulse" />
-                                ) : (
-                                    <p className="text-[13px] font-medium">
-                                        {Math.abs(stat.change)}% this month
-                                    </p>
-                                )}
-                            </div>
+                            loading ? (
+                                <div className="mt-2.5 h-5 w-28 rounded-full bg-[#F5F3F8] animate-pulse" />
+                            ) : (
+                                <div className="mt-2.5 flex items-center gap-2">
+                                    <span
+                                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12.5px] font-semibold tabular-nums ${stat.change >= 0
+                                            ? "bg-[#E8F6F0] text-[#12805F]"
+                                            : "bg-[#FDF1F3] text-[#C8324A]"
+                                            }`}
+                                    >
+                                        {stat.change >= 0 ? <TrendingUp size={13} /> : <TrendingDown size={13} />}
+                                        {Math.abs(stat.change)}%
+                                    </span>
+                                    <span className="text-[13px] text-[#8A8399]">this month</span>
+                                </div>
+                            )
                         ) : null}
                     </div>
                 </div>

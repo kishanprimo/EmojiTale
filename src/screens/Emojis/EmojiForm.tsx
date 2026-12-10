@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { proxiedImage } from "@/lib/imageProxy";
 import { toast } from "react-hot-toast";
-import { Loader2, ChevronDown } from "lucide-react";
+import { Loader2, ImagePlus } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { addEmoji } from "@/store/slices/EmojiSlices/addEmojiThunk";
 import { resetAddEmoji } from "@/store/slices/EmojiSlices/addEmojiSlice";
@@ -98,29 +98,64 @@ export default function EmojiForm({ mode = "add" }: EmojiFormProps) {
 
 
     return (
-        <div className="bg-white border border-gray-200 rounded-[12px] flex flex-col">
+        <div className="et-panel flex flex-col">
 
             {/* Header */}
-            <div className="border-b border-gray-200 px-6 py-5">
-                <h2 className="text-[26px] font-semibold text-[#101828]">
-                    {mode === "edit" ? "Edit Emoji" : "Add Emoji"}
-                </h2>
+            <div className="et-panel-head">
+                <div className="min-w-0">
+                    <h2 className="et-section-title">
+                        {mode === "edit" ? "Edit emoji" : "Add emoji"}
+                    </h2>
+                    <p className="et-section-sub">
+                        {mode === "edit"
+                            ? "Change the name, category or picture of this emoji."
+                            : "Upload a new emoji picture and choose where it appears."}
+                    </p>
+                </div>
             </div>
 
             {/* Body */}
-            <div className="p-6">
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="et-panel-body">
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-[260px_1fr]">
 
-                    {/* Category */}
+                    {/* Emoji Image */}
                     <div>
-                        <label className="block mb-2 text-[15px] font-semibold text-gray-700">
-                            Emoji Category <span className="text-red-500">*</span>
+                        <span className="et-label">
+                            Emoji image <span className="text-[#C8324A]">*</span>
+                        </span>
+                        <label className="et-dropzone aspect-square w-full max-w-[260px] p-5">
+                            {preview ? (
+                                <Image
+                                    src={proxiedImage(preview)!}
+                                    alt="Emoji preview"
+                                    width={160}
+                                    height={160}
+                                    unoptimized
+                                    className="h-40 w-40 object-contain"
+                                />
+                            ) : (
+                                <span className="flex h-16 w-16 items-center justify-center rounded-[16px] bg-[#F1ECFA] text-[#6A3DB0]">
+                                    <ImagePlus size={26} />
+                                </span>
+                            )}
+                            <span className="text-sm font-medium text-[#552F92]">
+                                {preview ? "Replace image" : "Choose image"}
+                            </span>
+                            <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
                         </label>
-                        <div className="relative">
+                        <p className="et-help max-w-[260px] truncate">{fileName}</p>
+                    </div>
+
+                    <div className="flex flex-col gap-5">
+                        {/* Category */}
+                        <div>
+                            <label className="et-label">
+                                Emoji category <span className="text-[#C8324A]">*</span>
+                            </label>
                             <select
                                 value={categoryId}
                                 onChange={(e) => setCategoryId(Number(e.target.value))}
-                                className="w-full h-12 rounded-[10px] border border-gray-300 bg-white px-4 pr-12 text-[#101828] outline-none appearance-none focus:border-blue-500"
+                                className="et-select"
                             >
                                 <option value="">Select a category</option>
                                 {categories.map((cat) => (
@@ -129,58 +164,32 @@ export default function EmojiForm({ mode = "add" }: EmojiFormProps) {
                                     </option>
                                 ))}
                             </select>
-                            <ChevronDown size={18} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-500" />
                         </div>
-                    </div>
 
-                    {/* Emoji Name */}
-                    <div>
-                        <label className="block mb-2 text-[15px] font-semibold text-gray-700">
-                            Emoji Name <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                            type="text"
-                            value={emojiName}
-                            onChange={(e) => setEmojiName(e.target.value.trimStart())}
-                            placeholder="Enter emoji name"
-                            className="w-full h-12 rounded-[10px] border border-gray-300 px-4 text-[#101828] placeholder:text-gray-400 outline-none focus:border-blue-500"
-                        />
-                    </div>
-
-                    {/* Emoji Image */}
-                    <div className="lg:col-span-2">
-                        <label className="block mb-2 text-[15px] font-semibold text-gray-700">
-                            Emoji Image <span className="text-red-500">*</span>
-                        </label>
-                        <div className="flex overflow-hidden rounded-[10px] border border-gray-300">
-                            <label className="cursor-pointer border-r border-gray-300 bg-gray-100 px-5 py-3 font-medium text-[#101828] transition-colors hover:bg-gray-200">
-                                Choose Image
-                                <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
+                        {/* Emoji Name */}
+                        <div>
+                            <label className="et-label">
+                                Emoji name <span className="text-[#C8324A]">*</span>
                             </label>
-                            <span className="flex items-center px-4 text-sm text-gray-500">{fileName}</span>
+                            <input
+                                type="text"
+                                value={emojiName}
+                                onChange={(e) => setEmojiName(e.target.value.trimStart())}
+                                placeholder="For example, Happy cat"
+                                className="et-input"
+                            />
+                            <p className="et-help">A short name the team can search for.</p>
                         </div>
-                        {preview && (
-                            <div className="mt-4">
-                                <Image
-                                    src={proxiedImage(preview)!}
-                                    alt="Emoji preview"
-                                    width={112}
-                                    height={112}
-                                    unoptimized
-                                    className="h-28 w-28 rounded-xl border object-cover"
-                                />
-                            </div>
-                        )}
                     </div>
                 </div>
             </div>
 
             {/* Footer */}
-            <div className="border-t border-gray-200 px-6 py-4 flex justify-end gap-3">
+            <div className="et-panel-foot">
                 <button
                     type="button"
                     onClick={() => { dispatch(clearSelectedEmoji()); router.push("/emojis"); }}
-                    className="rounded-[10px] border border-gray-300 px-5 py-2 font-medium text-gray-700 transition-colors hover:bg-gray-50"
+                    className="et-btn et-btn-secondary"
                 >
                     Cancel
                 </button>
@@ -188,14 +197,14 @@ export default function EmojiForm({ mode = "add" }: EmojiFormProps) {
                     type="button"
                     onClick={handleSubmit}
                     disabled={loading}
-                    className={`rounded-[10px] px-6 py-2 font-medium text-white transition-all ${loading ? "cursor-not-allowed bg-blue-300" : "bg-[#2563EB] hover:bg-[#1D4ED8]"}`}
+                    className="et-btn et-btn-primary"
                 >
                     {loading ? (
                         <span className="flex items-center gap-2">
                             <Loader2 size={18} className="animate-spin" />
                             Saving...
                         </span>
-                    ) : mode === "edit" ? "Update Emoji" : "Save Emoji"}
+                    ) : mode === "edit" ? "Update emoji" : "Save emoji"}
                 </button>
             </div>
         </div>

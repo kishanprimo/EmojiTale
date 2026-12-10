@@ -32,6 +32,7 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { getMembers } from "@/store/slices/UserSlice/memberThunk";
 import { useDebounce } from "@/hooks/useDebounce";
+import { PageHeader, EmptyState } from "@/components/ui/kit";
 
 export default function AllUsers() {
     const [searchTerm, setSearchTerm] = useState("");
@@ -174,8 +175,8 @@ export default function AllUsers() {
             label: "Total Users",
             value: cards.total_users.total.toString(),
             change: cards.total_users.percentChange,
-            icon: <Users size={24} className="text-[#2563EB]" />,
-            bg: "bg-[#EFF6FF]",
+            icon: <Users size={24} className="text-[#6A3DB0]" />,
+            bg: "bg-[#F3EEFB]",
         },
 
         {
@@ -321,86 +322,78 @@ export default function AllUsers() {
     ];
     return (
         <DashboardLayout>
-            <div className="px-4 sm:px-8 lg:px-8 xl:px-8 pt-4 pb-12 font-inter">
+            <div className="et-page">
 
-                {/* Header */}
+                <PageHeader
+                    title="Users"
+                    description="Every parent account in EmoTales. Open a row to see their children, or view the full profile."
+                />
 
-                <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                {/* Search and export */}
+                <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="w-full sm:max-w-sm">
+                        <Search
+                            searchTerm={searchTerm}
+                            setSearchTerm={setSearchTerm}
+                            placeholder="Search users by name"
+                        />
+                    </div>
 
-                    <h1 className="text-[28px] font-semibold text-[#101828] font-poppins">
-                        All Users
-                    </h1>
-                    <div className="flex items-center gap-3 w-full lg:w-auto lg:flex-1 lg:max-w-xl lg:justify-end">
-
-                        <div className="flex-1 lg:max-w-sm">
-                            <Search
-                                searchTerm={searchTerm}
-                                setSearchTerm={setSearchTerm}
-                                placeholder="Search users by Name..."
+                    <div className="relative shrink-0">
+                        <button
+                            onClick={() => setExportOpen(!exportOpen)}
+                            className="et-btn et-btn-secondary"
+                        >
+                            <Download size={16} />
+                            Export
+                            <ChevronDown
+                                size={16}
+                                className={`transition ${exportOpen ? "rotate-180" : ""
+                                    }`}
                             />
-                        </div>
+                        </button>
 
-                        <div className="relative shrink-0">
+                        {exportOpen && (
+                            <div className="absolute right-0 z-50 mt-2 w-44 overflow-hidden rounded-[14px] border border-[#E8E4EF] bg-white py-1 shadow-[0_8px_24px_rgba(34,26,48,0.08)]">
+                                <button
+                                    onClick={() => {
+                                        handleExportPDF();
+                                        setExportOpen(false);
+                                    }}
+                                    className="w-full px-4 py-2.5 text-left text-sm font-medium text-[#3E3650] transition-colors hover:bg-[#FAF8FC] hover:text-[#221A30]"
+                                >
+                                    Export as PDF
+                                </button>
 
-                            <button
-                                onClick={() => setExportOpen(!exportOpen)}
-                                className="flex cursor-pointer items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-[10px] text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
-                            >
-                                <Download size={18} />
-                                Export
-                                <ChevronDown
-                                    size={16}
-                                    className={`transition ${exportOpen ? "rotate-180" : ""
-                                        }`}
-                                />
-                            </button>
-
-                            {exportOpen && (
-                                <div className="absolute right-0 mt-2 w-40 rounded-xl border border-gray-200 bg-white shadow-lg overflow-hidden z-50">
-
-                                    <button
-                                        onClick={() => {
-                                            handleExportPDF();
-                                            setExportOpen(false);
-                                        }}
-                                        className="w-full px-4 py-3 text-left text-sm font-medium text-[#344054] hover:bg-gray-50 hover:text-[#101828] transition-colors"
-                                    >
-                                        Export as PDF
-                                    </button>
-
-                                    <button
-                                        onClick={() => {
-                                            handleExportCSV();
-                                            setExportOpen(false);
-                                        }}
-                                        className="w-full border-t border-gray-100 px-4 py-3 text-left text-sm font-medium text-[#344054] hover:bg-gray-50 hover:text-[#101828] transition-colors"
-                                    >
-                                        Export as CSV
-                                    </button>
-
-                                </div>
-                            )}
-                        </div>
-
+                                <button
+                                    onClick={() => {
+                                        handleExportCSV();
+                                        setExportOpen(false);
+                                    }}
+                                    className="w-full px-4 py-2.5 text-left text-sm font-medium text-[#3E3650] transition-colors hover:bg-[#FAF8FC] hover:text-[#221A30]"
+                                >
+                                    Export as CSV
+                                </button>
+                            </div>
+                        )}
                     </div>
                 </div>
 
-
-                <div className="bg-white border border-gray-200 rounded-[10px] overflow-hidden">
+                <div className="et-panel overflow-hidden">
                     <div className="w-full overflow-x-auto">
-                        <table className="min-w-[1200px] w-full text-left border-collapse">
+                        <table className="et-table min-w-[1200px]">
 
                             <TableHeader
                                 columns={[
                                     { label: "Avatar" },
                                     { label: "Name" },
                                     { label: "Platform" },
-                                    { label: "Address" },
+                                    { label: "Location" },
                                     { label: "Plan" },
                                     { label: "Status" },
-                                    { label: "Story Count" },
+                                    { label: "Stories" },
                                     { label: "XP" },
-                                    { label: "Created At" },
+                                    { label: "Joined" },
                                     { label: "Action", className: "text-center" },
                                 ]}
                                 isAllSelected={isAllSelected}
@@ -413,7 +406,7 @@ export default function AllUsers() {
                                     }
                                 }}
                             />
-                            <tbody className="divide-y divide-gray-100">
+                            <tbody>
 
                                 {loading ? (
 
@@ -423,22 +416,23 @@ export default function AllUsers() {
                                     users.map((user) => (
                                         <React.Fragment key={user.user_id}>
                                             <tr
-                                                className={`transition-all duration-200 hover:bg-[#F9FAFB] ${expandedRows.includes(user.user_id)
-                                                    ? "bg-[#FCFCFD]"
-                                                    : "bg-white"
-                                                    }`}
+                                                className={expandedRows.includes(user.user_id)
+                                                    ? "bg-[#FAF8FC]"
+                                                    : ""
+                                                }
                                             >
-                                                {/* Checkbox */}
-                                                <td className="px-4 py-4">
+                                                {/* Expand */}
+                                                <td className="!pr-0">
                                                     <button
                                                         onClick={() => toggleRow(user.user_id)}
-                                                        className="flex h-8 w-8 items-center justify-center rounded-md hover:bg-gray-100 transition-all cursor-pointer"
+                                                        aria-label={expandedRows.includes(user.user_id) ? "Hide children" : "Show children"}
+                                                        className="et-icon-btn"
                                                     >
                                                         <ChevronRight
                                                             size={18}
                                                             className={`transition-transform duration-300 ${expandedRows.includes(user.user_id)
-                                                                ? "rotate-90 text-[#2563EB]"
-                                                                : "text-gray-500"
+                                                                ? "rotate-90 text-[#6A3DB0]"
+                                                                : "text-[#8A8399]"
                                                                 }`}
                                                         />
                                                     </button>
@@ -457,7 +451,7 @@ export default function AllUsers() {
                                                 // "url.startsWith is not a function".
                                                 // Therefore we pass `avatar.avatar_media` instead. */}
                                                 {/* Avatar */}
-                                                <td className="px-4 py-5">
+                                                <td>
                                                     {/* {user.avatar ? (
                                                         <Image
                                                             src={proxiedImage(user.avatar)!}
@@ -474,11 +468,11 @@ export default function AllUsers() {
                                                                 src={proxiedImage(user.avatar.avatar_media)!}
                                                                 width={40}
                                                                 height={40}
-                                                                className="w-10 h-10 rounded-full object-cover border border-gray-200 shadow-sm"
+                                                                className="h-10 w-10 rounded-full object-cover ring-1 ring-[#E8E4EF]"
                                                                 alt="avatar"
                                                             />
                                                         ) : (
-                                                            <div className="w-10 h-10 rounded-full bg-[#2563EB] text-white flex items-center justify-center font-semibold text-sm">
+                                                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F1ECFA] font-[family-name:var(--font-display)] text-sm font-semibold text-[#552F92]">
                                                                 {(user.name || user.username || "U").charAt(0).toUpperCase()}
                                                             </div>
                                                         )
@@ -486,32 +480,32 @@ export default function AllUsers() {
                                                 </td>
 
                                                 {/* Name */}
-                                                <td className="px-4 py-5">
-                                                    <p className="text-sm font-medium text-[#101828]">
+                                                <td>
+                                                    <p className="font-medium text-[#221A30]">
                                                         {user.name || "N/A"}
                                                     </p>
-                                                    <p className="text-xs text-[#667085] mt-0.5">
+                                                    <p className="mt-0.5 text-xs text-[#6C6580]">
                                                         {user.email || "—"}
                                                     </p>
                                                 </td>
 
 
                                                 {/* Platform */}
-                                                <td className="px-4 py-5 text-sm text-[#475467]">
+                                                <td className="capitalize text-[#544C66]">
                                                     {user.platform || "—"}
                                                 </td>
 
                                                 {/* Address */}
-                                                <td className="px-4 py-5 text-sm text-[#475467]">
+                                                <td className="text-[#544C66]">
                                                     {[user.city, user.region, user.country].filter(Boolean).join(", ") || "—"}
                                                     {user.postal_code && (
-                                                        <span className="block text-xs text-[#98A2B3]">{user.postal_code}</span>
+                                                        <span className="block text-xs text-[#A39DB3]">{user.postal_code}</span>
                                                     )}
                                                 </td>
 
 
                                                 {/* Plan */}
-                                                <td className="px-4 py-5">
+                                                <td>
                                                     <Tags
                                                         text={user.is_premium ? "Premium" : "Free"}
                                                         variant={user.is_premium ? "emerald" : "blue"}
@@ -519,7 +513,7 @@ export default function AllUsers() {
                                                 </td>
 
                                                 {/* Deleted */}
-                                                <td className="px-4 py-5">
+                                                <td>
                                                     <Tags
                                                         text={user.is_deleted ? "Inactive" : "Active"}
                                                         variant={user.is_deleted ? "red" : "green"}
@@ -527,17 +521,17 @@ export default function AllUsers() {
                                                 </td>
 
                                                 {/* Story Count */}
-                                                <td className="px-4 py-5 text-sm font-semibold text-[#101828]">
+                                                <td className="tabular-nums font-medium text-[#221A30]">
                                                     {user.story_count ?? 0}
                                                 </td>
 
                                                 {/* XP */}
-                                                <td className="px-4 py-5 text-sm font-semibold text-[#101828]">
+                                                <td className="tabular-nums font-medium text-[#221A30]">
                                                     {user.xp}
                                                 </td>
 
                                                 {/* Created At */}
-                                                <td className="px-4 py-5">
+                                                <td>
                                                     {user.createdAt ? (
                                                         <DateTime
                                                             date={new Date(user.createdAt).toLocaleDateString(
@@ -558,7 +552,7 @@ export default function AllUsers() {
                                                             )}
                                                         />
                                                     ) : (
-                                                        <span className="text-[#98A2B3]">
+                                                        <span className="text-[#A39DB3]">
                                                             N/A
                                                         </span>
                                                     )}
@@ -566,7 +560,7 @@ export default function AllUsers() {
 
 
                                                 {/* Action */}
-                                                <td className="px-4 py-5 text-center">
+                                                <td className="text-center">
                                                     <Action
                                                         showView
                                                         showDelete={false}
@@ -576,110 +570,105 @@ export default function AllUsers() {
                                                 </td>
                                             </tr>
                                             {expandedRows.includes(user.user_id) && (
-                                                <tr>
-                                                    <td colSpan={14}>
-                                                        <div className="mx-8 mt-6">
-                                                            <div className="mx-auto mb-6 rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
-                                                                <div className="flex items-center justify-between border-b border-gray-200 bg-[#F8FAFC] px-6 py-4">
-                                                                    <div>
-                                                                        <h3 className="text-sm font-semibold text-[#101828]">
-                                                                            Child Members
-                                                                        </h3>
-                                                                        <p className="text-xs text-[#667085]">
-                                                                            Total Members : {(members[user.user_id] || []).length}
-                                                                        </p>
-                                                                    </div>
+                                                <tr className="hover:bg-transparent">
+                                                    <td colSpan={14} className="!px-6 !pt-1 !pb-6 bg-[#FAF8FC]">
+                                                        <div className="overflow-hidden rounded-[16px] border border-[#E8E4EF] bg-white">
+                                                            <div className="flex items-center justify-between border-b border-[#F2EFF6] px-5 py-3.5">
+                                                                <div>
+                                                                    <h3 className="font-[family-name:var(--font-display)] text-sm font-semibold text-[#221A30]">
+                                                                        Children
+                                                                    </h3>
+                                                                    <p className="text-xs text-[#6C6580]">
+                                                                        {(members[user.user_id] || []).length} on this account
+                                                                    </p>
                                                                 </div>
-                                                                {(members[user.user_id] || []).length === 0 ? (
-                                                                    <div className="flex flex-col items-center justify-center py-10 text-center">
-                                                                        <p className="text-sm font-medium text-[#667085]">No Members</p>
-                                                                        <p className="text-xs text-[#98A2B3] mt-1">This user has no child members.</p>
-                                                                    </div>
-                                                                ) : (
-                                                                    <div className="overflow-x-auto">
-                                                                        <table className="min-w-[1300px] w-full text-sm">
-                                                                            <thead className="bg-[#F8FAFC] border-b border-gray-200">
-                                                                                <tr className="text-xs font-semibold uppercase tracking-wide text-[#667085]">
-                                                                                    <th className="px-5 py-3 text-left">Avatar</th>
-                                                                                    <th className="px-5 py-3 text-left">Name</th>
-                                                                                    <th className="px-5 py-3 text-left">Gender</th>
-                                                                                    <th className="px-5 py-3 text-left">Age Group</th>
-                                                                                    <th className="px-5 py-3 text-left">Relationship</th>
-                                                                                    <th className="px-5 py-3 text-left">Current Streak</th>
-                                                                                    <th className="px-5 py-3 text-left">Last Story At</th>
-                                                                                    <th className="px-5 py-3 text-left">Streak Updated At</th>
-                                                                                    <th className="px-5 py-3 text-left">Created At</th>
-                                                                                    <th className="px-5 py-3 text-left">Updated At</th>
-                                                                                </tr>
-                                                                            </thead>
-
-                                                                            <tbody>
-                                                                                {(members[user.user_id] || []).map((member) => (
-                                                                                    <tr
-                                                                                        key={member.member_id}
-                                                                                        className="border-b border-gray-100 hover:bg-[#F9FAFB] transition-colors"
-                                                                                    >
-                                                                                        <td className="px-5 py-4">
-                                                                                            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#2563EB] text-sm font-semibold text-white shrink-0">
-                                                                                                {member.fullname.charAt(0)}
-                                                                                            </div>
-                                                                                        </td>
-
-                                                                                        <td className="px-5 py-4 font-medium text-[#101828]">
-                                                                                            {member.fullname}
-                                                                                        </td>
-
-                                                                                        <td className="px-5 py-4">
-                                                                                            <Tags
-                                                                                                text={member.gender}
-                                                                                                variant={member.gender === "Male" ? "blue" : "purple"}
-                                                                                            />
-                                                                                        </td>
-
-                                                                                        <td className="px-5 py-4 text-[#475467]">{member.age_group ?? "N/A"}</td>
-
-                                                                                        <td className="px-5 py-4">
-                                                                                            <Tags
-                                                                                                text={member.relationships?.relationship_type ?? "N/A"}
-                                                                                                variant="emerald"
-                                                                                            />
-                                                                                        </td>
-
-                                                                                        <td className="px-5 py-4 font-semibold text-[#2563EB]">
-                                                                                            {member.current_streak}
-                                                                                        </td>
-
-                                                                                        <td className="px-5 py-4 text-[#475467]">
-                                                                                            {member.last_story_at
-                                                                                                ? new Date(member.last_story_at).toLocaleDateString("en-US", { day: "2-digit", month: "short", year: "numeric" })
-                                                                                                : "—"}
-                                                                                        </td>
-
-                                                                                        <td className="px-5 py-4 text-[#475467]">
-                                                                                            {member.streak_updated_at
-                                                                                                ? new Date(member.streak_updated_at).toLocaleDateString("en-US", { day: "2-digit", month: "short", year: "numeric" })
-                                                                                                : "—"}
-                                                                                        </td>
-
-                                                                                        <td className="px-5 py-4 text-[#475467]">
-                                                                                            {member.createdAt
-                                                                                                ? new Date(member.createdAt).toLocaleDateString("en-US", { day: "2-digit", month: "short", year: "numeric" })
-                                                                                                : "—"}
-                                                                                        </td>
-
-                                                                                        <td className="px-5 py-4 text-[#475467]">
-                                                                                            {member.updatedAt
-                                                                                                ? new Date(member.updatedAt).toLocaleDateString("en-US", { day: "2-digit", month: "short", year: "numeric" })
-                                                                                                : "—"}
-                                                                                        </td>
-                                                                                    </tr>
-                                                                                ))}
-                                                                            </tbody>
-                                                                        </table>
-                                                                    </div>
-                                                                )}
-
                                                             </div>
+                                                            {(members[user.user_id] || []).length === 0 ? (
+                                                                <div className="flex flex-col items-center justify-center py-10 text-center">
+                                                                    <p className="text-sm font-medium text-[#3E3650]">No children yet</p>
+                                                                    <p className="mt-1 text-xs text-[#8A8399]">This parent hasn&apos;t added a child profile in the app.</p>
+                                                                </div>
+                                                            ) : (
+                                                                <div className="overflow-x-auto">
+                                                                    <table className="et-table min-w-[1300px]">
+                                                                        <thead>
+                                                                            <tr>
+                                                                                <th>Avatar</th>
+                                                                                <th>Name</th>
+                                                                                <th>Gender</th>
+                                                                                <th>Age group</th>
+                                                                                <th>Relationship</th>
+                                                                                <th>Current streak</th>
+                                                                                <th>Last story</th>
+                                                                                <th>Streak updated</th>
+                                                                                <th>Created</th>
+                                                                                <th>Updated</th>
+                                                                            </tr>
+                                                                        </thead>
+
+                                                                        <tbody>
+                                                                            {(members[user.user_id] || []).map((member) => (
+                                                                                <tr key={member.member_id}>
+                                                                                    <td>
+                                                                                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F1ECFA] font-[family-name:var(--font-display)] text-sm font-semibold text-[#552F92]">
+                                                                                            {member.fullname.charAt(0)}
+                                                                                        </div>
+                                                                                    </td>
+
+                                                                                    <td className="font-medium text-[#221A30]">
+                                                                                        {member.fullname}
+                                                                                    </td>
+
+                                                                                    <td>
+                                                                                        <Tags
+                                                                                            text={member.gender}
+                                                                                            variant={member.gender === "Male" ? "blue" : "purple"}
+                                                                                        />
+                                                                                    </td>
+
+                                                                                    <td className="text-[#544C66]">{member.age_group ?? "N/A"}</td>
+
+                                                                                    <td>
+                                                                                        <Tags
+                                                                                            text={member.relationships?.relationship_type ?? "N/A"}
+                                                                                            variant="emerald"
+                                                                                        />
+                                                                                    </td>
+
+                                                                                    <td className="tabular-nums font-semibold text-[#6A3DB0]">
+                                                                                        {member.current_streak}
+                                                                                    </td>
+
+                                                                                    <td className="text-[#544C66]">
+                                                                                        {member.last_story_at
+                                                                                            ? new Date(member.last_story_at).toLocaleDateString("en-US", { day: "2-digit", month: "short", year: "numeric" })
+                                                                                            : "—"}
+                                                                                    </td>
+
+                                                                                    <td className="text-[#544C66]">
+                                                                                        {member.streak_updated_at
+                                                                                            ? new Date(member.streak_updated_at).toLocaleDateString("en-US", { day: "2-digit", month: "short", year: "numeric" })
+                                                                                            : "—"}
+                                                                                    </td>
+
+                                                                                    <td className="text-[#544C66]">
+                                                                                        {member.createdAt
+                                                                                            ? new Date(member.createdAt).toLocaleDateString("en-US", { day: "2-digit", month: "short", year: "numeric" })
+                                                                                            : "—"}
+                                                                                    </td>
+
+                                                                                    <td className="text-[#544C66]">
+                                                                                        {member.updatedAt
+                                                                                            ? new Date(member.updatedAt).toLocaleDateString("en-US", { day: "2-digit", month: "short", year: "numeric" })
+                                                                                            : "—"}
+                                                                                    </td>
+                                                                                </tr>
+                                                                            ))}
+                                                                        </tbody>
+                                                                    </table>
+                                                                </div>
+                                                            )}
+
                                                         </div>
                                                     </td>
                                                 </tr>
@@ -688,28 +677,12 @@ export default function AllUsers() {
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan={15} className="py-20">
-                                            <div className="flex flex-col items-center justify-center">
-                                                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#EFF6FF]">
-                                                    <SearchX
-                                                        size={30}
-                                                        className="text-[#2563EB]"
-                                                    />
-                                                </div>
-
-                                                <h3 className="mt-5 text-xl font-semibold text-[#101828]">
-                                                    No users found
-                                                </h3>
-
-                                                <p className="mt-2 max-w-sm text-center text-[15px] text-[#667085]">
-                                                    We couldn't find any users matching
-                                                    <span className="text-[15px] font-bold text-[#101828]">
-                                                        {" "}
-                                                        "{debouncedSearch}"
-                                                    </span>
-                                                    . Try another search term.
-                                                </p>
-                                            </div>
+                                        <td colSpan={15} className="!p-0">
+                                            <EmptyState
+                                                icon={<SearchX size={24} />}
+                                                title="No users found"
+                                                body={<>Nobody matches <span className="font-semibold text-[#221A30]">&quot;{debouncedSearch}&quot;</span>. Try another name.</>}
+                                            />
                                         </td>
                                     </tr>
                                 )}
@@ -720,7 +693,7 @@ export default function AllUsers() {
                     </div>
 
                 </div>
-                <div className="mt-6 w-full">
+                <div className="mt-4 w-full">
                     <Pagination
                         currentPage={pagination.page}
                         totalPages={pagination.totalPages}

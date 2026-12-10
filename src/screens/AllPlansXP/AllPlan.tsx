@@ -8,6 +8,7 @@ import Pagination from "@/components/common/Pagination";
 import TableSkeleton from "@/components/common/TableSkeleton";
 import DateTime from "@/components/common/DateTime";
 import Tags from "@/components/common/Tag";
+import { PageHeader, EmptyState } from "@/components/ui/kit";
 
 import {
     Download,
@@ -227,39 +228,25 @@ export default function AllPlan() {
 
         <DashboardLayout>
 
-            <div className="px-4 sm:px-8 lg:px-8 xl:px-8 pt-4 pb-12 font-inter">
-                {/* Header */}
+            <div className="et-page">
 
-                <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-
-                    <h1 className="text-[28px] font-semibold text-[#101828] font-poppins">
-                        Subscription Plan
-                    </h1>
-
-                    <div className="flex items-center gap-3 w-full lg:w-auto lg:flex-1 lg:max-w-xl lg:justify-end">
-
-                        <div className="flex-1 lg:max-w-sm">
-
-                            <Search
-                                searchTerm={searchTerm}
-                                setSearchTerm={setSearchTerm}
-                                placeholder="Search plans..."
-                            />
-
-                        </div>
-
-                        {/* Export */}
-
+                <PageHeader
+                    title="Subscription plans"
+                    description="The Pro plans sold in the app, the XP each one grants, and the RevenueCat product it maps to."
+                    actions={
                         <div className="relative shrink-0">
 
                             <button
+                                type="button"
                                 onClick={() =>
                                     setExportOpen(!exportOpen)
                                 }
-                                className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
+                                aria-haspopup="menu"
+                                aria-expanded={exportOpen}
+                                className="et-btn et-btn-secondary"
                             >
 
-                                <Download size={18} />
+                                <Download size={17} />
 
                                 Export
 
@@ -275,7 +262,7 @@ export default function AllPlan() {
 
                             {exportOpen && (
 
-                                <div className="absolute right-0 z-50 mt-2 w-40 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
+                                <div className="absolute right-0 z-50 mt-2 w-44 overflow-hidden rounded-xl border border-[#E8E4EF] bg-white py-1 shadow-[0_12px_32px_-12px_rgba(34,26,48,0.25)]">
 
                                     <button
                                         onClick={() => {
@@ -285,7 +272,7 @@ export default function AllPlan() {
                                             setExportOpen(false);
 
                                         }}
-                                        className="w-full px-4 py-3 text-left text-sm font-medium text-[#344054] transition-colors hover:bg-gray-50 hover:text-[#101828]"
+                                        className="w-full px-4 py-2.5 text-left text-sm font-medium text-[#3E3650] transition-colors hover:bg-[#F6F2FC] hover:text-[#221A30]"
                                     >
                                         Export as PDF
                                     </button>
@@ -298,7 +285,7 @@ export default function AllPlan() {
                                             setExportOpen(false);
 
                                         }}
-                                        className="w-full border-t border-gray-100 px-4 py-3 text-left text-sm font-medium text-[#344054] transition-colors hover:bg-gray-50 hover:text-[#101828]"
+                                        className="w-full px-4 py-2.5 text-left text-sm font-medium text-[#3E3650] transition-colors hover:bg-[#F6F2FC] hover:text-[#221A30]"
                                     >
                                         Export as CSV
                                     </button>
@@ -308,6 +295,20 @@ export default function AllPlan() {
                             )}
 
                         </div>
+                    }
+                />
+
+                {/* Filters */}
+
+                <div className="mb-4 flex flex-wrap items-center gap-3">
+
+                    <div className="w-full sm:w-80">
+
+                        <Search
+                            searchTerm={searchTerm}
+                            setSearchTerm={setSearchTerm}
+                            placeholder="Search by plan, product or ID"
+                        />
 
                     </div>
 
@@ -315,25 +316,25 @@ export default function AllPlan() {
 
                 {/* Table */}
 
-                <div className="mt-7 overflow-hidden rounded-[10px] border border-gray-200 bg-white">
+                <div className="et-panel overflow-hidden">
 
                     <div className="w-full overflow-x-auto">
 
-                        <table className="min-w-[1100px] w-full border-collapse text-left">
+                        <table className="et-table min-w-[1100px]">
 
                             <TableHeader
                                 columns={[
-                                    { label: "Plan ID" },
-                                    { label: "Plan Type" },
-                                    { label: "XP Reward" },
-                                    { label: "RevenueCat ID" },
+                                    { label: "ID" },
+                                    { label: "Plan" },
+                                    { label: "XP reward", className: "text-right" },
+                                    { label: "RevenueCat product" },
                                     { label: "Status" },
-                                    { label: "Created At" },
-                                    { label: "Updated At" },
+                                    { label: "Created" },
+                                    { label: "Updated" },
                                 ]}
                             />
 
-                            <tbody className="divide-y divide-gray-100">
+                            <tbody>
                                 {loading ? (
 
                                     <TableSkeleton rows={limit} />
@@ -342,60 +343,42 @@ export default function AllPlan() {
 
                                     filteredPlans.map((plan) => (
 
-                                        <tr
-                                            key={plan.plan_id}
-                                            className="transition-all duration-200 hover:bg-[#F9FAFB]"
-                                        >
+                                        <tr key={plan.plan_id}>
 
                                             {/* Plan ID */}
 
-                                            <td className="pl-8 px-4 py-5">
-
-                                                <span className="font-semibold text-[#101828]">
-
-                                                    #{plan.plan_id}
-
-                                                </span>
-
+                                            <td>
+                                                <span className="et-id">#{plan.plan_id}</span>
                                             </td>
 
                                             {/* Plan Type */}
 
-                                            <td className="pl-4 px-4 py-5">
-
-                                                <Tags
-                                                    text={plan.plan_type}
-                                                    variant="blue"
-                                                />
-
+                                            <td>
+                                                <span className="font-[family-name:var(--font-display)] text-[15px] font-semibold capitalize text-[#221A30]">
+                                                    {plan.plan_type}
+                                                </span>
                                             </td>
 
                                             {/* XP Reward */}
 
-                                            <td className="pl-10 px-4 py-5">
-
-                                                <span className="text-sm font-semibold text-[#2563EB]">
-
+                                            <td className="text-right">
+                                                <span className="text-[15px] font-semibold tabular-nums text-[#221A30]">
                                                     {plan.xp_reward}
-
                                                 </span>
-
+                                                <span className="ml-1 text-[12px] font-medium text-[#8A8399]">XP</span>
                                             </td>
 
                                             {/* RevenueCat */}
 
-                                            <td className="pl-8 px-4 py-5">
-
-                                                <span className="text-sm text-[#475467]">
-
+                                            <td>
+                                                <code className="rounded-md bg-[#F6F4F9] px-2 py-1 font-mono text-[12.5px] text-[#544C66]">
                                                     {plan.revenuecat_product_id}
-
-                                                </span>
-
+                                                </code>
                                             </td>
+
                                             {/* Status */}
 
-                                            <td className="px-4 py-5">
+                                            <td>
 
                                                 <Tags
                                                     text={
@@ -418,60 +401,20 @@ export default function AllPlan() {
 
                                             {/* Created At */}
 
-                                            <td className="pl-6 px-4 py-5">
-
+                                            <td>
                                                 <DateTime
-                                                    date={new Date(
-                                                        plan.createdAt
-                                                    ).toLocaleDateString(
-                                                        "en-US",
-                                                        {
-                                                            month: "short",
-                                                            day: "2-digit",
-                                                            year: "numeric",
-                                                        }
-                                                    )}
-                                                    time={new Date(
-                                                        plan.createdAt
-                                                    ).toLocaleTimeString(
-                                                        "en-US",
-                                                        {
-                                                            hour: "numeric",
-                                                            minute: "2-digit",
-                                                            hour12: true,
-                                                        }
-                                                    )}
+                                                    date={new Date(plan.createdAt).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
+                                                    time={new Date(plan.createdAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
                                                 />
-
                                             </td>
 
                                             {/* Updated At */}
 
-                                            <td className="pl-6 px-4 py-5">
-
+                                            <td>
                                                 <DateTime
-                                                    date={new Date(
-                                                        plan.updatedAt
-                                                    ).toLocaleDateString(
-                                                        "en-US",
-                                                        {
-                                                            month: "short",
-                                                            day: "2-digit",
-                                                            year: "numeric",
-                                                        }
-                                                    )}
-                                                    time={new Date(
-                                                        plan.updatedAt
-                                                    ).toLocaleTimeString(
-                                                        "en-US",
-                                                        {
-                                                            hour: "numeric",
-                                                            minute: "2-digit",
-                                                            hour12: true,
-                                                        }
-                                                    )}
+                                                    date={new Date(plan.updatedAt).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
+                                                    time={new Date(plan.updatedAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
                                                 />
-
                                             </td>
 
                                         </tr>
@@ -481,46 +424,17 @@ export default function AllPlan() {
                                 ) : (
 
                                     <tr>
-
-                                        <td
-                                            colSpan={7}
-                                            className="py-20"
-                                        >
-
-                                            <div className="flex flex-col items-center justify-center">
-
-                                                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#EFF6FF]">
-
-                                                    <SearchX
-                                                        size={30}
-                                                        className="text-[#2563EB]"
-                                                    />
-
-                                                </div>
-
-                                                <h3 className="mt-5 text-xl font-semibold text-[#101828]">
-
-                                                    No Plans Found
-
-                                                </h3>
-
-                                                <p className="mt-2 max-w-sm text-center text-[15px] text-[#667085]">
-
-                                                    We couldn't find any plans matching
-
-                                                    <span className="font-bold text-[#101828]">
-
-                                                        {" "}
-                                                        "{debouncedSearch}"
-
-                                                    </span>
-
-                                                </p>
-
-                                            </div>
-
+                                        <td colSpan={7} className="!p-0">
+                                            <EmptyState
+                                                icon={<SearchX size={24} />}
+                                                title="No plans found"
+                                                body={
+                                                    debouncedSearch
+                                                        ? `Nothing matches "${debouncedSearch}". Try a plan name, product ID or plan number.`
+                                                        : "Subscription plans appear here once they are set up in the XP store."
+                                                }
+                                            />
                                         </td>
-
                                     </tr>
 
                                 )}
@@ -533,7 +447,7 @@ export default function AllPlan() {
 
                 </div>
 
-                <div className="mt-6 w-full">
+                <div className="mt-4 w-full">
                     <Pagination
                         currentPage={pagination.page}
                         totalPages={pagination.totalPages}

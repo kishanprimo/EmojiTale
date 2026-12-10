@@ -4,7 +4,7 @@ import ThemeForm from "@/screens/Themes/ThemeForm";
 export default function EditThemePage() {
     return (
         <DashboardLayout>
-            <div className="p-6">
+            <div className="et-page">
                 <ThemeForm mode="edit" />
             </div>
         </DashboardLayout>

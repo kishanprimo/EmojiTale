@@ -17,6 +17,7 @@ import { getEmojis } from "@/store/slices/EmojiSlices/emojiThunk";
 import { setSelectedEmoji } from "@/store/slices/EmojiSlices/selectedEmojiSlice";
 
 import { useDebounce } from "@/hooks/useDebounce";
+import { PageHeader, EmptyState } from "@/components/ui/kit";
 
 export default function AllEmojis() {
     const dispatch = useAppDispatch();
@@ -63,91 +64,96 @@ export default function AllEmojis() {
 
     return (
         <DashboardLayout>
-            <div className="px-4 sm:px-8 lg:px-8 xl:px-8 pt-4 pb-12 font-inter">
+            <div className="et-page">
 
-                {/* Header */}
-                <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                    <h1 className="text-[28px] font-semibold text-[#101828] font-poppins">Emoji List</h1>
-                    <div className="flex items-center gap-3 w-full lg:w-auto lg:flex-1 lg:max-w-xl lg:justify-end">
-                        <div className="flex-1 lg:max-w-sm">
-                            <Search
-                                searchTerm={searchTerm}
-                                setSearchTerm={setSearchTerm}
-                                placeholder="Search emojis..."
-                            />
-                        </div>
-                        <div className="relative shrink-0">
-                            <button
-                                onClick={() => setExportOpen(!exportOpen)}
-                                className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
-                            >
-                                <Download size={18} />
-                                Export
-                                <ChevronDown size={16} className={`transition ${exportOpen ? "rotate-180" : ""}`} />
-                            </button>
-                            {exportOpen && (
-                                <div className="absolute right-0 z-50 mt-2 w-40 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
-                                    <button
-                                        onClick={() => { handleExportCSV(); setExportOpen(false); }}
-                                        className="w-full px-4 py-3 text-left text-sm font-medium text-[#344054] transition-colors hover:bg-gray-50 hover:text-[#101828]"
-                                    >
-                                        Export as CSV
-                                    </button>
-                                </div>
-                            )}
-                        </div>
+                <PageHeader
+                    title="Emojis"
+                    description="The emoji pictures children pick from when they build a story, grouped by category."
+                />
+
+                {/* Filters */}
+                <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="w-full sm:max-w-sm">
+                        <Search
+                            searchTerm={searchTerm}
+                            setSearchTerm={setSearchTerm}
+                            placeholder="Search emojis"
+                        />
+                    </div>
+                    <div className="relative shrink-0">
+                        <button
+                            onClick={() => setExportOpen(!exportOpen)}
+                            className="et-btn et-btn-secondary"
+                        >
+                            <Download size={17} />
+                            Export
+                            <ChevronDown size={16} className={`transition ${exportOpen ? "rotate-180" : ""}`} />
+                        </button>
+                        {exportOpen && (
+                            <div className="absolute right-0 z-50 mt-2 w-44 overflow-hidden rounded-[14px] border border-[#E8E4EF] bg-white p-1 shadow-[0_16px_32px_-16px_rgb(42_31_61/0.35)]">
+                                <button
+                                    onClick={() => { handleExportCSV(); setExportOpen(false); }}
+                                    className="w-full rounded-[10px] px-3 py-2.5 text-left text-sm font-medium text-[#3E3650] transition-colors hover:bg-[#F1ECFA] hover:text-[#221A30]"
+                                >
+                                    Export as CSV
+                                </button>
+                            </div>
+                        )}
                     </div>
                 </div>
 
                 {/* Table */}
-                <div className="mt-7 overflow-hidden rounded-[10px] border border-gray-200 bg-white">
+                <div className="et-panel overflow-hidden">
                     <div className="w-full overflow-x-auto">
-                    <table className="min-w-[700px] w-full border-collapse text-left">
+                    <table className="et-table min-w-[700px]">
                         <TableHeader
                             showCheckbox={false}
                             columns={[
                                 { label: "Emoji" },
-                                { label: "Emoji Name" },
-                                { label: "Category Name" },
-                                { label: "Created At" },
-                                { label: "Updated At" },
+                                { label: "Name" },
+                                { label: "Category" },
+                                { label: "Created" },
+                                { label: "Updated" },
                                 { label: "Action", className: "text-center" },
                             ]}
                         />
-                        <tbody className="divide-y divide-gray-100">
+                        <tbody>
                             {loading ? (
                                 <TableSkeleton rows={limit} />
                             ) : emojis.length > 0 ? (
                                 emojis.map((emoji) => (
-                                    <tr key={emoji.emoji_id} className="transition-all duration-200 hover:bg-[#F9FAFB]">
-                                        <td className="px-6 py-4">
-                                            <Image
-                                                src={proxiedImage(emoji.emoji_url, cacheBust) ?? "/globe.svg"}
-                                                alt={`emoji-${emoji.emoji_id}`}
-                                                width={40}
-                                                height={40}
-                                                className="h-10 w-10 rounded-lg object-cover border border-gray-200"
-                                            />
+                                    <tr key={emoji.emoji_id}>
+                                        <td className="w-[96px]">
+                                            <div className="et-well flex h-16 w-16 items-center justify-center p-1.5">
+                                                <Image
+                                                    src={proxiedImage(emoji.emoji_url, cacheBust) ?? "/globe.svg"}
+                                                    alt={`emoji-${emoji.emoji_id}`}
+                                                    width={52}
+                                                    height={52}
+                                                    className="h-[52px] w-[52px] object-contain"
+                                                />
+                                            </div>
                                         </td>
-                                        <td className="px-6 py-4 text-sm font-medium text-[#101828]">
-                                            {emoji.emoji_name ?? "N/A"}
+                                        <td>
+                                            <span className="font-medium text-[#221A30]">{emoji.emoji_name ?? "N/A"}</span>
+                                            <span className="et-id mt-0.5 block">#{emoji.emoji_id}</span>
                                         </td>
-                                        <td className="px-6 py-4 text-sm font-medium text-[#101828]">
-                                            {emoji.category?.name ?? "—"}
+                                        <td>
+                                            <span className="et-chip">{emoji.category?.name ?? "—"}</span>
                                         </td>
-                                        <td className="px-6 py-4">
+                                        <td>
                                             <DateTime
                                                 date={new Date(emoji.createdAt).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
                                                 time={new Date(emoji.createdAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
                                             />
                                         </td>
-                                        <td className="px-6 py-4">
+                                        <td>
                                             <DateTime
                                                 date={new Date(emoji.updatedAt).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
                                                 time={new Date(emoji.updatedAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
                                             />
                                         </td>
-                                        <td className="px-6 py-4 text-center">
+                                        <td className="text-center">
                                             <Action
                                                 showEdit
                                                 showDelete={false}
@@ -167,16 +173,12 @@ export default function AllEmojis() {
                                 ))
                             ) : (
                                 <tr>
-                                    <td colSpan={6} className="py-20">
-                                        <div className="flex flex-col items-center justify-center">
-                                            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#EFF6FF]">
-                                                <SearchX size={30} className="text-[#2563EB]" />
-                                            </div>
-                                            <h3 className="mt-5 text-xl font-semibold text-[#101828]">No Emojis Found</h3>
-                                            <p className="mt-2 max-w-sm text-center text-[15px] text-[#667085]">
-                                                No emojis have been added yet.
-                                            </p>
-                                        </div>
+                                    <td colSpan={6} className="!p-0">
+                                        <EmptyState
+                                            icon={<SearchX size={26} />}
+                                            title="No emojis found"
+                                            body="Try a different search, or add emojis to a category to see them here."
+                                        />
                                     </td>
                                 </tr>
                             )}
@@ -186,7 +188,7 @@ export default function AllEmojis() {
                 </div>
 
                 {/* Pagination */}
-                <div className="mt-6 w-full">
+                <div className="mt-4 w-full">
                     <Pagination
                         currentPage={pagination.page}
                         totalPages={pagination.totalPages}

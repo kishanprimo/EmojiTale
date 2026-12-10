@@ -9,10 +9,10 @@ interface TagsProps {
 const variantStyles = {
   orange: 'bg-orange-50 text-orange-500',
   red: 'bg-red-50 text-red-500',
-  blue: 'bg-blue-50 text-blue-600',
+  blue: 'bg-[#E9F1FC] text-[#2F67B5]',
   emerald: 'bg-emerald-50 text-emerald-600',
   gray: 'bg-gray-100 text-gray-600',
-  purple: 'bg-purple-50 text-purple-600',
+  purple: 'bg-[#F1ECFA] text-[#6A3DB0]',
   cyan: 'bg-cyan-50 text-cyan-600',
   green: 'bg-green-50 text-green-600',
   pink : 'bg-pink-50 text-pink-600'
@@ -25,7 +25,7 @@ export default function Tags({
   className = '',
   variant,
 }: TagsProps) {
-  const baseStyles = 'px-3 py-1 rounded-full text-[13px] font-medium inline-block whitespace-nowrap';
+  const baseStyles = 'px-2.5 py-0.5 rounded-full text-[12.5px] font-semibold inline-block whitespace-nowrap';
   
   let dynamicStyles = '';
   if (variant && variantStyles[variant]) {

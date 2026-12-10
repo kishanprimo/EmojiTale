@@ -17,7 +17,7 @@ export default function InsightsTab() {
         petsApi.insights(days).then((d) => setResult({ days, data: d })).catch((e) => toast.error(apiError(e)));
     }, [days]);
 
-    if (!data) return <div className="h-64 animate-pulse rounded-2xl bg-gray-100" />;
+    if (!data) return <div className="h-64 animate-pulse rounded-[20px] bg-[#EFEBF5]" />;
 
     const hatched = data.total_pets - (data.by_stage.egg ?? 0);
     const stats = [
@@ -30,8 +30,12 @@ export default function InsightsTab() {
 
     return (
         <div className="space-y-6">
-            <div className="flex justify-end">
-                <select value={days} onChange={(e) => setDays(Number(e.target.value))} className="rounded-xl border border-gray-200 px-3 py-2 text-sm">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <h2 className="et-section-title">Insights</h2>
+                    <p className="et-section-sub">How children are getting on with their pets.</p>
+                </div>
+                <select value={days} onChange={(e) => setDays(Number(e.target.value))} className="et-select w-auto" aria-label="Adoption range">
                     {[7, 30, 90].map((d) => (
                         <option key={d} value={d}>
                             Adoptions: last {d} days
@@ -41,18 +45,18 @@ export default function InsightsTab() {
             </div>
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                 {stats.map((s) => (
-                    <div key={s.label} className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-                        <p className="text-sm text-gray-500">{s.label}</p>
-                        <p className="mt-1 text-3xl font-bold text-gray-900">{s.value}</p>
+                    <div key={s.label} className="et-panel px-5 py-4">
+                        <p className="text-[13.5px] text-[#6C6580]">{s.label}</p>
+                        <p className="mt-1 font-[family-name:var(--font-display)] text-[30px] font-semibold tabular-nums tracking-tight text-[#221A30]">{s.value}</p>
                     </div>
                 ))}
             </div>
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-                    <h3 className="mb-3 font-bold text-gray-900">Pets by stage</h3>
+                <div className="et-panel p-5">
+                    <h3 className="et-section-title mb-4">Pets by stage</h3>
                     <ResponsiveContainer width="100%" height={220}>
                         <BarChart data={STAGES.map((s) => ({ stage: s, pets: data.by_stage[s] ?? 0 }))}>
-                            <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EFEBF4" />
                             <XAxis dataKey="stage" tick={{ fontSize: 12 }} />
                             <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
                             <Tooltip />
@@ -60,43 +64,43 @@ export default function InsightsTab() {
                         </BarChart>
                     </ResponsiveContainer>
                 </div>
-                <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-                    <h3 className="mb-3 font-bold text-gray-900">New pets per day</h3>
+                <div className="et-panel p-5">
+                    <h3 className="et-section-title mb-4">New pets per day</h3>
                     <ResponsiveContainer width="100%" height={220}>
                         <LineChart data={data.adoptions}>
-                            <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EFEBF4" />
                             <XAxis dataKey="day" tick={{ fontSize: 11 }} />
                             <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
                             <Tooltip />
-                            <Line dataKey="count" stroke="#2563EB" strokeWidth={2} dot={false} />
+                            <Line dataKey="count" stroke="#6A3DB0" strokeWidth={2} dot={false} />
                         </LineChart>
                     </ResponsiveContainer>
                 </div>
             </div>
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-                    <h3 className="mb-3 font-bold text-gray-900">Most chosen pets</h3>
+                <div className="et-panel p-5">
+                    <h3 className="et-section-title mb-4">Most chosen pets</h3>
                     {[...data.species].sort((a, b) => (b.pets ?? 0) - (a.pets ?? 0)).map((s) => (
-                        <div key={s.species_id} className="flex items-center gap-3 border-t border-gray-50 py-2 first:border-0">
+                        <div key={s.species_id} className="flex items-center gap-3 border-t border-[#F2EFF6] py-2.5 first:border-0">
                             {poseSrc(s, "baby") && (
                                 // eslint-disable-next-line @next/next/no-img-element
-                                <img src={poseSrc(s, "baby")!} alt="" className="h-10 w-10 object-contain" />
+                                <img src={poseSrc(s, "baby")!} alt="" className="h-12 w-12 rounded-[12px] bg-[#FAF8FC] object-contain p-1" />
                             )}
-                            <span className="flex-1 font-semibold text-gray-800">{s.name}</span>
-                            <span className="text-sm text-gray-500">{s.pets ?? 0}</span>
+                            <span className="flex-1 font-medium text-[#221A30]">{s.name}</span>
+                            <span className="text-[13.5px] tabular-nums text-[#6C6580]">{s.pets ?? 0}</span>
                         </div>
                     ))}
                 </div>
-                <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-                    <h3 className="mb-3 font-bold text-gray-900">Most collected accessories</h3>
+                <div className="et-panel p-5">
+                    <h3 className="et-section-title mb-4">Most collected accessories</h3>
                     {topAccessories.map((a) => (
-                        <div key={a.accessory_id} className="flex items-center gap-3 border-t border-gray-50 py-2 first:border-0">
+                        <div key={a.accessory_id} className="flex items-center gap-3 border-t border-[#F2EFF6] py-2.5 first:border-0">
                             {accessorySrc(a) && (
                                 // eslint-disable-next-line @next/next/no-img-element
-                                <img src={accessorySrc(a)!} alt="" className="h-10 w-10 object-contain" />
+                                <img src={accessorySrc(a)!} alt="" className="h-12 w-12 rounded-[12px] bg-[#FAF8FC] object-contain p-1" />
                             )}
-                            <span className="flex-1 font-semibold text-gray-800">{a.name}</span>
-                            <span className="text-sm text-gray-500">{a.unlocked_by} unlocked · {a.worn_by} wearing</span>
+                            <span className="flex-1 font-medium text-[#221A30]">{a.name}</span>
+                            <span className="text-[13px] tabular-nums text-[#6C6580]">{a.unlocked_by} unlocked · {a.worn_by} wearing</span>
                         </div>
                     ))}
                 </div>

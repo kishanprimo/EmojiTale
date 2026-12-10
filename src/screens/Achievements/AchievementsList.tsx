@@ -13,9 +13,9 @@ import TogglableSwitch from "@/components/common/TogglableSwitch";
 import { apiError } from "@/lib/petsApi";
 import { Achievement, achievementArt, achievementsApi, CONDITIONS, defaultColor, RARITY_TAG } from "@/lib/achievementsApi";
 import Medal from "./Medal";
+import { EmptyState, PageHeader } from "@/components/ui/kit";
 
-const COLUMNS = ["Medal", "Name", "Condition", "Count", "Colour", "Rarity", "Earned by", "Status", "Type", "Action"].map((label) => ({ label, className: "!px-3" }));
-const ACTION = "flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-[#667085] transition-colors";
+const COLUMNS = ["Medal", "Name", "Condition", "Count", "Colour", "Rarity", "Earned by", "Status", "Type", "Action"].map((label) => ({ label, className: "!px-4" }));
 
 export default function AchievementsList() {
     const router = useRouter();
@@ -65,33 +65,32 @@ export default function AchievementsList() {
 
     return (
         <DashboardLayout>
-            <div className="px-4 sm:px-8 pt-4 pb-12 font-inter">
-                <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                    <h1 className="text-[28px] font-semibold text-[#101828] font-poppins">Achievements</h1>
-                    <div className="flex items-center gap-3 w-full lg:w-auto lg:flex-1 lg:max-w-xl lg:justify-end">
-                        <div className="flex-1 lg:max-w-sm">
-                            <Search searchTerm={searchTerm} setSearchTerm={setSearchTerm} placeholder="Search achievements..." />
-                        </div>
-                        <button
-                            onClick={() => router.push("/achievements/new")}
-                            className="flex shrink-0 items-center gap-2 rounded-[10px] bg-[#2563EB] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
-                        >
+            <div className="et-page">
+                <PageHeader
+                    title="Achievements"
+                    description="Medals children earn in the app for reading, creating and keeping streaks."
+                    actions={
+                        <button onClick={() => router.push("/achievements/new")} className="et-btn et-btn-primary">
                             <Plus size={18} />
-                            Add Achievement
+                            Add achievement
                         </button>
-                    </div>
+                    }
+                />
+
+                <div className="mb-4 max-w-sm">
+                    <Search searchTerm={searchTerm} setSearchTerm={setSearchTerm} placeholder="Search achievements..." />
                 </div>
 
-                <div className="mt-7 overflow-hidden rounded-[10px] border border-gray-200 bg-white">
+                <div className="et-panel overflow-hidden">
                     <div className="w-full overflow-x-auto">
-                        <table className="min-w-[1040px] w-full border-collapse text-left">
+                        <table className="et-table min-w-[1120px]">
                             <TableHeader showCheckbox={false} columns={COLUMNS} />
-                            <tbody className="divide-y divide-gray-100">
+                            <tbody>
                                 {!shown ? (
                                     Array.from({ length: 6 }).map((_, i) => (
                                         <tr key={i}>
-                                            <td colSpan={COLUMNS.length} className="px-6 py-4">
-                                                <div className="h-14 animate-pulse rounded bg-gray-100" />
+                                            <td colSpan={COLUMNS.length}>
+                                                <div className="h-14 animate-pulse rounded-[12px] bg-[#EFEBF5]" />
                                             </td>
                                         </tr>
                                     ))
@@ -100,36 +99,36 @@ export default function AchievementsList() {
                                         const condition = CONDITIONS[a.unlock_condition];
                                         const color = a.color ?? defaultColor(a.badge_key);
                                         return (
-                                            <tr key={a.badge_id} className="transition-all duration-200 hover:bg-[#F9FAFB]">
-                                                <td className="px-3 py-3">
+                                            <tr key={a.badge_id}>
+                                                <td className="!px-4">
                                                     <Medal color={color} art={achievementArt(a)} size={60} />
                                                 </td>
-                                                <td className="px-3 py-3">
-                                                    <p className="whitespace-nowrap text-sm font-semibold text-[#101828]">{a.name}</p>
-                                                    <p className="mt-0.5 text-[13px] text-[#667085]">{a.description || condition?.text(a.requirement_value)}</p>
+                                                <td className="!px-4">
+                                                    <p className="whitespace-nowrap font-medium text-[#221A30]">{a.name}</p>
+                                                    <p className="mt-0.5 text-[13px] text-[#6C6580]">{a.description || condition?.text(a.requirement_value)}</p>
                                                 </td>
-                                                <td className="px-3 py-3 text-sm text-[#475467] whitespace-nowrap">{condition?.label ?? a.unlock_condition}</td>
-                                                <td className="px-3 py-3 text-sm font-semibold text-[#101828]">{a.requirement_value}</td>
-                                                <td className="px-3 py-3">
-                                                    <span className="flex items-center gap-2 text-sm text-[#475467]">
+                                                <td className="!px-4 whitespace-nowrap text-[#544C66]">{condition?.label ?? a.unlock_condition}</td>
+                                                <td className="!px-4 font-medium tabular-nums">{a.requirement_value}</td>
+                                                <td className="!px-4">
+                                                    <span className="flex items-center gap-2 font-mono text-[13px] text-[#544C66]">
                                                         <span className="h-4 w-4 rounded-[5px]" style={{ background: color }} />
                                                         {color}
                                                     </span>
                                                 </td>
-                                                <td className="px-3 py-3">
+                                                <td className="!px-4">
                                                     <Tags text={a.rarity} variant={RARITY_TAG[a.rarity]} className="capitalize" />
                                                 </td>
-                                                <td className="px-3 py-3 text-sm text-[#475467]">{a.earned_by}</td>
-                                                <td className="px-3 py-3">
+                                                <td className="!px-4 tabular-nums text-[#544C66]">{a.earned_by}</td>
+                                                <td className="!px-4">
                                                     <TogglableSwitch isActive={a.is_active} onToggle={() => toggle(a)} showLabel={false} />
                                                 </td>
-                                                <td className="px-3 py-3 text-sm text-[#667085] whitespace-nowrap">{a.is_builtin ? "Built-in" : "Custom"}</td>
-                                                <td className="px-3 py-3">
-                                                    <div className="flex gap-2">
+                                                <td className="!px-4 whitespace-nowrap text-[#6C6580]">{a.is_builtin ? "Built-in" : "Custom"}</td>
+                                                <td className="!px-4">
+                                                    <div className="flex gap-1">
                                                         <button
                                                             onClick={() => router.push(`/achievements/${a.badge_id}`)}
                                                             aria-label={`Edit ${a.name}`}
-                                                            className={`${ACTION} hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]`}
+                                                            className="et-icon-btn"
                                                         >
                                                             <Pencil size={14} />
                                                         </button>
@@ -137,7 +136,7 @@ export default function AchievementsList() {
                                                             <button
                                                                 onClick={() => setDeleting(a)}
                                                                 aria-label={`Delete ${a.name}`}
-                                                                className={`${ACTION} hover:border-red-500 hover:bg-red-50 hover:text-red-500`}
+                                                                className="et-icon-btn danger"
                                                             >
                                                                 <Trash2 size={14} />
                                                             </button>
@@ -149,16 +148,12 @@ export default function AchievementsList() {
                                     })
                                 ) : (
                                     <tr>
-                                        <td colSpan={COLUMNS.length} className="py-20">
-                                            <div className="flex flex-col items-center justify-center">
-                                                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#EFF6FF]">
-                                                    <SearchX size={30} className="text-[#2563EB]" />
-                                                </div>
-                                                <h3 className="mt-5 text-xl font-semibold text-[#101828]">{failed ? "Could not load achievements" : "No achievements found"}</h3>
-                                                <p className="mt-2 text-[15px] text-[#667085]">
-                                                    {failed ? "Reload the page to try again." : q ? `No results for "${searchTerm}"` : "Add the first one."}
-                                                </p>
-                                            </div>
+                                        <td colSpan={COLUMNS.length} className="!p-0">
+                                            <EmptyState
+                                                icon={<SearchX size={24} />}
+                                                title={failed ? "Could not load achievements" : "No achievements found"}
+                                                body={failed ? "Reload the page to try again." : q ? `No results for "${searchTerm}". Try another word.` : "Add the first one with the Add achievement button."}
+                                            />
                                         </td>
                                     </tr>
                                 )}

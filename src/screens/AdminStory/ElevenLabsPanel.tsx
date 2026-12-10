@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "react-hot-toast";
 import { isAxiosError } from "axios";
-import { AudioLines, ChevronDown, Loader2, Play, Square } from "lucide-react";
+import { AudioLines, Loader2, Play, Square } from "lucide-react";
 import api from "@/lib/axiosConfiguration";
 import { ElevenLabsStatus, ElevenLabsVoice } from "@/types/AdminStoryTypes/adminStoryAiTypes";
 
@@ -148,25 +148,27 @@ export default function ElevenLabsPanel({ storyId, highlight = false }: { storyI
     }
 
     return (
-        <div className={`rounded-xl border p-4 space-y-3 ${highlight ? "border-blue-300 bg-[#F8FAFF] ring-2 ring-blue-100" : "border-gray-100 bg-[#F9FAFB]"}`}>
-            <div className="flex items-center gap-3">
-                <AudioLines size={18} className="text-[#2563EB]" />
+        <div className={`rounded-[16px] border p-4 space-y-4 ${highlight ? "border-[#6A3DB0] bg-[#F6F2FC] ring-4 ring-[#EDE5F8]" : "border-[#EFEBF4] bg-[#FAF8FC]"}`}>
+            <div className="flex items-center gap-4">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-white text-[#6A3DB0] ring-1 ring-[#E8E4EF]">
+                    <AudioLines size={18} />
+                </span>
                 <div>
-                    <p className="text-sm font-medium text-[#101828]">ElevenLabs voices (one per language)</p>
-                    <p className="text-xs text-[#667085]">{summary}</p>
+                    <p className="font-[family-name:var(--font-display)] text-[14.5px] font-semibold text-[#221A30]">ElevenLabs voices, one per language</p>
+                    <p className="mt-0.5 text-[13px] text-[#6C6580]">{summary}</p>
                 </div>
             </div>
 
             {configured && !noVoices && rows.length > 0 && (
-                <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
+                <div className="overflow-hidden rounded-[14px] border border-[#E8E4EF] bg-white">
                     {rows.map((row) => {
                         const native = voices.filter((v) => speaks(v, row.code));
                         const others = voices.filter((v) => !speaks(v, row.code));
                         const inList = voices.some((v) => v.voice_id === row.voice_id);
                         return (
-                            <div key={row.code} className="flex flex-wrap items-center gap-2 border-b border-gray-100 px-3 py-2 last:border-b-0">
-                                <span className="w-24 text-sm font-medium text-[#101828]">{languageName(row.code)}</span>
-                                <div className="relative min-w-[220px] flex-1">
+                            <div key={row.code} className="flex flex-wrap items-center gap-3 border-b border-[#F2EFF6] px-4 py-2.5 last:border-b-0">
+                                <span className="w-24 text-[14px] font-semibold text-[#221A30]">{languageName(row.code)}</span>
+                                <div className="min-w-[220px] flex-1">
                                     <select
                                         value={row.voice_id}
                                         disabled={status?.running}
@@ -174,7 +176,8 @@ export default function ElevenLabsPanel({ storyId, highlight = false }: { storyI
                                             setConfirming(false);
                                             setChoice((c) => ({ ...c, [row.code]: e.target.value }));
                                         }}
-                                        className="h-9 w-full rounded-lg border border-gray-300 bg-white pl-3 pr-8 text-sm outline-none appearance-none focus:border-blue-500"
+                                        aria-label={`${languageName(row.code)} voice`}
+                                        className="et-select !min-h-[38px] !py-1.5 text-[13.5px]"
                                     >
                                         {!inList && <option value={row.voice_id}>Current: not a character voice</option>}
                                         {native.length > 0 && (
@@ -194,18 +197,18 @@ export default function ElevenLabsPanel({ storyId, highlight = false }: { storyI
                                             ))}
                                         </optgroup>
                                     </select>
-                                    <ChevronDown size={14} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500" />
                                 </div>
                                 <button
                                     type="button"
                                     onClick={() => preview(row.voice_id)}
                                     disabled={!inList}
                                     title="Hear this voice"
-                                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-40"
+                                    aria-label="Hear this voice"
+                                    className="et-icon-btn border border-[#DED8E8] disabled:opacity-40"
                                 >
                                     {previewing === row.voice_id ? <Square size={14} /> : <Play size={14} />}
                                 </button>
-                                <span className={`w-16 text-right text-xs ${row.ready === row.total ? "text-green-700" : "text-[#667085]"}`}>
+                                <span className={`w-16 text-right text-[13px] tabular-nums ${row.ready === row.total ? "font-semibold text-[#21794A]" : "text-[#6C6580]"}`}>
                                     {row.ready}/{row.total}
                                 </span>
                             </div>
@@ -219,7 +222,7 @@ export default function ElevenLabsPanel({ storyId, highlight = false }: { storyI
                     <button
                         type="button"
                         onClick={() => setConfirming(true)}
-                        className="rounded-[10px] bg-[#2563EB] px-4 py-2 text-sm font-medium text-white transition-all hover:bg-[#1D4ED8]"
+                        className="et-btn et-btn-primary"
                     >
                         {changed ? `Record with these voices (${missing} pages)` : `Record ${missing} missing pages`}
                     </button>
@@ -227,8 +230,8 @@ export default function ElevenLabsPanel({ storyId, highlight = false }: { storyI
             )}
 
             {confirming && status && (
-                <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 space-y-3">
-                    <p className="font-semibold">Confirm the ElevenLabs recording</p>
+                <div className="rounded-[14px] border border-[#F3DDB0] bg-[#FFF8EA] p-4 text-sm text-[#5E3C00] space-y-3">
+                    <p className="font-[family-name:var(--font-display)] font-semibold text-[#3F2800]">Confirm the ElevenLabs recording</p>
                     <ul className="list-disc pl-5 space-y-1 text-[13px]">
                         <li>
                             {missing} pages across {rows.filter((r) => r.ready < r.total).length} languages ({status.model}):{" "}
@@ -243,18 +246,18 @@ export default function ElevenLabsPanel({ storyId, highlight = false }: { storyI
                         <li>When it is done, the app plays each reader&apos;s language in its own voice.</li>
                     </ul>
                     <label className="flex items-center gap-2 text-[13px]">
-                        <input type="checkbox" checked={reviewed} onChange={(e) => setReviewed(e.target.checked)} className="h-4 w-4" />
+                        <input type="checkbox" checked={reviewed} onChange={(e) => setReviewed(e.target.checked)} className="h-4 w-4 accent-[#6A3DB0]" />
                         I have read the story and I am happy with the text.
                     </label>
                     <div className="flex justify-end gap-2">
-                        <button type="button" onClick={() => setConfirming(false)} className="px-3 py-2 text-sm font-medium text-gray-600 hover:underline">
+                        <button type="button" onClick={() => setConfirming(false)} className="et-btn et-btn-secondary">
                             Cancel
                         </button>
                         <button
                             type="button"
                             disabled={!reviewed || starting}
                             onClick={generate}
-                            className="flex items-center gap-2 rounded-[10px] bg-[#2563EB] px-4 py-2 text-sm font-medium text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+                            className="et-btn et-btn-primary"
                         >
                             {starting && <Loader2 size={14} className="animate-spin" />}
                             Confirm and record

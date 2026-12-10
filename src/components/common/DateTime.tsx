@@ -9,8 +9,8 @@ interface DateTimeProps {
 export default function DateTime({
   date,
   time,
-  dateClassName = "text-[14px] text-gray-700 font-medium",
-  timeClassName = "text-[12px] text-gray-600 mt-1",
+  dateClassName = "text-[14px] text-[#221A30] font-medium tabular-nums whitespace-nowrap",
+  timeClassName = "text-[12.5px] text-[#8A8399] mt-0.5 tabular-nums whitespace-nowrap",
   className = "",
 }: DateTimeProps) {
   return (

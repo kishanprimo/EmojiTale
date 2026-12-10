@@ -43,14 +43,14 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 
   if (!authorized) {
     return (
-      <div className="flex items-center justify-center h-screen bg-[#F8FAFC]">
-        <div className="w-10 h-10 border-4 border-[#2563EB] border-t-transparent rounded-full animate-spin" />
+      <div className="flex items-center justify-center h-screen bg-[#F7F5FA]">
+        <div className="w-10 h-10 border-4 border-[#6A3DB0] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
+    <div className="min-h-screen bg-[#F7F5FA]">
       <Sidebar
         sidebarOpen={sidebarOpen}
         setSidebarOpen={setSidebarOpen}

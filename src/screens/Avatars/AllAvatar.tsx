@@ -32,6 +32,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { getAvatars } from "@/store/slices/AvatarSlices/avatarThunk";
 
 import { useDebounce } from "@/hooks/useDebounce";
+import { PageHeader, EmptyState } from "@/components/ui/kit";
 
 export default function AllAvatar() {
 
@@ -294,87 +295,85 @@ export default function AllAvatar() {
 
         <DashboardLayout>
 
-            <div className="px-4 sm:px-8 lg:px-8 xl:px-8 pt-4 pb-12 font-inter">
-                {/* Header */}
+            <div className="et-page">
 
-                <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <PageHeader
+                    title="Avatars"
+                    description="The characters families can pick as a child's profile picture."
+                />
 
-                    <h1 className="text-[28px] font-semibold text-[#101828] font-poppins">
-                        Avatar List
-                    </h1>
+                {/* Filters */}
 
-                    <div className="flex items-center gap-3 w-full lg:w-auto lg:flex-1 lg:max-w-xl lg:justify-end">
+                <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 
-                        <div className="flex-1 lg:max-w-sm">
+                    <div className="w-full sm:max-w-sm">
 
-                            <Search
-                                searchTerm={searchTerm}
-                                setSearchTerm={setSearchTerm}
-                                placeholder="Search avatars..."
+                        <Search
+                            searchTerm={searchTerm}
+                            setSearchTerm={setSearchTerm}
+                            placeholder="Search avatars"
+                        />
+
+                    </div>
+
+                    {/* Export */}
+
+                    <div className="relative shrink-0">
+
+                        <button
+                            onClick={() =>
+                                setExportOpen(!exportOpen)
+                            }
+                            className="et-btn et-btn-secondary"
+                        >
+
+                            <Download size={17} />
+
+                            Export
+
+                            <ChevronDown
+                                size={16}
+                                className={`transition ${exportOpen
+                                    ? "rotate-180"
+                                    : ""
+                                    }`}
                             />
 
-                        </div>
+                        </button>
 
-                        {/* Export */}
+                        {exportOpen && (
 
-                        <div className="relative shrink-0">
+                            <div className="absolute right-0 z-50 mt-2 w-44 overflow-hidden rounded-[14px] border border-[#E8E4EF] bg-white p-1 shadow-[0_16px_32px_-16px_rgb(42_31_61/0.35)]">
 
-                            <button
-                                onClick={() =>
-                                    setExportOpen(!exportOpen)
-                                }
-                                className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
-                            >
+                                <button
+                                    onClick={() => {
 
-                                <Download size={18} />
+                                        handleExportPDF();
 
-                                Export
+                                        setExportOpen(false);
 
-                                <ChevronDown
-                                    size={16}
-                                    className={`transition ${exportOpen
-                                        ? "rotate-180"
-                                        : ""
-                                        }`}
-                                />
+                                    }}
+                                    className="w-full rounded-[10px] px-3 py-2.5 text-left text-sm font-medium text-[#3E3650] transition-colors hover:bg-[#F1ECFA] hover:text-[#221A30]"
+                                >
+                                    Export as PDF
+                                </button>
 
-                            </button>
+                                <button
+                                    onClick={() => {
 
-                            {exportOpen && (
+                                        handleExportCSV();
 
-                                <div className="absolute right-0 z-50 mt-2 w-40 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
+                                        setExportOpen(false);
 
-                                    <button
-                                        onClick={() => {
+                                    }}
+                                    className="w-full rounded-[10px] px-3 py-2.5 text-left text-sm font-medium text-[#3E3650] transition-colors hover:bg-[#F1ECFA] hover:text-[#221A30]"
+                                >
+                                    Export as CSV
+                                </button>
 
-                                            handleExportPDF();
+                            </div>
 
-                                            setExportOpen(false);
-
-                                        }}
-                                        className="w-full px-4 py-3 text-left text-sm font-medium text-[#344054] transition-colors hover:bg-gray-50 hover:text-[#101828]"
-                                    >
-                                        Export as PDF
-                                    </button>
-
-                                    <button
-                                        onClick={() => {
-
-                                            handleExportCSV();
-
-                                            setExportOpen(false);
-
-                                        }}
-                                        className="w-full border-t border-gray-100 px-4 py-3 text-left text-sm font-medium text-[#344054] transition-colors hover:bg-gray-50 hover:text-[#101828]"
-                                    >
-                                        Export as CSV
-                                    </button>
-
-                                </div>
-
-                            )}
-
-                        </div>
+                        )}
 
                     </div>
 
@@ -382,11 +381,11 @@ export default function AllAvatar() {
 
                 {/* Table */}
 
-                <div className="mt-7 overflow-hidden rounded-[10px] border border-gray-200 bg-white">
+                <div className="et-panel overflow-hidden">
 
                     <div className="w-full overflow-x-auto">
 
-                        <table className="min-w-[1450px] w-full border-collapse text-left">
+                        <table className="et-table min-w-[1450px]">
 
                             <TableHeader
                                 columns={[
@@ -403,10 +402,10 @@ export default function AllAvatar() {
                                         label: "Status",
                                     },
                                     {
-                                        label: "Created At",
+                                        label: "Created",
                                     },
                                     {
-                                        label: "Updated At",
+                                        label: "Updated",
                                     },
                                     {
                                         label: "Action",
@@ -415,7 +414,7 @@ export default function AllAvatar() {
                                 ]}
                             />
 
-                            <tbody className="divide-y divide-gray-100">
+                            <tbody>
                                 {loading ? (
 
                                     <TableSkeleton rows={limit} />
@@ -426,20 +425,21 @@ export default function AllAvatar() {
 
                                         <tr
                                             key={avatar.avatar_id}
-                                            className="transition-all duration-200 hover:bg-[#F9FAFB]"
                                         >
 
-                                            <td className="px-4 py-5">
+                                            <td className="w-[104px]">
                                                 {avatar.avatar_media ? (
-                                                    <Image
-                                                        src={proxiedImage(avatar.avatar_media, cacheBust) ?? "/globe.svg"}
-                                                        alt={avatar.name}
-                                                        width={40}
-                                                        height={40}
-                                                        className="h-10 w-10 rounded-full object-cover border border-gray-200"
-                                                    />
+                                                    <div className="et-well h-[72px] w-[72px] overflow-hidden rounded-[16px]">
+                                                        <Image
+                                                            src={proxiedImage(avatar.avatar_media, cacheBust) ?? "/globe.svg"}
+                                                            alt={avatar.name}
+                                                            width={72}
+                                                            height={72}
+                                                            className="h-full w-full object-cover"
+                                                        />
+                                                    </div>
                                                 ) : (
-                                                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#2563EB] text-sm font-semibold text-white">
+                                                    <div className="flex h-[72px] w-[72px] items-center justify-center rounded-[16px] bg-[#F1ECFA] font-[family-name:var(--font-display)] text-xl font-semibold text-[#6A3DB0]">
                                                         {avatar.name?.charAt(0).toUpperCase()}
                                                     </div>
                                                 )}
@@ -447,9 +447,9 @@ export default function AllAvatar() {
 
                                             {/* Name */}
 
-                                            <td className="px-4 py-5">
+                                            <td>
 
-                                                <span className="text-sm font-medium text-[#101828]">
+                                                <span className="font-medium text-[#221A30]">
 
                                                     {avatar.name}
 
@@ -459,7 +459,7 @@ export default function AllAvatar() {
 
                                             {/* Gender */}
 
-                                            <td className="px-4 py-5">
+                                            <td>
 
                                                 <Tags
                                                     text={avatar.avatar_gender}
@@ -475,7 +475,7 @@ export default function AllAvatar() {
 
                                             {/* Status */}
 
-                                            <td className="px-4 py-5">
+                                            <td>
 
                                                 <Tags
                                                     text={
@@ -494,7 +494,7 @@ export default function AllAvatar() {
 
                                             {/* Created At */}
 
-                                            <td className="px-4 py-5">
+                                            <td>
 
                                                 <DateTime
                                                     date={new Date(
@@ -523,7 +523,7 @@ export default function AllAvatar() {
 
                                             {/* Updated At */}
 
-                                            <td className="px-4 py-5">
+                                            <td>
 
                                                 <DateTime
                                                     date={new Date(
@@ -552,7 +552,7 @@ export default function AllAvatar() {
 
                                             {/* Action */}
 
-                                            <td className="px-4 py-5 text-center">
+                                            <td className="text-center">
 
                                                 <Action
                                                     showEdit
@@ -584,31 +584,14 @@ export default function AllAvatar() {
 
                                         <td
                                             colSpan={7}
-                                            className="py-20"
+                                            className="!p-0"
                                         >
 
-                                            <div className="flex flex-col items-center justify-center">
-
-                                                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#EFF6FF]">
-
-                                                    <SearchX
-                                                        size={30}
-                                                        className="text-[#2563EB]"
-                                                    />
-
-                                                </div>
-
-                                                <h3 className="mt-5 text-xl font-semibold text-[#101828]">
-
-                                                    No Avatars Found
-
-                                                </h3>
-
-                                                <p className="mt-2 max-w-sm text-center text-[15px] text-[#667085]">
-                                                    {debouncedSearch ? `No avatars found for "${debouncedSearch}".` : "No avatars found."}
-                                                </p>
-
-                                            </div>
+                                            <EmptyState
+                                                icon={<SearchX size={26} />}
+                                                title="No avatars found"
+                                                body={debouncedSearch ? `No avatars match "${debouncedSearch}". Try another name.` : "Avatars you add will show here."}
+                                            />
 
                                         </td>
 
@@ -623,7 +606,7 @@ export default function AllAvatar() {
                     </div>
 
                 </div>
-                <div className="mt-6 w-full">
+                <div className="mt-4 w-full">
 
                     <Pagination
                         currentPage={pagination.page}

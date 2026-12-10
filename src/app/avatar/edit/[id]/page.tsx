@@ -4,7 +4,7 @@ import AvatarForm from "@/screens/Avatars/AvatarForm";
 export default function EditAvatarPage() {
     return (
         <DashboardLayout>
-            <div className="p-6">
+            <div className="et-page">
                 <AvatarForm mode="edit" />
             </div>
         </DashboardLayout>

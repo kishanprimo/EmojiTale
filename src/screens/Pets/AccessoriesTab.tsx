@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { Plus, Pencil, Trash2, X } from "lucide-react";
+import { Plus, Pencil, Trash2, Upload, X } from "lucide-react";
 import TogglableSwitch from "@/components/common/TogglableSwitch";
 import Button from "@/components/common/Button";
 import { accessorySrc, apiError, PetAccessory, PetEvent, PetSlot, petsApi, PetSpecies, poseSrc, RARITY_STYLE, Rarity } from "@/lib/petsApi";
@@ -76,133 +76,172 @@ export default function AccessoriesTab() {
         }
     };
 
-        return (
+    return (
         <div>
-            <div className="mb-5 flex items-center justify-between">
-                <p className="text-sm text-gray-500">Daily surprises give children something new from this list (event items first while their event runs).</p>
-                <button onClick={() => setDraft({ ...empty })} className="flex items-center gap-2 rounded-xl bg-[#2563EB] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1D4ED8]">
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <h2 className="et-section-title">Accessories</h2>
+                    <p className="et-section-sub max-w-[64ch]">Daily surprises give children something new from this list (event items first while their event runs).</p>
+                </div>
+                <button onClick={() => setDraft({ ...empty })} className="et-btn et-btn-primary">
                     <Plus size={18} /> Add accessory
                 </button>
             </div>
 
-            <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm">
-                <table className="w-full text-left text-sm">
-                    <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
-                        <tr>
-                            <th className="px-4 py-3">Accessory</th>
-                            <th className="px-4 py-3">Rarity</th>
-                            <th className="px-4 py-3">Worn on</th>
-                            <th className="px-4 py-3">Event</th>
-                            <th className="px-4 py-3">Unlocked by</th>
-                            <th className="px-4 py-3">Wearing now</th>
-                            <th className="px-4 py-3">Active</th>
-                            <th className="px-4 py-3" />
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {!rows
-                            ? Array.from({ length: 4 }).map((_, i) => (
-                                  <tr key={i}>
-                                      <td colSpan={8} className="px-4 py-3">
-                                          <div className="h-10 animate-pulse rounded bg-gray-100" />
-                                      </td>
-                                  </tr>
-                              ))
-                            : rows.map((a) => (
-                                  <tr key={a.accessory_id} className="border-t border-gray-50">
-                                      <td className="px-4 py-3">
-                                          <div className="flex items-center gap-3">
-                                              {accessorySrc(a) ? (
-                                                  // eslint-disable-next-line @next/next/no-img-element
-                                                  <img src={accessorySrc(a)!} alt="" className="h-10 w-10 object-contain" />
-                                              ) : (
-                                                  <div className="h-10 w-10 rounded bg-gray-100" />
-                                              )}
-                                              <div>
-                                                  <p className="font-semibold text-gray-900">{a.name}</p>
-                                                  <p className="text-xs text-gray-400">{a.key}{a.is_builtin ? " · built-in" : ""}</p>
+            <div className="et-panel overflow-hidden">
+                <div className="overflow-x-auto">
+                    <table className="et-table min-w-[860px]">
+                        <thead>
+                            <tr>
+                                <th>Accessory</th>
+                                <th>Rarity</th>
+                                <th>Worn on</th>
+                                <th>Event</th>
+                                <th>Unlocked by</th>
+                                <th>Wearing now</th>
+                                <th>Active</th>
+                                <th>
+                                    <span className="sr-only">Actions</span>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {!rows
+                                ? Array.from({ length: 4 }).map((_, i) => (
+                                      <tr key={i}>
+                                          <td colSpan={8}>
+                                              <div className="h-12 animate-pulse rounded-[12px] bg-[#EFEBF5]" />
+                                          </td>
+                                      </tr>
+                                  ))
+                                : rows.map((a) => (
+                                      <tr key={a.accessory_id}>
+                                          <td>
+                                              <div className="flex items-center gap-3.5">
+                                                  <div className="et-well flex h-14 w-14 shrink-0 items-center justify-center p-1.5">
+                                                      {accessorySrc(a) ? (
+                                                          // eslint-disable-next-line @next/next/no-img-element
+                                                          <img src={accessorySrc(a)!} alt="" className="h-full w-full object-contain" />
+                                                      ) : null}
+                                                  </div>
+                                                  <div className="min-w-0">
+                                                      <p className="font-medium text-[#221A30]">{a.name}</p>
+                                                      <p className="mt-0.5 text-[12.5px] text-[#8A8399]">
+                                                          <span className="font-mono">{a.key}</span>
+                                                          {a.is_builtin ? " · built-in" : ""}
+                                                      </p>
+                                                  </div>
                                               </div>
-                                          </div>
-                                      </td>
-                                      <td className="px-4 py-3">
-                                          <span className={`rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${RARITY_STYLE[a.rarity]}`}>{a.rarity}</span>
-                                      </td>
-                                      <td className="px-4 py-3 capitalize text-gray-600">{a.slot}</td>
-                                      <td className="px-4 py-3 text-gray-600">{a.event ?? "—"}</td>
-                                      <td className="px-4 py-3 text-gray-600">{a.unlocked_by}</td>
-                                      <td className="px-4 py-3 text-gray-600">{a.worn_by}</td>
-                                      <td className="px-4 py-3">
-                                          <TogglableSwitch isActive={a.is_active} onToggle={() => toggle(a)} showLabel={false} />
-                                      </td>
-                                      <td className="px-4 py-3">
-                                          <div className="flex justify-end gap-2">
-                                              <button onClick={() => edit(a)} className="rounded-lg p-2 text-gray-500 hover:bg-gray-100" aria-label="Edit">
-                                                  <Pencil size={16} />
-                                              </button>
-                                              {!a.is_builtin && (
-                                                  <button onClick={() => remove(a)} className="rounded-lg p-2 text-red-500 hover:bg-red-50" aria-label="Delete">
-                                                      <Trash2 size={16} />
+                                          </td>
+                                          <td>
+                                              <span className={`et-chip capitalize ${RARITY_STYLE[a.rarity]}`}>{a.rarity}</span>
+                                          </td>
+                                          <td className="capitalize text-[#544C66]">{a.slot}</td>
+                                          <td className="text-[#544C66]">{a.event ?? "—"}</td>
+                                          <td className="tabular-nums text-[#544C66]">{a.unlocked_by}</td>
+                                          <td className="tabular-nums text-[#544C66]">{a.worn_by}</td>
+                                          <td>
+                                              <TogglableSwitch isActive={a.is_active} onToggle={() => toggle(a)} showLabel={false} />
+                                          </td>
+                                          <td>
+                                              <div className="flex justify-end gap-1">
+                                                  <button onClick={() => edit(a)} className="et-icon-btn" aria-label={`Edit ${a.name}`}>
+                                                      <Pencil size={16} />
                                                   </button>
-                                              )}
-                                          </div>
-                                      </td>
-                                  </tr>
-                              ))}
-                    </tbody>
-                </table>
+                                                  {!a.is_builtin && (
+                                                      <button onClick={() => remove(a)} className="et-icon-btn danger" aria-label={`Delete ${a.name}`}>
+                                                          <Trash2 size={16} />
+                                                      </button>
+                                                  )}
+                                              </div>
+                                          </td>
+                                      </tr>
+                                  ))}
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             {draft && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setDraft(null)}>
-                    <div className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-6" onClick={(e) => e.stopPropagation()}>
-                        <div className="mb-4 flex items-center justify-between">
-                            <h3 className="text-lg font-bold">{draft.id ? "Edit accessory" : "Add accessory"}</h3>
-                            <button onClick={() => setDraft(null)} aria-label="Close">
+                <div className="et-backdrop" onClick={() => setDraft(null)}>
+                    <div className="et-modal flex max-h-[92vh] max-w-3xl flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center justify-between border-b border-[#EFEBF4] px-6 py-4">
+                            <h3 className="et-section-title text-[18px]">{draft.id ? "Edit accessory" : "Add accessory"}</h3>
+                            <button onClick={() => setDraft(null)} className="et-icon-btn" aria-label="Close">
                                 <X size={20} />
                             </button>
                         </div>
-                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-[1fr_232px]">
-                            <div className="space-y-3">
-                                <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="Name (e.g. Diya Hat)" className="w-full rounded-xl border border-gray-200 px-3 py-2.5" />
-                                <input value={draft.key} disabled={!!draft.id} onChange={(e) => setDraft({ ...draft, key: e.target.value.toLowerCase() })} placeholder="Key (e.g. diya_hat)" className="w-full rounded-xl border border-gray-200 px-3 py-2.5 disabled:bg-gray-50" />
-                                <div className="grid grid-cols-2 gap-3">
-                                    <select value={draft.rarity} onChange={(e) => setDraft({ ...draft, rarity: e.target.value as Rarity })} className="rounded-xl border border-gray-200 px-3 py-2.5">
-                                        <option value="common">Common (70%)</option>
-                                        <option value="rare">Rare (25%)</option>
-                                        <option value="golden">Golden (5%)</option>
-                                    </select>
-                                    <select value={draft.slot} onChange={(e) => setDraft({ ...draft, slot: e.target.value as PetSlot, dy: e.target.value === "head" ? 0.1 : 0 })} className="rounded-xl border border-gray-200 px-3 py-2.5">
-                                        <option value="head">On the head</option>
-                                        <option value="eyes">On the eyes</option>
-                                        <option value="toy">Toy beside the pet</option>
-                                    </select>
-                                </div>
-                                <label className="block text-xs text-gray-500">
-                                    Size ({draft.scale.toFixed(2)})
-                                    <input type="range" aria-label="Size" min={0.3} max={2} step={0.05} value={draft.scale} onChange={(e) => setDraft({ ...draft, scale: Number(e.target.value) })} className="w-full" />
+                        <div className="grid flex-1 grid-cols-1 gap-6 overflow-y-auto px-6 py-5 sm:grid-cols-[1fr_272px]">
+                            <div className="space-y-4">
+                                <label className="block">
+                                    <span className="et-label">Name</span>
+                                    <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="Name (e.g. Diya Hat)" className="et-input" />
                                 </label>
-                                {draft.slot !== "toy" && (
-                                    <label className="block text-xs text-gray-500">
-                                        Move down / up ({draft.dy.toFixed(2)})
-                                        <input type="range" aria-label="Move down or up" min={-0.5} max={0.6} step={0.01} value={draft.dy} onChange={(e) => setDraft({ ...draft, dy: Number(e.target.value) })} className="w-full" />
+                                <label className="block">
+                                    <span className="et-label">Key</span>
+                                    <input value={draft.key} disabled={!!draft.id} onChange={(e) => setDraft({ ...draft, key: e.target.value.toLowerCase() })} placeholder="Key (e.g. diya_hat)" className="et-input font-mono text-[14px]" />
+                                </label>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <label className="block">
+                                        <span className="et-label">Rarity</span>
+                                        <select value={draft.rarity} onChange={(e) => setDraft({ ...draft, rarity: e.target.value as Rarity })} className="et-select">
+                                            <option value="common">Common (70%)</option>
+                                            <option value="rare">Rare (25%)</option>
+                                            <option value="golden">Golden (5%)</option>
+                                        </select>
                                     </label>
-                                )}
-                                {draft.slot === "head" && (
-                                    <label className="flex items-center gap-2 text-xs text-gray-600">
-                                        <input type="checkbox" checked={draft.side} onChange={(e) => setDraft({ ...draft, side: e.target.checked })} />
-                                        Small item: wear it beside the horn on horned pets
+                                    <label className="block">
+                                        <span className="et-label">Worn on</span>
+                                        <select value={draft.slot} onChange={(e) => setDraft({ ...draft, slot: e.target.value as PetSlot, dy: e.target.value === "head" ? 0.1 : 0 })} className="et-select">
+                                            <option value="head">On the head</option>
+                                            <option value="eyes">On the eyes</option>
+                                            <option value="toy">Toy beside the pet</option>
+                                        </select>
                                     </label>
-                                )}
-                                <select value={draft.event_id} onChange={(e) => setDraft({ ...draft, event_id: e.target.value })} className="w-full rounded-xl border border-gray-200 px-3 py-2.5">
-                                    <option value="">Always available</option>
-                                    {events.map((ev) => (
-                                        <option key={ev.event_id} value={ev.event_id}>
-                                            Only during: {ev.name} ({ev.status})
-                                        </option>
-                                    ))}
-                                </select>
-                                <label className="block cursor-pointer rounded-xl border-2 border-dashed border-gray-200 py-3 text-center text-sm font-semibold text-[#2563EB]">
-                                    {draft.preview ? "Replace image" : "Upload image (transparent PNG/WebP)"}
+                                </div>
+                                <div className="et-well space-y-3 p-4">
+                                    <label className="block text-[13px] text-[#544C66]">
+                                        <span className="flex justify-between">
+                                            <span className="font-medium">Size</span>
+                                            <span className="tabular-nums text-[#8A8399]">{draft.scale.toFixed(2)}</span>
+                                        </span>
+                                        <input type="range" aria-label="Size" min={0.3} max={2} step={0.05} value={draft.scale} onChange={(e) => setDraft({ ...draft, scale: Number(e.target.value) })} className="mt-1 w-full accent-[#6A3DB0]" />
+                                    </label>
+                                    {draft.slot !== "toy" && (
+                                        <label className="block text-[13px] text-[#544C66]">
+                                            <span className="flex justify-between">
+                                                <span className="font-medium">Move down / up</span>
+                                                <span className="tabular-nums text-[#8A8399]">{draft.dy.toFixed(2)}</span>
+                                            </span>
+                                            <input type="range" aria-label="Move down or up" min={-0.5} max={0.6} step={0.01} value={draft.dy} onChange={(e) => setDraft({ ...draft, dy: Number(e.target.value) })} className="mt-1 w-full accent-[#6A3DB0]" />
+                                        </label>
+                                    )}
+                                    {draft.slot === "head" && (
+                                        <label className="flex items-center gap-2 text-[13px] text-[#544C66]">
+                                            <input type="checkbox" checked={draft.side} onChange={(e) => setDraft({ ...draft, side: e.target.checked })} className="accent-[#6A3DB0]" />
+                                            Small item: wear it beside the horn on horned pets
+                                        </label>
+                                    )}
+                                </div>
+                                <label className="block">
+                                    <span className="et-label">When it drops</span>
+                                    <select value={draft.event_id} onChange={(e) => setDraft({ ...draft, event_id: e.target.value })} className="et-select">
+                                        <option value="">Always available</option>
+                                        {events.map((ev) => (
+                                            <option key={ev.event_id} value={ev.event_id}>
+                                                Only during: {ev.name} ({ev.status})
+                                            </option>
+                                        ))}
+                                    </select>
+                                </label>
+                                <label className="et-dropzone flex-row gap-3 px-4 py-3.5">
+                                    {draft.preview ? (
+                                        // eslint-disable-next-line @next/next/no-img-element
+                                        <img src={draft.preview} alt="" className="h-12 w-12 rounded-[10px] bg-white object-contain p-1" />
+                                    ) : (
+                                        <Upload size={20} className="text-[#6A3DB0]" />
+                                    )}
+                                    <span className="text-[14px] font-medium text-[#552F92]">{draft.preview ? "Replace image" : "Upload image (transparent PNG/WebP)"}</span>
                                     <input
                                         type="file"
                                         accept="image/png,image/webp"
@@ -213,12 +252,10 @@ export default function AccessoriesTab() {
                                         }}
                                     />
                                 </label>
-                                <Button onClick={save} loading={saving}>
-                                    {draft.id ? "Save" : "Add accessory"}
-                                </Button>
                             </div>
-                            <div className="flex flex-col items-center gap-2">
-                                <div className="grid grid-cols-2 gap-2">
+                            <div>
+                                <p className="et-label">Fit on each pet</p>
+                                <div className="et-well grid grid-cols-2 gap-2 p-2">
                                     {species.slice(0, 4).map((sp) => (
                                         <PetPreview
                                             key={sp.species_id}
@@ -226,12 +263,20 @@ export default function AccessoriesTab() {
                                             anchor={sp.anchors?.kid ?? (sp.is_builtin ? BUILTIN_ANCHORS[sp.key]?.kid : null)}
                                             items={draft.preview ? [{ src: draft.preview, slot: draft.slot, fit: { scale: draft.scale, dy: draft.dy, side: draft.side } }] : []}
                                             horns={sp.is_builtin && !sp.images?.kid && HORNED.has(sp.key) ? `/pets/${sp.key}_kid_horns.webp` : null}
-                                            size={108}
+                                            size={122}
                                         />
                                     ))}
                                 </div>
-                                <p className="text-center text-xs text-gray-500">Check the fit on every pet before saving.</p>
+                                <p className="et-help">Check the fit on every pet before saving.</p>
                             </div>
+                        </div>
+                        <div className="et-panel-foot rounded-none">
+                            <button type="button" onClick={() => setDraft(null)} className="et-btn et-btn-secondary">
+                                Cancel
+                            </button>
+                            <Button onClick={save} loading={saving} className="!w-auto px-6">
+                                {draft.id ? "Save" : "Add accessory"}
+                            </Button>
                         </div>
                     </div>
                 </div>

@@ -17,35 +17,40 @@ export default function EmojiLeft() {
     }, [dispatch]);
 
     return (
-        <aside className="h-[calc(100vh-220px)] bg-white border border-gray-200 rounded-[12px] flex flex-col overflow-hidden">
-            <div className="border-b border-gray-200 p-6">
-                <h2 className="text-[24px] font-semibold text-[#101828]">Emojis</h2>
+        <aside className="et-panel flex h-[calc(100vh-220px)] flex-col overflow-hidden">
+            <div className="et-panel-head">
+                <div className="min-w-0">
+                    <h2 className="et-section-title">Emojis</h2>
+                    <p className="et-section-sub">{emojis.length} on the shelf</p>
+                </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto py-2 scrollbar-thin">
+            <div className="flex-1 overflow-y-auto p-2 scrollbar-thin">
                 {emojis.length > 0 ? (
                     emojis.map((emoji) => (
                         <button
                             key={emoji.emoji_id}
                             onClick={() => setSelectedId(emoji.emoji_id)}
-                            className={`w-full flex items-center gap-3 px-5 py-3 text-left transition-colors cursor-pointer
+                            className={`flex w-full cursor-pointer items-center gap-3 rounded-[12px] px-3 py-2 text-left transition-colors
                                 ${selectedId === emoji.emoji_id
-                                    ? "bg-blue-50 text-blue-600 border-r-4 border-blue-600"
-                                    : "hover:bg-gray-50 text-gray-700"
+                                    ? "bg-[#F1ECFA] text-[#552F92]"
+                                    : "text-[#3E3650] hover:bg-[#FAF8FC]"
                                 }`}
                         >
-                            <Image
-                                src={proxiedImage(emoji.emoji_url, emoji.updatedAt) ?? "/globe.svg"}
-                                alt={`emoji-${emoji.emoji_id}`}
-                                width={40}
-                                height={40}
-                                className="h-10 w-10 rounded-lg object-cover border border-gray-200 shrink-0"
-                            />
-                            <p className="text-[15px] font-medium">#{emoji.emoji_id}</p>
+                            <span className="et-well flex h-12 w-12 shrink-0 items-center justify-center p-1">
+                                <Image
+                                    src={proxiedImage(emoji.emoji_url, emoji.updatedAt) ?? "/globe.svg"}
+                                    alt={`emoji-${emoji.emoji_id}`}
+                                    width={40}
+                                    height={40}
+                                    className="h-10 w-10 object-contain"
+                                />
+                            </span>
+                            <p className="text-[14px] font-medium tabular-nums">#{emoji.emoji_id}</p>
                         </button>
                     ))
                 ) : (
-                    <div className="py-10 text-center text-gray-400">No emojis found.</div>
+                    <div className="px-4 py-10 text-center text-sm text-[#7A7389]">No emojis yet.</div>
                 )}
             </div>
         </aside>

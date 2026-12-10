@@ -53,12 +53,14 @@ export default function NarrationPanel({ storyId }: { storyId: number }) {
 
     const missing = status ? status.total - status.ready : 0;
     return (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-100 bg-[#F9FAFB] p-4">
-            <div className="flex items-center gap-3">
-                <Volume2 size={18} className="text-[#2563EB]" />
+        <div className="et-well flex flex-wrap items-center justify-between gap-3 p-4">
+            <div className="flex items-center gap-4">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-white text-[#6A3DB0] ring-1 ring-[#E8E4EF]">
+                    <Volume2 size={18} />
+                </span>
                 <div>
-                    <p className="text-sm font-medium text-[#101828]">Free voice audio (all languages)</p>
-                    <p className="text-xs text-[#667085]">
+                    <p className="font-[family-name:var(--font-display)] text-[14.5px] font-semibold text-[#221A30]">Free voice audio, all languages</p>
+                    <p className={`mt-0.5 text-[13px] ${failed ? "text-[#C8324A]" : "text-[#6C6580]"}`}>
                         {failed
                             ? "Could not load the audio status."
                             : !status
@@ -71,7 +73,7 @@ export default function NarrationPanel({ storyId }: { storyId: number }) {
             {status && missing > 0 && !running && (
                 <div className="flex items-center gap-2">
                     {confirming && (
-                        <button type="button" onClick={() => setConfirming(false)} className="px-2 text-sm font-medium text-[#667085] hover:underline">
+                        <button type="button" onClick={() => setConfirming(false)} className="et-btn et-btn-sm et-btn-secondary">
                             Cancel
                         </button>
                     )}
@@ -79,7 +81,7 @@ export default function NarrationPanel({ storyId }: { storyId: number }) {
                         type="button"
                         disabled={starting}
                         onClick={confirming ? generate : () => setConfirming(true)}
-                        className="rounded-[10px] bg-[#2563EB] px-4 py-2 text-sm font-medium text-white transition-all hover:bg-[#1D4ED8] disabled:opacity-50"
+                        className="et-btn et-btn-sm et-btn-primary"
                     >
                         {confirming ? `Confirm: ${missing} paid pages` : "Generate audio"}
                     </button>

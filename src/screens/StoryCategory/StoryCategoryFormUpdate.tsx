@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { proxiedImage } from "@/lib/imageProxy";
 import { toast } from "react-hot-toast";
-import { Loader2 } from "lucide-react";
+import { ImagePlus, Loader2 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { addStoryCategory } from "@/store/slices/StoryCategorySlices/addStoryCategoryThunk";
 import { resetAddStoryCategory } from "@/store/slices/StoryCategorySlices/addStoryCategorySlice";
@@ -128,32 +128,35 @@ export default function StoryCategoryFormUpdate({ editItem }: Props) {
     };
 
     return (
-        <div className="bg-white border border-gray-200 rounded-[12px] flex flex-col h-full">
+        <div className="et-panel flex max-w-3xl flex-col">
 
             {/* Header */}
-            <div className="border-b border-gray-200 px-6 py-5">
-                <h2 className="text-[26px] font-semibold text-[#101828]">
-                    {isEdit ? "Edit Story Category" : "Add Story Category"}
-                </h2>
+            <div className="et-panel-head">
+                <div>
+                    <h2 className="et-section-title">
+                        {isEdit ? "Category details" : "New category"}
+                    </h2>
+                    <p className="et-section-sub">The name and picture children see when they browse stories.</p>
+                </div>
             </div>
 
             {/* Body */}
-            <div className="flex-1 p-6 space-y-7">
+            <div className="et-panel-body space-y-7">
 
                 {/* Category Name */}
                 <div>
-                    <label className="block mb-2 text-[15px] font-semibold text-gray-700">
-                        Category Name <span className="text-red-500">*</span>
+                    <label className="et-label">
+                        Category name <span className="text-[#C8324A]">*</span>
                     </label>
                     <input
                         type="text"
                         value={name}
                         onChange={(e) => setName(e.target.value.trimStart())}
                         placeholder="Enter category name"
-                        className="w-full h-12 rounded-[10px] border border-gray-300 px-4 text-[#101828] placeholder:text-gray-400 outline-none focus:border-blue-500"
+                        className="et-input"
                     />
                     {isEdit && (
-                        <p className="mt-1.5 text-xs text-gray-400">
+                        <p className="et-help">
                             Changing this will auto-translate to all existing languages, unless you override a language manually below.
                         </p>
                     )}
@@ -161,43 +164,43 @@ export default function StoryCategoryFormUpdate({ editItem }: Props) {
 
                 {/* Category Image */}
                 <div>
-                    <label className="block mb-2 text-[15px] font-semibold text-gray-700">
-                        Category Image {!isEdit && <span className="text-red-500">*</span>}
-                    </label>
-                    <div className="flex overflow-hidden rounded-[10px] border border-gray-300">
-                        <label className="cursor-pointer border-r border-gray-300 bg-gray-100 px-5 py-3 font-medium text-[#101828] transition-colors hover:bg-gray-200">
-                            Choose Image
+                    <span className="et-label">
+                        Category image {!isEdit && <span className="text-[#C8324A]">*</span>}
+                    </span>
+                    <div className="flex flex-wrap items-center gap-5">
+                        {preview && (
+                            <div className="et-well h-40 w-40 shrink-0 overflow-hidden p-2">
+                                <Image
+                                    src={proxiedImage(preview)!}
+                                    alt="preview"
+                                    width={160}
+                                    height={160}
+                                    unoptimized
+                                    className="h-full w-full rounded-[10px] object-cover"
+                                />
+                            </div>
+                        )}
+                        <label className="et-dropzone h-40 min-w-[200px] flex-1 px-6">
+                            <ImagePlus size={26} className="text-[#6A3DB0]" />
+                            <span className="text-[14px] font-medium text-[#552F92]">{preview ? "Choose another image" : "Choose image"}</span>
+                            <span className="max-w-full truncate text-[13px] text-[#7A7389]">{fileName}</span>
                             <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
                         </label>
-                        <span className="flex items-center px-4 text-sm text-gray-500">{fileName}</span>
                     </div>
-                    {preview && (
-                        <div className="mt-4">
-                            <Image
-                                src={proxiedImage(preview)!}
-                                alt="preview"
-                                width={112}
-                                height={112}
-                                unoptimized
-                                className="h-28 w-28 rounded-xl border object-cover"
-                            />
-                        </div>
-                    )}
                 </div>
 
                 {/* Dynamic Language Translations */}
                 {languageCodes.length > 0 && (
-                    <div>
-                        <label className="block mb-2 text-[15px] font-semibold text-gray-700">
-                            Translations
-                        </label>
+                    <div className="border-t border-[#F2EFF6] pt-6">
+                        <h3 className="et-section-title text-[15px]">Translations</h3>
+                        <p className="et-help mb-4 mt-0.5">Edit a language only to override the automatic translation.</p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             {languageCodes.map((lang) => (
                                 <div key={lang}>
-                                    <label className="mb-1 flex items-center gap-2 text-sm font-medium text-gray-600">
+                                    <label className="et-label flex items-center gap-2">
                                         {LANGUAGE_LABELS[lang] ?? lang.toUpperCase()}
                                         {editedLangs.has(lang) && (
-                                            <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-semibold text-blue-600">
+                                            <span className="et-chip bg-[#F1ECFA] px-2 py-0 text-[11px] text-[#552F92]">
                                                 Edited
                                             </span>
                                         )}
@@ -207,7 +210,7 @@ export default function StoryCategoryFormUpdate({ editItem }: Props) {
                                         value={translations[lang] ?? ""}
                                         onChange={(e) => handleTranslationChange(lang, e.target.value)}
                                         placeholder={`Category name in ${LANGUAGE_LABELS[lang] ?? lang}`}
-                                        className="w-full h-11 rounded-[10px] border border-gray-300 px-4 text-[#101828] placeholder:text-gray-400 outline-none focus:border-blue-500"
+                                        className="et-input"
                                     />
                                 </div>
                             ))}
@@ -218,11 +221,11 @@ export default function StoryCategoryFormUpdate({ editItem }: Props) {
             </div>
 
             {/* Footer */}
-            <div className="border-t border-gray-200 px-6 py-4 flex justify-end gap-3">
+            <div className="et-panel-foot">
                 <button
                     type="button"
                     onClick={() => router.push("/story-category/all")}
-                    className="rounded-[10px] border border-gray-300 px-5 py-2 font-medium text-gray-700 transition-colors hover:bg-gray-50"
+                    className="et-btn et-btn-secondary"
                 >
                     Cancel
                 </button>
@@ -230,14 +233,14 @@ export default function StoryCategoryFormUpdate({ editItem }: Props) {
                     type="button"
                     onClick={handleSubmit}
                     disabled={loading}
-                    className={`rounded-[10px] px-6 py-2 font-medium text-white transition-all ${loading ? "cursor-not-allowed bg-blue-300" : "bg-[#2563EB] hover:bg-[#1D4ED8]"}`}
+                    className="et-btn et-btn-primary"
                 >
                     {loading ? (
                         <span className="flex items-center gap-2">
                             <Loader2 size={18} className="animate-spin" />
                             {isEdit ? "Updating..." : "Saving..."}
                         </span>
-                    ) : isEdit ? "Update Category" : "Save Category"}
+                    ) : isEdit ? "Update category" : "Save category"}
                 </button>
             </div>
         </div>

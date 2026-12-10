@@ -4,7 +4,7 @@ import EmojiCategoryFormUpdate from "@/screens/EmojiCategories/EmojiCategoryForm
 export default function EditEmojiCategoryPage() {
     return (
         <DashboardLayout>
-            <div className="p-6">
+            <div className="et-page">
                 <EmojiCategoryFormUpdate mode="edit" />
             </div>
         </DashboardLayout>

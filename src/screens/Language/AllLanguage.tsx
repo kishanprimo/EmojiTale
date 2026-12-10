@@ -13,6 +13,7 @@ import { getLanguages } from "@/store/slices/LanguageSlices/languageThunk";
 import { deleteLanguage } from "@/store/slices/LanguageSlices/deleteLanguageThunk";
 import { toast } from "react-hot-toast";
 import CategoriesDeleteModal from "@/components/common/CategoriesDeleteModal";
+import { PageHeader, EmptyState } from "@/components/ui/kit";
 
 export default function AllLanguage() {
     const dispatch = useAppDispatch();
@@ -49,95 +50,100 @@ export default function AllLanguage() {
 
     return (
         <DashboardLayout>
-            <div className="px-4 sm:px-8 pt-4 pb-12 font-inter">
+            <div className="et-page">
 
-                <div className="mb-8 flex items-center justify-between">
-                    <h1 className="text-[28px] font-semibold text-[#101828] font-poppins">Languages</h1>
-                    <button
-                        onClick={() => router.push("/language/add")}
-                        className="flex items-center gap-2 rounded-[10px] bg-[#2563EB] hover:bg-[#1D4ED8] px-4 py-2.5 text-sm font-medium text-white transition-all"
-                    >
-                        <Plus size={16} /> Add Language
-                    </button>
-                </div>
+                <PageHeader
+                    title="Languages"
+                    description="The languages stories can be read and translated into in the app."
+                    actions={
+                        <button
+                            onClick={() => router.push("/language/add")}
+                            className="et-btn et-btn-primary"
+                        >
+                            <Plus size={16} /> Add language
+                        </button>
+                    }
+                />
 
-                <div className="mb-4 relative max-w-sm">
-                    <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                <div className="mb-4 relative w-full sm:w-80">
+                    <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8A8399]" aria-hidden />
                     <input
                         type="text"
                         value={search}
                         onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-                        placeholder="Search by name, code..."
-                        className="w-full h-10 rounded-[10px] border border-gray-300 pl-9 pr-4 text-sm text-[#101828] placeholder:text-gray-400 outline-none focus:border-blue-500"
+                        placeholder="Search by name or code"
+                        aria-label="Search languages"
+                        className="et-input pl-10"
                     />
                 </div>
 
-                <div className="overflow-hidden rounded-[10px] border border-gray-200 bg-white">
+                <div className="et-panel overflow-hidden">
                     <div className="w-full overflow-x-auto">
-                        <table className="min-w-[800px] w-full border-collapse text-left">
+                        <table className="et-table min-w-[800px]">
                             <TableHeader
                                 showCheckbox={false}
                                 columns={[
                                     { label: "ID" },
-                                    { label: "Flag" },
-                                    { label: "Name" },
-                                    { label: "Native Label" },
+                                    { label: "Language" },
+                                    { label: "Native name" },
                                     { label: "Code" },
                                     { label: "Original" },
-                                    { label: "Action" },
+                                    { label: "Actions", className: "text-right" },
                                 ]}
                             />
-                            <tbody className="divide-y divide-gray-100">
+                            <tbody>
                                 {loading ? (
                                     <TableSkeleton rows={limit} />
                                 ) : languages.length > 0 ? (
                                     languages.map((lang) => (
-                                        <tr key={lang.language_id} className="transition-all duration-200 hover:bg-[#F9FAFB]">
-                                            <td className="px-6 py-4 text-sm font-semibold text-[#101828]">
-                                                #{lang.language_id}
+                                        <tr key={lang.language_id}>
+                                            <td>
+                                                <span className="et-id">#{lang.language_id}</span>
                                             </td>
-                                            <td className="px-6 py-4 text-2xl leading-none">
-                                                {lang.flag || "—"}
+                                            <td>
+                                                <div className="flex items-center gap-3">
+                                                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#F6F4F9] text-[22px] leading-none" aria-hidden>
+                                                        {lang.flag || "—"}
+                                                    </span>
+                                                    <span className="font-semibold text-[#221A30]">{lang.name}</span>
+                                                </div>
                                             </td>
-                                            <td className="px-6 py-4 text-sm font-medium text-[#101828]">
-                                                {lang.name}
-                                            </td>
-                                            <td className="px-6 py-4 text-sm text-[#475467]">
+                                            <td className="text-[#544C66]">
                                                 {lang.native_label}
                                             </td>
-                                            <td className="px-6 py-4 text-sm text-[#475467] uppercase">
-                                                {lang.code}
+                                            <td>
+                                                <code className="rounded-md bg-[#F6F4F9] px-2 py-1 font-mono text-[12.5px] uppercase text-[#544C66]">{lang.code}</code>
                                             </td>
-                                            <td className="px-6 py-4">
+                                            <td>
                                                 {lang.is_original ? (
-                                                    <span className="inline-flex items-center rounded-full bg-[#EFF6FF] px-2.5 py-1 text-xs font-medium text-[#2563EB]">
+                                                    <span className="et-chip !bg-[#F1ECFA] !text-[#552F92]">
                                                         Original
                                                     </span>
                                                 ) : (
-                                                    <span className="text-sm text-[#98A2B3]">—</span>
+                                                    <span className="text-[#A39DB3]">—</span>
                                                 )}
                                             </td>
-                                            <td className="px-6 py-4">
-                                                <Action
-                                                    showView={false}
-                                                    showEdit
-                                                    showDelete
-                                                    onEdit={() => router.push(`/language/edit/${lang.language_id}`)}
-                                                    onDelete={() => setDeleteId(lang.language_id)}
-                                                />
+                                            <td>
+                                                <div className="flex justify-end">
+                                                    <Action
+                                                        showView={false}
+                                                        showEdit
+                                                        showDelete
+                                                        onEdit={() => router.push(`/language/edit/${lang.language_id}`)}
+                                                        onDelete={() => setDeleteId(lang.language_id)}
+                                                    />
+                                                </div>
                                             </td>
                                         </tr>
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan={7} className="py-20">
-                                            <div className="flex flex-col items-center justify-center">
-                                                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#EFF6FF]">
-                                                    <SearchX size={30} className="text-[#2563EB]" />
-                                                </div>
-                                                <h3 className="mt-5 text-xl font-semibold text-[#101828]">No Languages Found</h3>
-                                                <p className="mt-2 text-[15px] text-[#667085]">No languages have been added yet.</p>
-                                            </div>
+                                        <td colSpan={6} className="!p-0">
+                                            <EmptyState
+                                                icon={<SearchX size={24} />}
+                                                title="No languages found"
+                                                body={search ? `Nothing matches "${search}". Try another name or code.` : "Add a language so families can read stories in it."}
+                                            />
                                         </td>
                                     </tr>
                                 )}
@@ -146,7 +152,7 @@ export default function AllLanguage() {
                     </div>
                 </div>
 
-                <div className="mt-6 w-full">
+                <div className="mt-4 w-full">
                     <Pagination
                         currentPage={pagination.page}
                         totalPages={pagination.totalPages}
@@ -164,7 +170,7 @@ export default function AllLanguage() {
                     onClose={() => setDeleteId(null)}
                     onConfirm={handleDeleteConfirm}
                     loading={deleteLoading}
-                    title="Are you sure want to delete this language?"
+                    title="Delete this language?"
                 />
             )}
         </DashboardLayout>

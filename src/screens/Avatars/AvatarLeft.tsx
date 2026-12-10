@@ -65,35 +65,45 @@ export default function AvatarLeft() {
 
     return (
 
-        <aside className="h-[calc(100vh-220px)] bg-white border border-gray-200 rounded-[12px] flex flex-col overflow-hidden">
+        <aside className="et-panel flex h-[calc(100vh-220px)] flex-col overflow-hidden">
 
             {/* Header */}
 
-            <div className="border-b border-gray-200 p-6">
+            <div className="et-panel-head">
 
-                <h2 className="text-[24px] font-semibold text-[#101828]">
+                <div className="min-w-0">
 
-                    Avatars
+                    <h2 className="et-section-title">
 
-                </h2>
+                        Avatars
+
+                    </h2>
+
+                    <p className="et-section-sub">
+
+                        {avatars.length} on the shelf
+
+                    </p>
+
+                </div>
 
             </div>
 
             {/* Search */}
 
-            <div className="border-b border-gray-100 p-4">
+            <div className="border-b border-[#EFEBF4] p-3">
 
                 <Search
                     searchTerm={searchTerm}
                     setSearchTerm={setSearchTerm}
-                    placeholder="Search Avatar..."
+                    placeholder="Search avatars"
                 />
 
             </div>
 
             {/* Avatar List */}
 
-            <div className="flex-1 overflow-y-auto py-2 scrollbar-thin">
+            <div className="flex-1 overflow-y-auto p-2 scrollbar-thin">
 
                 {filteredAvatars.length > 0 ? (
 
@@ -106,39 +116,41 @@ export default function AvatarLeft() {
                                     avatar.avatar_id
                                 )
                             }
-                            className={`w-full flex items-center gap-3 px-5 py-3 text-left transition-colors cursor-pointer
+                            className={`flex w-full cursor-pointer items-center gap-3 rounded-[12px] px-3 py-2 text-left transition-colors
 
                                 ${
                                     selectedAvatar ===
                                     avatar.avatar_id
-                                        ? "bg-blue-50 text-blue-600 border-r-4 border-blue-600"
-                                        : "hover:bg-gray-50 text-gray-700"
+                                        ? "bg-[#F1ECFA] text-[#552F92]"
+                                        : "text-[#3E3650] hover:bg-[#FAF8FC]"
                                 }`}
                         >
 
                             {avatar.avatar_media ? (
-                                <Image
-                                    src={proxiedImage(avatar.avatar_media, avatar.updatedAt) ?? "/globe.svg"}
-                                    alt={avatar.name}
-                                    width={40}
-                                    height={40}
-                                    className="h-10 w-10 rounded-full object-cover border border-gray-200 shrink-0"
-                                />
+                                <span className="et-well h-12 w-12 shrink-0 overflow-hidden rounded-[12px]">
+                                    <Image
+                                        src={proxiedImage(avatar.avatar_media, avatar.updatedAt) ?? "/globe.svg"}
+                                        alt={avatar.name}
+                                        width={48}
+                                        height={48}
+                                        className="h-full w-full object-cover"
+                                    />
+                                </span>
                             ) : (
-                                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#2563EB] text-white font-semibold shrink-0">
+                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[12px] bg-[#F1ECFA] font-[family-name:var(--font-display)] font-semibold text-[#6A3DB0]">
                                     {avatar.name.charAt(0).toUpperCase()}
                                 </div>
                             )}
 
-                            <div>
+                            <div className="min-w-0">
 
-                                <p className="text-[15px] font-medium">
+                                <p className="truncate text-[14px] font-medium">
 
                                     {avatar.name}
 
                                 </p>
 
-                                <p className="text-xs text-gray-500 capitalize">
+                                <p className="text-xs capitalize text-[#7A7389]">
 
                                     {avatar.avatar_gender}
 
@@ -152,9 +164,9 @@ export default function AvatarLeft() {
 
                 ) : (
 
-                    <div className="py-10 text-center text-gray-400">
+                    <div className="px-4 py-10 text-center text-sm text-[#7A7389]">
 
-                        No avatars found.
+                        No avatars match that search.
 
                     </div>
 

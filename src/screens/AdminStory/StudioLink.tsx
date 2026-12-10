@@ -8,16 +8,18 @@ export default function StudioLink({ storyId, highlight = false }: { storyId: nu
     return (
         <Link
             href={`/admin-story/studio/${storyId}`}
-            className={`flex items-center gap-3 rounded-xl border p-4 transition hover:bg-[#F5F8FF] ${
-                highlight ? "border-blue-300 bg-[#F8FAFF] ring-2 ring-blue-100" : "border-gray-100 bg-[#F9FAFB]"
+            className={`group flex items-center gap-4 rounded-[16px] border p-4 transition-colors hover:border-[#C9BFDB] hover:bg-[#F6F2FC] ${
+                highlight ? "border-[#6A3DB0] bg-[#F6F2FC] ring-4 ring-[#EDE5F8]" : "border-[#EFEBF4] bg-[#FAF8FC]"
             }`}
         >
-            <AudioLines size={18} className="text-[#2563EB]" />
-            <div className="mr-auto">
-                <p className="text-sm font-medium text-[#101828]">Story page: languages & audio</p>
-                <p className="text-xs text-[#667085]">See every language (written natively, with its score), fix any line, and choose the free voice or ElevenLabs.</p>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-white text-[#6A3DB0] ring-1 ring-[#E8E4EF]">
+                <AudioLines size={18} />
+            </span>
+            <div className="mr-auto min-w-0">
+                <p className="font-[family-name:var(--font-display)] text-[14.5px] font-semibold text-[#221A30]">Open the story studio</p>
+                <p className="mt-0.5 text-[13px] leading-snug text-[#6C6580]">Read every language with its score, fix any line, and choose the free voice or ElevenLabs.</p>
             </div>
-            <ChevronRight size={16} className="text-gray-400" />
+            <ChevronRight size={18} className="shrink-0 text-[#A6A0B5] transition-transform group-hover:translate-x-0.5" />
         </Link>
     );
 }

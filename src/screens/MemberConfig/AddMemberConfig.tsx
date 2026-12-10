@@ -5,7 +5,8 @@ import type { AppDispatch, RootState } from "@/store/store";
 import { addMemberLevelConfig } from "@/store/slices/MemberConfigSlices/add_member_level_config_thunk";
 import { useRouter } from "next/navigation";
 import DashboardLayout from "@/layouts/DashboardLayout";
-import { Users, ArrowLeft, Save, X } from "lucide-react";
+import { ArrowLeft, ImagePlus, Save, X } from "lucide-react";
+import { PageHeader } from "@/components/ui/kit";
 
 export default function AddMemberConfig() {
     const router = useRouter();
@@ -90,229 +91,188 @@ export default function AddMemberConfig() {
     };
     return (
         <DashboardLayout>
-            <div className="h-full bg-gray-50 px-4 sm:px-8 pt-4 pb-12 font-inter">
+            <div className="et-page">
+                <PageHeader
+                    back={
+                        <button
+                            onClick={() => router.push("/member-config/all")}
+                            className="et-btn et-btn-secondary et-btn-sm"
+                        >
+                            <ArrowLeft size={16} />
+                            Badges
+                        </button>
+                    }
+                    title="Add badge"
+                    description="Create a new member level: how many stories it takes, where it sits in the list, and its picture."
+                />
 
-                {/* Back */}
-                <button
-                    onClick={() => router.push("/member-config/all")}
-                    className="mb-6 flex items-center gap-2 text-sm font-medium text-[#2563EB] transition-colors hover:text-[#1D4ED8]"
-                >
-                    <ArrowLeft size={16} />
-                    Back to Member Configurations
-                </button>
-
-                {/* Header */}
-                <div className="mb-8 flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#2563EB] shadow-md">
-                        <Users size={20} className="text-white" />
-                    </div>
-                    <div>
-                        <h1 className="text-[24px] font-semibold text-[#101828] font-poppins">Add Badges</h1>
-                        <p className="text-sm text-[#667085]">Create a new member level configuration.</p>
-                    </div>
-                </div>
-
-                {/* Two-panel layout */}
-                <div className="grid grid-cols-1 xl:grid-cols-[320px_1fr] gap-6">
-
-                    {/* Left Info Panel */}
-                    <div className="rounded-2xl border border-blue-100 bg-gradient-to-br from-[#EFF6FF] to-[#DBEAFE] p-6 h-fit">
-                        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#2563EB] shadow-md">
-                            <Users size={22} className="text-white" />
+                <form onSubmit={handleSubmit} className="et-panel">
+                    <div className="et-panel-head">
+                        <div>
+                            <h2 className="et-section-title">Level details</h2>
+                            <p className="et-section-sub">Fill in the details for the new member level.</p>
                         </div>
-                        <h2 className="text-base font-semibold text-[#101828]">Member Level Config</h2>
-                        <p className="mt-1 text-sm text-[#475467]">
-                            Define a new member level with required stories, display order, and a level image.
-                        </p>
                     </div>
+                    <div className="et-panel-body grid grid-cols-1 gap-8 lg:grid-cols-[240px_1fr]">
 
-                    {/* Right Form Panel */}
-                    <div className="rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
-                        <form onSubmit={handleSubmit} className="space-y-6">
+                        {/* Level Image */}
+                        <div>
+                            <span className="et-label">Level image <span className="text-[#C8324A]">*</span></span>
+                            <label htmlFor="level_image" className="et-dropzone aspect-square w-full max-w-[240px] overflow-hidden">
+                                {previewImage ? (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img
+                                        src={previewImage}
+                                        alt="Preview"
+                                        className="h-full w-full object-contain p-3"
+                                    />
+                                ) : (
+                                    <>
+                                        <ImagePlus size={28} className="text-[#6A3DB0]" />
+                                        <span className="text-[14px] font-medium text-[#552F92]">Choose image</span>
+                                    </>
+                                )}
+                            </label>
+                            <p className="et-help truncate">
+                                {form.level_image
+                                        ? form.level_image.name
+                                        : "PNG, JPG or WebP"}
+                            </p>
+                            <input
+                                id="level_image"
+                                type="file"
+                                name="level_image"
+                                accept="image/*"
+                                onChange={handleChange}
+                                className="hidden"
+                            />
+                        </div>
 
+                        <div className="space-y-5">
+                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                             <div>
-                                <h3 className="text-lg font-semibold text-[#101828]">Level Details</h3>
-                                <p className="mt-1 text-sm text-[#667085]">Fill in the details for the new member level.</p>
-                            </div>
-
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                                {/* Level */}
-                                <div>
-                                    <label className="mb-1.5 block text-sm font-medium text-[#344054]">
-                                        Level <span className="text-red-500">*</span>
-                                    </label>
-                                    <input
-                                        type="number"
-                                        name="level"
-                                        value={form.level}
-                                        onChange={handleChange}
-                                        required
-                                        min={1}
-                                        placeholder="e.g. 1"
-                                        className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm text-[#101828] placeholder-gray-400 outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
-                                    />
-                                </div>
-
-                                {/* Display Order */}
-                                <div>
-                                    <label className="mb-1.5 block text-sm font-medium text-[#344054]">
-                                        Display Order <span className="text-red-500">*</span>
-                                    </label>
-                                    <input
-                                        type="number"
-                                        name="display_order"
-                                        value={form.display_order}
-                                        onChange={handleChange}
-                                        required
-                                        min={1}
-                                        placeholder="e.g. 1"
-                                        className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm text-[#101828] placeholder-gray-400 outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
-                                    />
-                                </div>
-
-                                {/* Title */}
-                                <div>
-                                    <label className="mb-1.5 block text-sm font-medium text-[#344054]">
-                                        Title <span className="text-red-500">*</span>
-                                    </label>
-                                    <input
-                                        type="text"
-                                        name="title"
-                                        value={form.title}
-                                        onChange={handleChange}
-                                        required
-                                        placeholder="e.g. Story Starter"
-                                        className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm text-[#101828] placeholder-gray-400 outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
-                                    />
-                                </div>
-
-                                {/* Stories Required */}
-                                <div>
-                                    <label className="mb-1.5 block text-sm font-medium text-[#344054]">
-                                        Stories Required <span className="text-red-500">*</span>
-                                    </label>
-                                    <input
-                                        type="number"
-                                        name="stories_required"
-                                        value={form.stories_required}
-                                        onChange={handleChange}
-                                        required
-                                        min={1}
-                                        placeholder="e.g. 10"
-                                        className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm text-[#101828] placeholder-gray-400 outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
-                                    />
-                                </div>
-                            </div>
-
-                            {/* Level Image URL */}
-                            {/* Level Image */}
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-[#344054]">
-                                    Level Image <span className="text-red-500">*</span>
+                                <label htmlFor="level" className="et-label">
+                                    Level <span className="text-[#C8324A]">*</span>
                                 </label>
-
-                                <div className="rounded-xl border border-gray-300 overflow-hidden">
-
-                                    {/* File Picker */}
-                                    <div className="flex items-center">
-
-                                        <label
-                                            htmlFor="level_image"
-                                            className="cursor-pointer border-r border-gray-300 bg-gray-50 px-5 py-3 text-sm text-gray-500 font-medium hover:bg-gray-100"
-                                        >
-                                            Choose Image
-                                        </label>
-
-                                        <span className="px-4 text-sm text-gray-500 truncate">
-                                            {form.level_image
-                                                ? form.level_image.name
-                                                : "No file chosen"}
-                                        </span>
-
-                                        <input
-                                            id="level_image"
-                                            type="file"
-                                            name="level_image"
-                                            accept="image/*"
-                                            onChange={handleChange}
-                                            className="hidden"
-                                        />
-                                    </div>
-
-                                    {/* Preview */}
-
-                                    {previewImage && (
-                                        <div className="border-t border-gray-200 bg-gray-50 p-5">
-                                            <img
-                                                src={previewImage}
-                                                alt="Preview"
-                                                className="h-28 w-28 rounded-xl border object-cover"
-                                            />
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* Description */}
-                            <div>
-                                <label className="mb-1.5 block text-sm font-medium text-[#344054]">
-                                    Description <span className="text-red-500">*</span>
-                                </label>
-                                <textarea
-                                    name="description"
-                                    value={form.description}
+                                <input
+                                    id="level"
+                                    type="number"
+                                    name="level"
+                                    value={form.level}
                                     onChange={handleChange}
                                     required
-                                    rows={3}
-                                    maxLength={1000}
-                                    placeholder="Enter level description..."
-                                    className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm text-[#101828] placeholder-gray-400 outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 resize-none"
+                                    min={1}
+                                    placeholder="e.g. 1"
+                                    className="et-input"
                                 />
-
-                                <div className="mt-1 text-right text-xs text-gray-500">
-                                    {form.description.length}/1000
-                                </div>
                             </div>
-
-                            {/* Is Active */}
-                            <div className="flex items-center gap-3">
-                                <input
-                                    type="checkbox"
-                                    id="is_active"
-                                    name="is_active"
-                                    checked={form.is_active}
-                                    onChange={handleChange}
-                                    className="h-4 w-4 rounded border-gray-300 text-[#2563EB] focus:ring-[#2563EB]"
-                                />
-                                <label htmlFor="is_active" className="text-sm font-medium text-[#344054]">
-                                    Active
+                            <div>
+                                <label htmlFor="display_order" className="et-label">
+                                    Display order <span className="text-[#C8324A]">*</span>
                                 </label>
+                                <input
+                                    id="display_order"
+                                    type="number"
+                                    name="display_order"
+                                    value={form.display_order}
+                                    onChange={handleChange}
+                                    required
+                                    min={1}
+                                    placeholder="e.g. 1"
+                                    className="et-input"
+                                />
                             </div>
-
-                            {/* Actions */}
-                            <div className="flex items-center gap-3 pt-2">
-                                <button
-                                    type="submit"
-                                    disabled={loading}
-                                    className="flex items-center gap-2 rounded-xl bg-[#2563EB] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1D4ED8]"
-                                >
-                                    <Save size={16} />
-                                    {loading ? "Saving..." : "Save Config"}
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => router.push("/member-config/all")}
-                                    className="flex items-center gap-2 rounded-xl border border-gray-300 bg-white px-6 py-3 text-sm font-semibold text-[#344054] transition hover:bg-gray-50"
-                                >
-                                    <X size={16} />
-                                    Cancel
-                                </button>
+                            <div>
+                                <label htmlFor="title" className="et-label">
+                                    Title <span className="text-[#C8324A]">*</span>
+                                </label>
+                                <input
+                                    id="title"
+                                    type="text"
+                                    name="title"
+                                    value={form.title}
+                                    onChange={handleChange}
+                                    required
+                                    placeholder="e.g. Story Starter"
+                                    className="et-input"
+                                />
                             </div>
+                            <div>
+                                <label htmlFor="stories_required" className="et-label">
+                                    Stories required <span className="text-[#C8324A]">*</span>
+                                </label>
+                                <input
+                                    id="stories_required"
+                                    type="number"
+                                    name="stories_required"
+                                    value={form.stories_required}
+                                    onChange={handleChange}
+                                    required
+                                    min={1}
+                                    placeholder="e.g. 10"
+                                    className="et-input"
+                                />
+                            </div>
+                        </div>
 
-                        </form>
+                        {/* Description */}
+                        <div>
+                            <label htmlFor="description" className="et-label">
+                                Description <span className="text-[#C8324A]">*</span>
+                            </label>
+                            <textarea
+                                id="description"
+                                maxLength={1000}
+                                name="description"
+                                value={form.description}
+                                onChange={handleChange}
+                                required
+                                rows={3}
+                                placeholder="Enter level description..."
+                                className="et-textarea"
+                            />
+                            <div className="mt-1 text-right text-[12.5px] tabular-nums text-[#8A8399]">
+                                {form.description.length}/1000
+                            </div>
+                        </div>
+
+                        {/* Is Active */}
+                        <div className="et-well flex items-center gap-3 px-4 py-3">
+                            <input
+                                type="checkbox"
+                                id="is_active"
+                                name="is_active"
+                                checked={form.is_active}
+                                onChange={handleChange}
+                                className="h-4 w-4 rounded accent-[#6A3DB0]"
+                            />
+                            <label htmlFor="is_active" className="text-[14px] font-medium text-[#3E3650]">
+                                Active
+                            </label>
+                        </div>
+                        </div>
                     </div>
 
-                </div>
+                    {/* Actions */}
+                    <div className="et-panel-foot">
+                        <button
+                            type="button"
+                            onClick={() => router.push("/member-config/all")}
+                            className="et-btn et-btn-secondary"
+                        >
+                            <X size={16} />
+                            Cancel
+                        </button>
+                        <button
+                            type="submit"
+                            disabled={loading}
+                            className="et-btn et-btn-primary"
+                        >
+                            <Save size={16} />
+                            {loading ? "Saving..." : "Save config"}
+                        </button>
+                    </div>
+                </form>
             </div>
         </DashboardLayout>
     );

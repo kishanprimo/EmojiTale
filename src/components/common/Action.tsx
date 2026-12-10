@@ -47,11 +47,11 @@ export default function Action({
   editIconSize = 16,
   deleteIconSize = 16,
   downloadIconSize = 18,
-  viewButtonClassName = "p-2 cursor-pointer text-gray-500 hover:text-gray-700 hover:bg-gray-50 rounded-[8px] transition-all border border-gray-200",
-  editButtonClassName = "p-2 cursor-pointer text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-[8px] transition-all border border-gray-200",
-  deleteButtonClassName = "p-2 cursor-pointer text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-[8px] transition-all border border-gray-200",
-   downloadButtonClassName = "p-2.5 cursor-pointer text-gray-500 hover:text-gray-700 hover:bg-gray-50 rounded-[10px] transition-all border border-gray-200",
-  containerClassName = "flex items-center justify-center gap-1.5",
+  viewButtonClassName = "et-icon-btn",
+  editButtonClassName = "et-icon-btn",
+  deleteButtonClassName = "et-icon-btn danger",
+   downloadButtonClassName = "et-icon-btn",
+  containerClassName = "flex items-center justify-center gap-0.5",
   showView = true,
   showEdit = true,
   showDelete = true,
@@ -72,8 +72,10 @@ export default function Action({
     <div className={containerClassName}>
       {showView && (
         <button
+          type="button"
+          aria-label={viewTitle || viewLabel || "View"}
           onClick={onView}
-          className={`${viewButtonClassName} ${viewLabel ? '!py-1 !px-3' : ''}`}
+          className={`${viewButtonClassName} ${viewLabel ? '!w-auto !px-3' : ''}`}
           title={viewTitle || viewLabel || "View"}
         >
           {viewLabel ? (
@@ -86,8 +88,10 @@ export default function Action({
       
       {showEdit && (
         <button
+          type="button"
+          aria-label={editTitle || editLabel || "Edit"}
           onClick={onEdit}
-          className={`${editButtonClassName} ${editLabel ? '!py-1 !px-3' : ''}`}
+          className={`${editButtonClassName} ${editLabel ? '!w-auto !px-3' : ''}`}
           title={editTitle || editLabel || "Edit"}
         >
           {editLabel ? (
@@ -100,8 +104,10 @@ export default function Action({
       
       {showDelete && (
         <button
+          type="button"
+          aria-label={deleteTitle || deleteLabel || "Delete"}
           onClick={onDelete}
-          className={`${deleteButtonClassName} ${deleteLabel ? '!py-1 !px-3' : ''}`}
+          className={`${deleteButtonClassName} ${deleteLabel ? '!w-auto !px-3' : ''}`}
           title={deleteTitle || deleteLabel || "Delete"}
         >
           {deleteLabel ? (
@@ -114,6 +120,8 @@ export default function Action({
       
       {showDownload && (
         <button
+          type="button"
+          aria-label={downloadTitle || "Download"}
           onClick={onDownload}
           className={downloadButtonClassName}
           title={downloadTitle || "Download"}

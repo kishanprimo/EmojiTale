@@ -12,6 +12,7 @@ import { updateLanguage } from "@/store/slices/LanguageSlices/updateLanguageThun
 import { resetUpdateLanguage } from "@/store/slices/LanguageSlices/updateLanguageSlice";
 import { LanguageItem } from "@/types/LanguageTypes/languageTypes";
 import { languageOptions, LanguageOption } from "@/data/languageOptions";
+import { FormRow } from "@/components/ui/kit";
 
 interface Props {
     editItem?: LanguageItem;
@@ -21,17 +22,19 @@ const selectStyles: StylesConfig<LanguageOption, false> = {
     control: (base, state) => ({
         ...base,
         minHeight: 48,
-        borderRadius: 10,
-        borderColor: state.isFocused ? "#2563EB" : "#D1D5DB",
-        boxShadow: "none",
-        "&:hover": { borderColor: "#2563EB" },
+        borderRadius: 12,
+        borderColor: state.isFocused ? "#6A3DB0" : "#DED8E8",
+        boxShadow: state.isFocused ? "0 0 0 3px rgba(106, 61, 176, 0.12)" : "none",
+        "&:hover": { borderColor: state.isFocused ? "#6A3DB0" : "#C9BFDB" },
     }),
     option: (base, state) => ({
         ...base,
-        backgroundColor: state.isSelected ? "#2563EB" : state.isFocused ? "#EFF6FF" : "white",
-        color: state.isSelected ? "white" : "#101828",
+        backgroundColor: state.isSelected ? "#6A3DB0" : state.isFocused ? "#F3EEFB" : "white",
+        color: state.isSelected ? "white" : "#221A30",
     }),
-    valueContainer: (base) => ({ ...base, padding: "2px 16px" }),
+    valueContainer: (base) => ({ ...base, padding: "2px 14px" }),
+    placeholder: (base) => ({ ...base, color: "#A6A0B5" }),
+    menu: (base) => ({ ...base, borderRadius: 12, overflow: "hidden", border: "1px solid #E8E4EF", boxShadow: "0 12px 32px -12px rgba(34, 26, 48, 0.25)" }),
 };
 
 function filterByCountry(option: FilterOptionOption<LanguageOption>, input: string) {
@@ -43,11 +46,11 @@ function optionLabel(option: LanguageOption) {
     return (
         <div className="flex items-center gap-3">
             <span className="text-xl leading-none">{option.flag}</span>
-            <span className="font-medium text-[#101828]">{option.country}</span>
-            <span className="text-sm text-[#667085]">
+            <span className="font-medium text-[#221A30]">{option.country}</span>
+            <span className="text-sm text-[#6C6580]">
                 {option.name} ({option.native_label})
             </span>
-            <span className="ml-auto text-xs uppercase text-[#98A2B3]">{option.code}</span>
+            <span className="ml-auto text-xs uppercase text-[#A39DB3]">{option.code}</span>
         </div>
     );
 }
@@ -113,23 +116,24 @@ export default function LanguageForm({ editItem }: Props) {
     };
 
     return (
-        <div className="bg-white border border-gray-200 rounded-[12px] flex flex-col h-full">
+        <div className="et-panel max-w-3xl">
 
             {/* Header */}
-            <div className="border-b border-gray-200 px-6 py-5">
-                <h2 className="text-[26px] font-semibold text-[#101828]">
-                    {isEdit ? "Edit Language" : "Add Language"}
-                </h2>
+            <div className="et-panel-head">
+                <div>
+                    <h2 className="et-section-title">
+                        Language details
+                    </h2>
+                    <p className="et-section-sub">Search by country; the name, native name and code fill in from your pick.</p>
+                </div>
             </div>
 
             {/* Body */}
-            <div className="flex-1 p-6 space-y-7">
+            <div className="px-[22px] py-1">
 
-                <div>
-                    <label className="block mb-2 text-[15px] font-semibold text-gray-700">
-                        Language <span className="text-red-500">*</span>
-                    </label>
+                <FormRow label="Language" required help="Shown to families with its flag and native name.">
                     <Select<LanguageOption, false>
+                        aria-label="Language"
                         options={languageOptions}
                         value={selected}
                         onChange={(option: SingleValue<LanguageOption>) => setSelected(option)}
@@ -141,26 +145,38 @@ export default function LanguageForm({ editItem }: Props) {
                         isSearchable
                         styles={selectStyles}
                     />
-                </div>
+                    {selected ? (
+                        <div className="et-well mt-3 flex items-center gap-3 px-4 py-3">
+                            <span className="text-[28px] leading-none" aria-hidden>{selected.flag || "—"}</span>
+                            <div className="min-w-0">
+                                <p className="font-semibold text-[#221A30]">{selected.name}</p>
+                                <p className="text-[13px] text-[#6C6580]">{selected.native_label}</p>
+                            </div>
+                            <code className="ml-auto rounded-md bg-white px-2 py-1 font-mono text-[12.5px] uppercase text-[#544C66]">{selected.code}</code>
+                        </div>
+                    ) : null}
+                </FormRow>
 
-                <label className="flex items-center gap-3 cursor-pointer w-fit">
+                <FormRow label="Original language" help="The language stories are written in before translation.">
+                <label className="flex items-center gap-3 cursor-pointer w-fit pt-2.5">
                     <input
                         type="checkbox"
                         checked={isOriginal}
                         onChange={(e) => setIsOriginal(e.target.checked)}
-                        className="h-5 w-5 rounded border-gray-300 text-[#2563EB] focus:ring-blue-500"
+                        className="h-5 w-5 rounded border-[#C9BFDB] accent-[#6A3DB0]"
                     />
-                    <span className="text-[15px] font-medium text-gray-700">Mark as original language</span>
+                    <span className="text-[15px] font-medium text-[#3E3650]">Mark as original language</span>
                 </label>
+                </FormRow>
 
             </div>
 
             {/* Footer */}
-            <div className="border-t border-gray-200 px-6 py-4 flex justify-end gap-3">
+            <div className="et-panel-foot">
                 <button
                     type="button"
                     onClick={() => router.push("/language/all")}
-                    className="rounded-[10px] border border-gray-300 px-5 py-2 font-medium text-gray-700 transition-colors hover:bg-gray-50"
+                    className="et-btn et-btn-secondary"
                 >
                     Cancel
                 </button>
@@ -168,14 +184,14 @@ export default function LanguageForm({ editItem }: Props) {
                     type="button"
                     onClick={handleSubmit}
                     disabled={loading}
-                    className={`rounded-[10px] px-6 py-2 font-medium text-white transition-all ${loading ? "cursor-not-allowed bg-blue-300" : "bg-[#2563EB] hover:bg-[#1D4ED8]"}`}
+                    className="et-btn et-btn-primary"
                 >
                     {loading ? (
                         <span className="flex items-center gap-2">
                             <Loader2 size={18} className="animate-spin" />
-                            {isEdit ? "Updating..." : "Saving..."}
+                            {isEdit ? "Saving…" : "Adding…"}
                         </span>
-                    ) : isEdit ? "Update Language" : "Save Language"}
+                    ) : isEdit ? "Save changes" : "Add language"}
                 </button>
             </div>
         </div>

@@ -14,6 +14,7 @@ import { Download, ChevronDown, SearchX } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { getThemes } from "@/store/slices/ThemeSlices/themeThunk";
 import { setSelectedTheme } from "@/store/slices/ThemeSlices/selectedThemeSlice";
+import { PageHeader, EmptyState } from "@/components/ui/kit";
 
 
 export default function AllThemes() {
@@ -53,80 +54,83 @@ export default function AllThemes() {
 
     return (
         <DashboardLayout>
-            <div className="px-4 sm:px-8 lg:px-8 xl:px-8 pt-4 pb-12 font-inter">
+            <div className="et-page">
 
-                {/* Header */}
-                <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                    <h1 className="text-[28px] font-semibold text-[#101828] font-poppins">
-                        Theme List
-                    </h1>
-                    <div className="relative shrink-0">
-                        <button
-                            onClick={() => setExportOpen(!exportOpen)}
-                            className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
-                        >
-                            <Download size={18} />
-                            Export
-                            <ChevronDown size={16} className={`transition ${exportOpen ? "rotate-180" : ""}`} />
-                        </button>
-                        {exportOpen && (
-                            <div className="absolute right-0 z-50 mt-2 w-40 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
-                                <button
-                                    onClick={() => { handleExportCSV(); setExportOpen(false); }}
-                                    className="w-full px-4 py-3 text-left text-sm font-medium text-[#344054] transition-colors hover:bg-gray-50 hover:text-[#101828]"
-                                >
-                                    Export as CSV
-                                </button>
-                            </div>
-                        )}
-                    </div>
-                </div>
+                <PageHeader
+                    title="Themes"
+                    description="Story worlds children choose from when they create a story. Each theme needs a picture."
+                    actions={
+                        <div className="relative shrink-0">
+                            <button
+                                onClick={() => setExportOpen(!exportOpen)}
+                                className="et-btn et-btn-secondary"
+                            >
+                                <Download size={17} />
+                                Export
+                                <ChevronDown size={16} className={`transition ${exportOpen ? "rotate-180" : ""}`} />
+                            </button>
+                            {exportOpen && (
+                                <div className="absolute right-0 z-50 mt-2 w-44 overflow-hidden rounded-[14px] border border-[#E8E4EF] bg-white p-1 shadow-[0_16px_32px_-16px_rgb(42_31_61/0.35)]">
+                                    <button
+                                        onClick={() => { handleExportCSV(); setExportOpen(false); }}
+                                        className="w-full rounded-[10px] px-3 py-2.5 text-left text-sm font-medium text-[#3E3650] transition-colors hover:bg-[#F1ECFA] hover:text-[#221A30]"
+                                    >
+                                        Export as CSV
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    }
+                />
 
                 {/* Table */}
-                <div className="mt-7 overflow-hidden rounded-[10px] border border-gray-200 bg-white">
+                <div className="et-panel overflow-hidden">
                     <div className="w-full overflow-x-auto">
-                    <table className="min-w-[700px] w-full border-collapse text-left">
+                    <table className="et-table min-w-[700px]">
                         <TableHeader
                             showCheckbox={false}
                             columns={[
-                                { label: "Image" },
+                                { label: "Picture" },
                                 { label: "Name" },
-                                { label: "Created At" },
-                                { label: "Updated At" },
+                                { label: "Created" },
+                                { label: "Updated" },
                                 { label: "Action", className: "text-center" },
                             ]}
                         />
-                        <tbody className="divide-y divide-gray-100">
+                        <tbody>
                             {loading ? (
                                 <TableSkeleton rows={limit} />
                             ) : themes.length > 0 ? (
                                 themes.map((theme) => (
-                                    <tr key={theme.theme_id} className="transition-all duration-200 hover:bg-[#F9FAFB]">
-                                        <td className="px-6 py-4">
-                                            <Image
-                                                src={proxiedImage(theme.theme_image, cacheBust) ?? "/globe.svg"}
-                                                alt={theme.theme_name}
-                                                width={40}
-                                                height={40}
-                                                className="h-10 w-10 rounded-lg object-cover border border-gray-200"
-                                            />
+                                    <tr key={theme.theme_id}>
+                                        <td className="w-[124px]">
+                                            <div className="et-well h-[72px] w-[96px] overflow-hidden rounded-[14px]">
+                                                <Image
+                                                    src={proxiedImage(theme.theme_image, cacheBust) ?? "/globe.svg"}
+                                                    alt={theme.theme_name}
+                                                    width={96}
+                                                    height={72}
+                                                    className="h-full w-full object-cover"
+                                                />
+                                            </div>
                                         </td>
-                                        <td className="px-6 py-4 text-sm font-medium text-[#101828]">
-                                            {theme.theme_name}
+                                        <td>
+                                            <span className="font-medium text-[#221A30]">{theme.theme_name}</span>
+                                            <span className="et-id mt-0.5 block">#{theme.theme_id}</span>
                                         </td>
-                                        <td className="px-6 py-4">
+                                        <td>
                                             <DateTime
                                                 date={new Date(theme.createdAt).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
                                                 time={new Date(theme.createdAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
                                             />
                                         </td>
-                                        <td className="px-6 py-4">
+                                        <td>
                                             <DateTime
                                                 date={new Date(theme.updatedAt).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
                                                 time={new Date(theme.updatedAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
                                             />
                                         </td>
-                                        <td className="px-6 py-4 text-center">
+                                        <td className="text-center">
                                             <Action
                                                 showEdit
                                                 showDelete={false}
@@ -146,16 +150,12 @@ export default function AllThemes() {
                                 ))
                             ) : (
                                 <tr>
-                                    <td colSpan={5} className="py-20">
-                                        <div className="flex flex-col items-center justify-center">
-                                            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#EFF6FF]">
-                                                <SearchX size={30} className="text-[#2563EB]" />
-                                            </div>
-                                            <h3 className="mt-5 text-xl font-semibold text-[#101828]">No Themes Found</h3>
-                                            <p className="mt-2 max-w-sm text-center text-[15px] text-[#667085]">
-                                                No themes have been added yet.
-                                            </p>
-                                        </div>
+                                    <td colSpan={5} className="!p-0">
+                                        <EmptyState
+                                            icon={<SearchX size={26} />}
+                                            title="No themes yet"
+                                            body="Themes you add will show here with their picture."
+                                        />
                                     </td>
                                 </tr>
                             )}
@@ -163,7 +163,7 @@ export default function AllThemes() {
                     </table>
                     </div>
                 </div>
-                <div className="mt-6 w-full">
+                <div className="mt-4 w-full">
                     <Pagination
                         currentPage={pagination.page}
                         totalPages={pagination.totalPages}

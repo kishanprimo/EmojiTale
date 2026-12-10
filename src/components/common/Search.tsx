@@ -20,7 +20,7 @@ export default function Search({ searchTerm, setSearchTerm, placeholder, onClick
                 onChange={(e) => setSearchTerm(e.target.value)}
                 value={searchTerm}
                 placeholder={placeholder}
-                className="w-full pl-9 pr-16 py-2 border border-gray-300 hover:border-[var(--brand-primary)] rounded-lg text-sm text-gray-900 placeholder:text-gray-500 focus:outline-none"
+                className="w-full pl-9 pr-16 py-2 border border-[#E8E4EF] bg-white hover:border-[#BC9FE6] focus:border-[#6A3DB0] focus:ring-2 focus:ring-[#6A3DB0]/10 rounded-xl text-sm text-gray-900 placeholder:text-gray-500 focus:outline-none"
             />
 
             <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center">

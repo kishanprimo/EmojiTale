@@ -29,12 +29,12 @@ export default function PetPreview({
 }) {
     const hasHat = items.some((i) => i.slot === "head");
     return (
-        <div className="relative rounded-2xl bg-[radial-gradient(circle_at_50%_70%,#EFE7FF,#FBF8FF)]" style={{ width: size, height: size }}>
+        <div className="relative rounded-[14px] bg-[#F3EEFA]" style={{ width: size, height: size }}>
             {src ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={src} alt="" className="absolute inset-0 h-full w-full object-contain object-bottom" />
             ) : (
-                <div className="absolute inset-0 flex items-center justify-center text-xs text-gray-400">No image</div>
+                <div className="absolute inset-0 flex items-center justify-center text-[12.5px] text-[#A6A0B5]">No image</div>
             )}
             {src && items.map((item) => <Worn key={`${item.slot}-${item.src}`} item={item} anchor={anchor} size={size} />)}
             {src && anchor && hasHat && horns && (

@@ -8,6 +8,7 @@ import TableSkeleton from "@/components/common/TableSkeleton";
 import DateTime from "@/components/common/DateTime";
 import Tags from "@/components/common/Tag";
 import { SearchX } from "lucide-react";
+import { PageHeader, EmptyState } from "@/components/ui/kit";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { getSubscriptions } from "@/store/slices/SubscriptionSlices/subscriptionThunk";
 
@@ -41,15 +42,16 @@ export default function AllSubscriptions() {
 
     return (
         <DashboardLayout>
-            <div className="px-4 sm:px-8 pt-4 pb-12 font-inter">
+            <div className="et-page">
 
-                <div className="mb-8">
-                    <h1 className="text-[28px] font-semibold text-[#101828] font-poppins">Subscriptions</h1>
-                </div>
+                <PageHeader
+                    title="Subscriptions"
+                    description="Every paid plan bought through the App Store or Google Play, newest first."
+                />
 
-                <div className="overflow-hidden rounded-[10px] border border-gray-200 bg-white">
+                <div className="et-panel overflow-hidden">
                     <div className="w-full overflow-x-auto">
-                        <table className="min-w-[1100px] w-full border-collapse text-left">
+                        <table className="et-table min-w-[1100px]">
                             <TableHeader
                                 showCheckbox={false}
                                 columns={[
@@ -59,55 +61,55 @@ export default function AllSubscriptions() {
                                     { label: "Platform" },
                                     { label: "Status" },
                                     { label: "Renewals" },
-                                    { label: "Start Date" },
-                                    { label: "End Date" },
+                                    { label: "Started" },
+                                    { label: "Ends" },
                                 ]}
                             />
-                            <tbody className="divide-y divide-gray-100">
+                            <tbody>
                                 {loading ? (
                                     <TableSkeleton rows={limit} />
                                 ) : subscriptions.length > 0 ? (
                                     subscriptions.map((sub) => (
-                                        <tr key={sub.subscription_id} className="transition-all duration-200 hover:bg-[#F9FAFB]">
-                                            <td className="px-6 py-4 text-sm font-semibold text-[#101828]">
+                                        <tr key={sub.subscription_id}>
+                                            <td className="et-id">
                                                 #{sub.subscription_id}
                                             </td>
-                                            <td className="px-6 py-4">
-                                                <p className="text-sm font-medium text-[#101828]">
+                                            <td>
+                                                <p className="text-sm font-medium text-[#221A30]">
                                                     {sub.user?.fullname ?? sub.user?.username ?? "—"}
                                                 </p>
-                                                <p className="text-xs text-[#667085]">{sub.user?.email}</p>
+                                                <p className="text-xs text-[#6C6580]">{sub.user?.email}</p>
                                             </td>
-                                            <td className="px-6 py-4">
-                                                <p className="text-sm font-medium text-[#101828] capitalize">
+                                            <td>
+                                                <p className="text-sm font-medium text-[#221A30] capitalize">
                                                     {sub.plan?.plan_type ?? "—"}
                                                 </p>
-                                                <p className="text-xs text-[#667085]">
+                                                <p className="text-xs text-[#6C6580]">
                                                     {sub.plan?.price} {sub.plan?.currency}
                                                 </p>
                                             </td>
-                                            <td className="px-6 py-4">
+                                            <td>
                                                 <Tags
                                                     text={sub.platform}
                                                     variant={platformVariant(sub.platform)}
                                                 />
                                             </td>
-                                            <td className="px-6 py-4">
+                                            <td>
                                                 <Tags
                                                     text={sub.status}
                                                     variant={statusVariant(sub.status)}
                                                 />
                                             </td>
-                                            <td className="px-6 py-4 text-sm text-[#101828] font-medium">
+                                            <td className="tabular-nums font-medium text-[#221A30]">
                                                 {sub.renewal_count}
                                             </td>
-                                            <td className="px-6 py-4">
+                                            <td>
                                                 <DateTime
                                                     date={new Date(sub.start_date).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
                                                     time={new Date(sub.start_date).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
                                                 />
                                             </td>
-                                            <td className="px-6 py-4">
+                                            <td>
                                                 <DateTime
                                                     date={new Date(sub.end_date).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
                                                     time={new Date(sub.end_date).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
@@ -117,14 +119,12 @@ export default function AllSubscriptions() {
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan={8} className="py-20">
-                                            <div className="flex flex-col items-center justify-center">
-                                                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#EFF6FF]">
-                                                    <SearchX size={30} className="text-[#2563EB]" />
-                                                </div>
-                                                <h3 className="mt-5 text-xl font-semibold text-[#101828]">No Subscriptions Found</h3>
-                                                <p className="mt-2 text-[15px] text-[#667085]">No subscriptions have been recorded yet.</p>
-                                            </div>
+                                        <td colSpan={8} className="!p-0">
+                                            <EmptyState
+                                                icon={<SearchX size={24} />}
+                                                title="No subscriptions yet"
+                                                body="Subscriptions appear here as soon as a parent buys a plan in the app."
+                                            />
                                         </td>
                                     </tr>
                                 )}
@@ -133,7 +133,7 @@ export default function AllSubscriptions() {
                     </div>
                 </div>
 
-                <div className="mt-6 w-full">
+                <div className="mt-4 w-full">
                     <Pagination
                         currentPage={pagination.page}
                         totalPages={pagination.totalPages}

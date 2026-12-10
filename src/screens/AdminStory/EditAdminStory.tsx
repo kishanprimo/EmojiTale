@@ -29,10 +29,12 @@ export default function EditAdminStory({ id }: Props) {
     if (loading || !editItem) {
         return (
             <DashboardLayout>
-                <div className="flex items-center justify-center h-40">
-                    <p className="text-sm text-[#667085]">
-                        {!loading && !editItem ? "Story not found." : "Loading story..."}
-                    </p>
+                <div className="et-page">
+                    <div className="et-panel flex h-48 items-center justify-center">
+                        <p className="text-[15px] text-[#6C6580]">
+                            {!loading && !editItem ? "We could not find this story. It may have been deleted." : "Loading story..."}
+                        </p>
+                    </div>
                 </div>
             </DashboardLayout>
         );
@@ -44,8 +46,8 @@ export default function EditAdminStory({ id }: Props) {
             extraSection={
                 <div className="mt-6 space-y-3">
                     {narrate && (
-                        <p className="text-sm text-[#667085]">
-                            Saved. The story page shows its languages and audio.
+                        <p className="et-well px-4 py-3 text-[14px] text-[#3E3650]">
+                            Saved. Next, open the story page to check its languages and make the audio.
                         </p>
                     )}
                     <StudioLink storyId={id} highlight={narrate} />

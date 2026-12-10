@@ -8,7 +8,7 @@ type Props = {
 const Card = ({ children, className = "" }: Props) => {
   return (
     <div
-      className={`rounded-2xl bg-white border border-gray-100 shadow-[0_20px_60px_rgba(15,23,42,0.12)] ${className}`}
+      className={`rounded-[22px] bg-white border border-[#E8E4EF] shadow-[0_1px_2px_rgba(42,31,61,0.04),0_24px_48px_-24px_rgba(42,31,61,0.22)] ${className}`}
     >
       {children}
     </div>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import { ArrowLeft, Trophy, Users } from "lucide-react";
+import { ArrowLeft, ImagePlus, Users } from "lucide-react";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import Button from "@/components/common/Button";
 import TogglableSwitch from "@/components/common/TogglableSwitch";
@@ -12,10 +12,11 @@ import {
     Achievement, achievementArt, AchievementCondition, AchievementRarity, achievementsApi, CONDITIONS, defaultArt, defaultColor, MEDAL_COLORS, RARITIES,
 } from "@/lib/achievementsApi";
 import Medal from "./Medal";
+import { PageHeader } from "@/components/ui/kit";
 
-const INPUT = "w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-[#101828] placeholder-gray-400 outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20";
-const LABEL = "mb-1.5 block text-sm font-medium text-[#344054]";
-const HINT = "mt-1.5 text-xs text-[#667085]";
+const INPUT = "et-input";
+const LABEL = "et-label";
+const HINT = "et-help";
 const IMAGE_TYPES = ["image/png", "image/webp", "image/jpeg"];
 const isHex = (v: string) => /^#[0-9a-fA-F]{6}$/.test(v);
 
@@ -125,33 +126,31 @@ export default function AchievementForm({ id }: { id: number | null }) {
 
     return (
         <DashboardLayout>
-            <div className="px-4 sm:px-8 pt-4 pb-12 font-inter">
-                <button
-                    onClick={() => router.push("/achievements")}
-                    className="mb-6 flex items-center gap-2 text-sm font-medium text-[#2563EB] transition-colors hover:text-[#1D4ED8]"
-                >
-                    <ArrowLeft size={16} />
-                    Back to Achievements
-                </button>
-
-                <div className="mb-8 flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#2563EB] shadow-md">
-                        <Trophy size={20} className="text-white" />
-                    </div>
-                    <div>
-                        <h1 className="text-[24px] font-semibold text-[#101828] font-poppins">{id ? "Edit Achievement" : "Add Achievement"}</h1>
-                        <p className="text-sm text-[#667085]">Changes show in the app the next time it loads.</p>
-                    </div>
-                </div>
+            <div className="et-page">
+                <PageHeader
+                    back={
+                        <button onClick={() => router.push("/achievements")} className="et-btn et-btn-secondary et-btn-sm">
+                            <ArrowLeft size={16} />
+                            Achievements
+                        </button>
+                    }
+                    title={id ? "Edit achievement" : "Add achievement"}
+                    description="Changes show in the app the next time it loads."
+                />
 
                 {loading ? (
-                    <div className="h-96 animate-pulse rounded-2xl bg-gray-100" />
+                    <div className="h-96 animate-pulse rounded-[20px] bg-[#EFEBF5]" />
                 ) : (
                     <div className="grid grid-cols-1 xl:grid-cols-[320px_1fr] gap-6">
-                        <div className="rounded-2xl border border-blue-100 bg-gradient-to-br from-[#EFF6FF] to-[#DBEAFE] p-6 h-fit xl:sticky xl:top-[90px]">
-                            <h2 className="text-base font-semibold text-[#101828]">Live preview</h2>
-                            <p className="mt-1 text-sm text-[#475467]">How a child sees it in the app.</p>
-                            <div className="mt-4 flex flex-col items-center overflow-hidden rounded-[18px] bg-white px-4 py-5 text-center">
+                        <div className="et-panel h-fit xl:sticky xl:top-[90px]">
+                            <div className="et-panel-head">
+                                <div>
+                                    <h2 className="et-section-title">Live preview</h2>
+                                    <p className="et-section-sub">How a child sees it in the app.</p>
+                                </div>
+                            </div>
+                            <div className="p-4">
+                            <div className="flex flex-col items-center overflow-hidden rounded-[18px] border border-[#EFEBF4] bg-white px-4 py-5 text-center">
                                 <p className="font-poppins text-[17px] font-semibold text-[#7C4DBE]">New achievement!</p>
                                 <div className="relative my-2 flex w-full justify-center py-3">
                                     <div
@@ -165,15 +164,22 @@ export default function AchievementForm({ id }: { id: number | null }) {
                                         <Medal color={shownColor} art={art} size={168} />
                                     </div>
                                 </div>
-                                <p className="max-w-full break-words text-base font-semibold text-[#101828]">{name || "Name"}</p>
-                                <p className="mt-0.5 max-w-full break-words text-[13px] text-[#667085]">{text}</p>
+                                <p className="max-w-full break-words text-base font-semibold text-[#221A30]">{name || "Name"}</p>
+                                <p className="mt-0.5 max-w-full break-words text-[13px] text-[#6C6580]">{text}</p>
+                            </div>
                             </div>
                         </div>
 
-                        <form onSubmit={save} className="rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <form onSubmit={save} className="et-panel">
+                            <div className="et-panel-head">
                                 <div>
-                                    <label htmlFor="name" className={LABEL}>Name <span className="text-red-500">*</span></label>
+                                    <h2 className="et-section-title">Details</h2>
+                                    <p className="et-section-sub">What the child has to do, and how the medal looks.</p>
+                                </div>
+                            </div>
+                            <div className="et-panel-body grid grid-cols-1 gap-x-5 gap-y-6 sm:grid-cols-2">
+                                <div>
+                                    <label htmlFor="name" className={LABEL}>Name <span className="text-[#C8324A]">*</span></label>
                                     <input id="name" value={name} maxLength={100} onChange={(e) => setName(e.target.value)} placeholder="e.g. Word Star" className={INPUT} />
                                     <p className={HINT}>{existing?.is_builtin ? "If you change it, every language shows your text." : "Shown as written in every language."}</p>
                                 </div>
@@ -186,7 +192,7 @@ export default function AchievementForm({ id }: { id: number | null }) {
                                     </select>
                                 </div>
                                 <div>
-                                    <label htmlFor="condition" className={LABEL}>Condition <span className="text-red-500">*</span></label>
+                                    <label htmlFor="condition" className={LABEL}>Condition <span className="text-[#C8324A]">*</span></label>
                                     <select id="condition" value={condition} onChange={(e) => setCondition(e.target.value as AchievementCondition)} className={INPUT}>
                                         {Object.entries(CONDITIONS).map(([key, c]) => (
                                             <option key={key} value={key}>{c.label}</option>
@@ -195,13 +201,13 @@ export default function AchievementForm({ id }: { id: number | null }) {
                                     <p className={HINT}>Only things the server already counts.</p>
                                 </div>
                                 <div>
-                                    <label htmlFor="count" className={LABEL}>Required count <span className="text-red-500">*</span></label>
+                                    <label htmlFor="count" className={LABEL}>Required count <span className="text-[#C8324A]">*</span></label>
                                     <input id="count" type="number" min={1} value={count} onChange={(e) => setCount(e.target.value)} placeholder="e.g. 50" className={INPUT} />
                                     <p className={HINT}>Unlocks when the child reaches this number.</p>
                                 </div>
                                 {validCount && qualifying !== null && (
                                     <div
-                                        className={`sm:col-span-2 flex items-start gap-3 rounded-xl border px-4 py-3 text-sm ${qualifying ? "border-amber-200 bg-amber-50 text-amber-800" : "border-gray-200 bg-gray-50 text-[#475467]"}`}
+                                        className={`sm:col-span-2 flex items-start gap-3 rounded-[14px] border px-4 py-3 text-[14px] ${qualifying ? "border-amber-200 bg-amber-50 text-amber-800" : "border-[#EFEBF4] bg-[#FAF8FC] text-[#544C66]"}`}
                                     >
                                         <Users size={18} className="mt-0.5 shrink-0" />
                                         <p>
@@ -218,9 +224,10 @@ export default function AchievementForm({ id }: { id: number | null }) {
                                 </div>
                                 <div className="sm:col-span-2">
                                     <span className={LABEL}>Medal picture</span>
-                                    <div className="flex items-center overflow-hidden rounded-xl border border-gray-300">
-                                        <label className="cursor-pointer border-r border-gray-300 bg-gray-50 px-5 py-3 text-sm font-medium text-gray-500 hover:bg-gray-100">
-                                            Choose Image
+                                    <div className="et-well flex items-center gap-3 px-3 py-2.5">
+                                        <label className="et-btn et-btn-soft et-btn-sm shrink-0">
+                                            <ImagePlus size={15} />
+                                            Choose image
                                             <input
                                                 type="file"
                                                 accept={IMAGE_TYPES.join(",")}
@@ -231,11 +238,11 @@ export default function AchievementForm({ id }: { id: number | null }) {
                                                 }}
                                             />
                                         </label>
-                                        <span className="flex-1 truncate px-4 text-sm text-gray-500">
+                                        <span className="min-w-0 flex-1 truncate text-[14px] text-[#6C6580]">
                                             {file?.name ?? (existing?.image_url && !removeImage ? "Uploaded picture" : "No file chosen")}
                                         </span>
                                         {(file || (existing?.image_url && !removeImage)) && (
-                                            <button type="button" onClick={clearImage} className="px-4 text-sm font-medium text-red-500">
+                                            <button type="button" onClick={clearImage} className="et-btn et-btn-danger et-btn-sm shrink-0">
                                                 Remove
                                             </button>
                                         )}
@@ -251,28 +258,28 @@ export default function AchievementForm({ id }: { id: number | null }) {
                                                 type="button"
                                                 aria-label={`Colour ${c}`}
                                                 onClick={() => setColor(c)}
-                                                className={`h-9 w-9 rounded-[10px] ${shownColor.toUpperCase() === c ? "ring-2 ring-[#2563EB] ring-offset-2" : ""}`}
+                                                className={`h-9 w-9 rounded-[10px] ${shownColor.toUpperCase() === c ? "ring-2 ring-[#6A3DB0] ring-offset-2" : ""}`}
                                                 style={{ background: c }}
                                             />
                                         ))}
-                                        <input type="color" aria-label="Pick any colour" value={shownColor} onChange={(e) => setColor(e.target.value.toUpperCase())} className="h-9 w-12 cursor-pointer rounded-[10px] border border-gray-300 bg-white p-1" />
-                                        <input aria-label="Colour code" value={color} maxLength={7} onChange={(e) => setColor(e.target.value.trim())} placeholder={shownColor} className="w-32 rounded-xl border border-gray-300 px-4 py-2 text-sm text-[#101828] placeholder-gray-400 outline-none focus:border-[#2563EB]" />
+                                        <input type="color" aria-label="Pick any colour" value={shownColor} onChange={(e) => setColor(e.target.value.toUpperCase())} className="h-9 w-12 cursor-pointer rounded-[10px] border border-[#DED8E8] bg-white p-1" />
+                                        <input aria-label="Colour code" value={color} maxLength={7} onChange={(e) => setColor(e.target.value.trim())} placeholder={shownColor} className="et-input !min-h-9 w-32 py-1.5 font-mono text-[13.5px]" />
                                     </div>
                                 </div>
                                 <div className="sm:col-span-2">
                                     <span className={LABEL}>Status</span>
                                     <div className="flex flex-wrap items-center gap-3">
                                         <TogglableSwitch isActive={active} onToggle={() => setActive((v) => !v)} />
-                                        <span className="text-xs text-[#667085]">Off hides it from children who have not earned it.</span>
+                                        <span className="text-[13px] text-[#6C6580]">Off hides it from children who have not earned it.</span>
                                     </div>
                                 </div>
                             </div>
-                            <div className="mt-8 flex justify-end gap-3">
-                                <button type="button" onClick={() => router.push("/achievements")} className="rounded-xl border border-gray-300 px-6 py-3 text-sm font-semibold text-[#344054] hover:bg-gray-50">
+                            <div className="et-panel-foot">
+                                <button type="button" onClick={() => router.push("/achievements")} className="et-btn et-btn-secondary">
                                     Cancel
                                 </button>
-                                <Button type="submit" loading={saving} disabled={saving} className="!w-auto min-w-44 px-6 text-sm">
-                                    {id ? "Save Achievement" : "Add Achievement"}
+                                <Button type="submit" loading={saving} disabled={saving} className="!w-auto min-w-40 px-6 text-sm">
+                                    {id ? "Save achievement" : "Add achievement"}
                                 </Button>
                             </div>
                         </form>

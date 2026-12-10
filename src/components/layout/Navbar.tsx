@@ -43,24 +43,7 @@ const Navbar = ({
     }, []);
     return (
         <header
-            className="
-                        fixed
-                        top-0
-                        right-0
-                        z-30
-                        flex
-                        h-[70px]
-                        w-full
-                        lg:w-[calc(100%-280px)]
-                        items-center
-                        justify-between
-                        border-b
-                        border-gray-200
-                        bg-white
-                        px-4
-                        lg:px-6
-                        shadow-sm
-                    "
+            className="fixed top-0 right-0 z-30 flex h-[70px] w-full items-center justify-between border-b border-[#E8E4EF] bg-[#F7F5FA]/90 px-4 backdrop-blur-md lg:w-[calc(100%-280px)] lg:px-8"
         >
 
             <div className="flex w-full items-center justify-between">
@@ -69,26 +52,13 @@ const Navbar = ({
 
                 <button
                     onClick={() => setSidebarOpen(!sidebarOpen)}
-                    className="
-                                flex
-                                h-10
-                                w-10
-                                items-center
-                                justify-center
-                                rounded-lg
-                                border
-                                border-gray-300
-                                bg-white
-                                text-[#101828]
-                                shadow-sm
-                                hover:bg-gray-50
-                                lg:hidden
-                            "
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E8E4EF] bg-white text-[#221A30] hover:bg-[#F1ECFA] lg:hidden"
+                    aria-label="Open menu"
                 >
                     <Menu
                         size={22}
                         strokeWidth={2.3}
-                        className="text-[#101828]"
+                        className="text-[#221A30]"
                     />
                 </button>
 
@@ -105,24 +75,26 @@ const Navbar = ({
                     >
                         <button
                             onClick={() => setProfileOpen(!profileOpen)}
-                            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#EEF4FF] text-sm font-bold text-[#2563EB]"
+                            aria-label="Account menu"
+                            aria-expanded={profileOpen}
+                            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#6A3DB0] font-[family-name:var(--font-display)] text-sm font-semibold text-white ring-4 ring-[#F1ECFA] transition hover:bg-[#552F92]"
                         >
                             A
                         </button>
 
                         {profileOpen && (
-                            <div className="absolute right-0 mt-3 w-64 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl">
+                            <div className="absolute right-0 mt-3 w-64 overflow-hidden rounded-2xl border border-[#E8E4EF] bg-white shadow-[0_18px_40px_-12px_rgba(42,31,61,0.28)]">
 
                                 {/* Profile */}
 
                                 <div className="flex items-center gap-3 border-b border-gray-200 px-5 py-4">
 
-                                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#EEF4FF] font-semibold text-[#2563EB]">
+                                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#6A3DB0] font-semibold text-white">
                                         A
                                     </div>
 
                                     <div>
-                                        <h3 className="text-[15px] font-semibold text-[#101828]">
+                                        <h3 className="text-[15px] font-semibold text-[#221A30]">
                                             Admin
                                         </h3>
 
@@ -136,7 +108,7 @@ const Navbar = ({
                                 {/* My Profile */}
 
                                 <button
-                                    className="flex w-full cursor-pointer items-center gap-3 px-5 py-4 text-left text-[15px] text-[#344054] hover:bg-gray-50"
+                                    className="flex w-full cursor-pointer items-center gap-3 px-5 py-4 text-left text-[15px] text-[#3E3650] hover:bg-gray-50"
                                 >
                                     <User size={18} />
                                     My Profile

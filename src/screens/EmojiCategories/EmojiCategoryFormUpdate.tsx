@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { proxiedImage } from "@/lib/imageProxy";
 import { toast } from "react-hot-toast";
-import { Loader2 } from "lucide-react";
+import { Loader2, ImagePlus } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { addEmojiCategory } from "@/store/slices/EmojiCategorySlices/addEmojiCategoryThunk";
 import { resetAddEmojiCategory } from "@/store/slices/EmojiCategorySlices/addEmojiCategorySlice";
@@ -151,109 +151,122 @@ const languageCodes =
         : Object.keys(LANGUAGE_LABELS);
 
     return (
-        <div className="bg-white border border-gray-200 rounded-[12px] flex flex-col h-full">
+        <div className="et-panel flex h-full flex-col">
 
             {/* Header */}
-            <div className="border-b border-gray-200 px-6 py-5">
-                <h2 className="text-[26px] font-semibold text-[#101828]">
-                    {mode === "edit" ? "Edit Category" : "Add Category"}
-                </h2>
+            <div className="et-panel-head">
+                <div className="min-w-0">
+                    <h2 className="et-section-title">
+                        {mode === "edit" ? "Edit category" : "Add category"}
+                    </h2>
+                    <p className="et-section-sub">
+                        {mode === "edit"
+                            ? "Rename this category, change its picture or its access."
+                            : "Create a new shelf for emojis in the story builder."}
+                    </p>
+                </div>
             </div>
 
             {/* Body */}
-            <div className="flex-1 p-6">
-                <div className="space-y-7">
-                    <div>
-                        <label className="block mb-2 text-[15px] font-semibold text-gray-700">
-                            Category Name
-                            <span className="text-red-500"> *</span>
-                        </label>
-                        <input
-                            type="text"
-                            value={name}
-                            onChange={(e) => setName(e.target.value.trimStart())}
-                            placeholder="Enter category name"
-                            className="w-full h-12 rounded-[10px] border border-gray-300 px-4 text-[#101828] placeholder:text-gray-400 outline-none focus:border-blue-500"
-                        />
-                        {mode === "edit" && (
-                            <p className="mt-1.5 text-xs text-gray-400">
-                                Changing this will auto-translate to all existing languages, unless you override a language manually below.
-                            </p>
-                        )}
-                    </div>
+            <div className="et-panel-body flex-1">
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-[220px_1fr]">
 
+                    {/* Category Image */}
                     <div>
-                        <label className="block mb-2 text-[15px] font-semibold text-gray-700">
-                            Category Image
-                            {mode === "add" && <span className="text-red-500"> *</span>}
-                        </label>
-                        <div className="flex overflow-hidden rounded-[10px] border border-gray-300">
-                            <label className="cursor-pointer border-r border-gray-300 bg-gray-100 px-5 py-3 font-medium text-[#101828] transition-colors hover:bg-gray-200">
-                                Choose Image
-                                <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
-                            </label>
-                            <span className="flex items-center px-4 text-sm text-gray-500">{fileName}</span>
-                        </div>
-                        {preview && (
-                            <div className="mt-4">
+                        <span className="et-label">
+                            Category picture
+                            {mode === "add" && <span className="text-[#C8324A]"> *</span>}
+                        </span>
+                        <label className="et-dropzone aspect-square w-full max-w-[220px] p-5">
+                            {preview ? (
                                 <Image
                                     src={proxiedImage(preview)!}
                                     alt="Category preview"
-                                    width={112}
-                                    height={112}
+                                    width={136}
+                                    height={136}
                                     unoptimized
-                                    className="h-28 w-28 rounded-xl border object-cover"
+                                    className="h-[136px] w-[136px] object-contain"
                                 />
-                            </div>
-                        )}
+                            ) : (
+                                <span className="flex h-14 w-14 items-center justify-center rounded-[16px] bg-[#F1ECFA] text-[#6A3DB0]">
+                                    <ImagePlus size={24} />
+                                </span>
+                            )}
+                            <span className="text-sm font-medium text-[#552F92]">
+                                {preview ? "Replace image" : "Choose image"}
+                            </span>
+                            <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
+                        </label>
+                        <p className="et-help max-w-[220px] truncate">{fileName}</p>
                     </div>
 
-                    <div className="flex flex-wrap gap-8">
-                        <label className="flex items-center gap-2 cursor-pointer select-none">
+                    <div className="flex min-w-0 flex-col gap-6">
+                        <div>
+                            <label className="et-label">
+                                Category name
+                                <span className="text-[#C8324A]"> *</span>
+                            </label>
+                            <input
+                                type="text"
+                                value={name}
+                                onChange={(e) => setName(e.target.value.trimStart())}
+                                placeholder="For example, Animals"
+                                className="et-input"
+                            />
+                            {mode === "edit" && (
+                                <p className="et-help">
+                                    Changing this will auto-translate to all existing languages, unless you override a language manually below.
+                                </p>
+                            )}
+                        </div>
+
+                        <label className="et-well flex cursor-pointer select-none items-start gap-3 p-4">
                             <input
                                 type="checkbox"
                                 checked={isPremium}
                                 onChange={(e) => setIsPremium(e.target.checked)}
-                                className="h-5 w-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                className="mt-0.5 h-5 w-5 shrink-0 rounded accent-[#6A3DB0]"
                             />
-                            <span className="text-[15px] font-semibold text-gray-700">Premium</span>
+                            <span>
+                                <span className="block text-[14.5px] font-medium text-[#221A30]">Premium</span>
+                                <span className="et-help mt-0.5 block">Mark this category as paid content in the app.</span>
+                            </span>
                         </label>
-                    </div>
 
-                    {/* Dynamic Language Translations */}
-                    {languageCodes.length > 0 && (
-                        <div>
-                            <label className="block mb-2 text-[15px] font-semibold text-gray-700">
-                                Translations
-                            </label>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                {languageCodes.map((lang) => (
-                                    <div key={lang}>
-                                        <label className="mb-1 flex items-center gap-2 text-sm font-medium text-gray-600">
-                                            {LANGUAGE_LABELS[lang] ?? lang.toUpperCase()}
-                                            {editedLangs.has(lang) && (
-                                                <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-semibold text-blue-600">
-                                                    Edited
-                                                </span>
-                                            )}
-                                        </label>
-                                        <input
-                                            type="text"
-                                            value={translations[lang] ?? ""}
-                                            onChange={(e) => handleTranslationChange(lang, e.target.value)}
-                                            placeholder={`Category name in ${LANGUAGE_LABELS[lang] ?? lang}`}
-                                            className="w-full h-11 rounded-[10px] border border-gray-300 px-4 text-[#101828] placeholder:text-gray-400 outline-none focus:border-blue-500"
-                                        />
-                                    </div>
-                                ))}
+                        {/* Dynamic Language Translations */}
+                        {languageCodes.length > 0 && (
+                            <div className="border-t border-[#EFEBF4] pt-6">
+                                <h3 className="et-label mb-0">Translations</h3>
+                                <p className="et-help mb-4 mt-1">Leave a language untouched to keep its automatic translation.</p>
+                                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                    {languageCodes.map((lang) => (
+                                        <div key={lang}>
+                                            <label className="mb-1.5 flex items-center gap-2 text-[13px] font-medium uppercase tracking-normal text-[#6C6580]">
+                                                {LANGUAGE_LABELS[lang] ?? lang.toUpperCase()}
+                                                {editedLangs.has(lang) && (
+                                                    <span className="et-chip bg-[#F1ECFA] px-2 py-0.5 text-[11px] normal-case text-[#552F92]">
+                                                        Edited
+                                                    </span>
+                                                )}
+                                            </label>
+                                            <input
+                                                type="text"
+                                                value={translations[lang] ?? ""}
+                                                onChange={(e) => handleTranslationChange(lang, e.target.value)}
+                                                placeholder={`Category name in ${LANGUAGE_LABELS[lang] ?? lang}`}
+                                                className="et-input"
+                                            />
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
-                        </div>
-                    )}
+                        )}
+                    </div>
                 </div>
             </div>
 
             {/* Footer */}
-            <div className="border-t border-gray-200 px-6 py-4 flex justify-end gap-3">
+            <div className="et-panel-foot">
                 <button
                     type="button"
                     onClick={() => {
@@ -261,7 +274,7 @@ const languageCodes =
                         dispatch(clearSelectedEmojiCategory());
                         router.push("/emoji-categories");
                     }}
-                    className="rounded-[10px] border border-gray-300 px-5 py-2 font-medium text-gray-700 transition-colors hover:bg-gray-50"
+                    className="et-btn et-btn-secondary"
                 >
                     Cancel
                 </button>
@@ -269,14 +282,14 @@ const languageCodes =
                     type="button"
                     onClick={handleSubmit}
                     disabled={loading}
-                    className={`rounded-[10px] px-6 py-2 font-medium text-white transition-all ${loading ? "cursor-not-allowed bg-blue-300" : "bg-[#2563EB] hover:bg-[#1D4ED8]"}`}
+                    className="et-btn et-btn-primary"
                 >
                     {loading ? (
                         <span className="flex items-center gap-2">
                             <Loader2 size={18} className="animate-spin" />
                             Saving...
                         </span>
-                    ) : mode === "edit" ? "Update Category" : "Save Category"}
+                    ) : mode === "edit" ? "Update category" : "Save category"}
                 </button>
             </div>
         </div>

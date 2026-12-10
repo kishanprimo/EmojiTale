@@ -6,6 +6,7 @@ import { isAxiosError } from "axios";
 import { CheckCircle2, ExternalLink, Eye, EyeOff, KeyRound, Loader2, RefreshCw, ShieldCheck, Trash2, TriangleAlert } from "lucide-react";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import api from "@/lib/axiosConfiguration";
+import { PageHeader } from "@/components/ui/kit";
 
 interface KeyCheck {
     ok: boolean;
@@ -95,59 +96,65 @@ export default function ElevenLabsKey() {
 
     return (
         <DashboardLayout>
-            <div className="mx-auto max-w-3xl space-y-5 p-1">
-                <div className="flex items-center gap-3">
-                    <KeyRound size={22} className="text-[#2563EB]" />
-                    <div>
-                        <h1 className="text-lg font-semibold text-[#101828]">ElevenLabs key</h1>
-                        <p className="text-xs text-[#667085]">The key the server uses to record ElevenLabs voices for library stories.</p>
-                    </div>
-                </div>
+            <div className="et-page">
+              <div className="max-w-3xl space-y-5">
+                <PageHeader
+                    title={
+                        <span className="flex items-center gap-3">
+                            <KeyRound size={24} className="text-[#6A3DB0]" /> ElevenLabs key
+                        </span>
+                    }
+                    description="The key the server uses to record ElevenLabs voices for library stories."
+                />
 
                 {/* Current key */}
-                <section className="space-y-3 rounded-xl border border-gray-200 bg-white p-4">
-                    <div className="flex items-center gap-2">
-                        <p className="mr-auto text-sm font-semibold text-[#101828]">Key in use</p>
+                <section className="et-panel">
+                    <div className="et-panel-head">
+                        <div>
+                            <h2 className="et-section-title">Key in use</h2>
+                            <p className="et-section-sub">Tested with ElevenLabs each time this page opens.</p>
+                        </div>
                         <button
                             type="button"
                             onClick={() => load(true)}
                             disabled={checking}
-                            className="flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-[#344054] hover:bg-gray-50 disabled:opacity-50"
+                            className="et-btn et-btn-sm et-btn-secondary"
                         >
                             {checking ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />} Test again
                         </button>
                     </div>
+                    <div className="et-panel-body">
                     {!status ? (
-                        <div className="flex items-center gap-2 text-sm text-[#667085]">
+                        <div className="flex items-center gap-2 text-sm text-[#6C6580]">
                             <Loader2 size={14} className="animate-spin" /> Loading…
                         </div>
                     ) : (
-                        <div className="space-y-2">
-                            <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
-                                <p className="break-all font-mono text-[#101828]">{status.masked ?? "—"}</p>
-                                <p className="text-[#475467]">{SOURCE_LABEL[status.source]}</p>
-                                {status.updated_at && <p className="text-xs text-[#667085]">changed {new Date(status.updated_at).toLocaleString()}</p>}
+                        <div className="space-y-3">
+                            <div className="et-well flex flex-wrap items-center gap-x-6 gap-y-1 px-4 py-3 text-sm">
+                                <p className="break-all font-mono text-[15px] text-[#221A30]">{status.masked ?? "—"}</p>
+                                <p className="text-[#544C66]">{SOURCE_LABEL[status.source]}</p>
+                                {status.updated_at && <p className="text-[13px] text-[#6C6580]">Changed {new Date(status.updated_at).toLocaleString()}</p>}
                             </div>
                             {status.check && !status.check.ok && (
-                                <p className="flex items-center gap-2 rounded-lg bg-red-50 p-2 text-sm text-red-700">
+                                <p className="flex items-center gap-2 rounded-[12px] bg-[#FDF1F3] px-3 py-2.5 text-sm text-[#A9263C]">
                                     <TriangleAlert size={15} /> {status.check.error}
                                 </p>
                             )}
                             {status.check?.ok && (
-                                <p className="flex items-center gap-2 text-sm text-green-700">
+                                <p className="flex items-center gap-2 text-sm font-medium text-[#21794A]">
                                     <CheckCircle2 size={15} /> ElevenLabs accepts this key
                                 </p>
                             )}
                             {credits && (
-                                <div className="space-y-1">
-                                    <div className="h-2 overflow-hidden rounded-full bg-gray-100">
+                                <div className="space-y-1.5">
+                                    <div className="h-2 overflow-hidden rounded-full bg-[#EFEBF4]">
                                         <div
-                                            className="h-full rounded-full bg-[#2563EB]"
+                                            className="h-full rounded-full bg-[#6A3DB0]"
                                             style={{ width: `${credits.limit ? Math.min(100, (credits.used / credits.limit) * 100) : 0}%` }}
                                         />
                                     </div>
-                                    <p className="text-xs text-[#475467]">
-                                        <b>{left?.toLocaleString()}</b> characters left of {credits.limit.toLocaleString()}
+                                    <p className="text-[13px] text-[#544C66]">
+                                        <b className="text-[#221A30]">{left?.toLocaleString()}</b> characters left of {credits.limit.toLocaleString()}
                                         {credits.tier ? ` · plan: ${credits.tier}` : ""}
                                         {credits.resets_at ? ` · resets ${new Date(credits.resets_at).toLocaleDateString()}` : ""}
                                         {" · "}a story is about 2,000–3,000 characters per language
@@ -155,22 +162,26 @@ export default function ElevenLabsKey() {
                                 </div>
                             )}
                             {status.check?.warnings.map((w) => (
-                                <p key={w} className="rounded-lg bg-amber-50 p-2 text-xs text-amber-900">
+                                <p key={w} className="rounded-[12px] bg-[#FFF6E5] px-3 py-2.5 text-[13px] text-[#7A4A00]">
                                     {w}
                                 </p>
                             ))}
                             {status.source === "panel" && (
-                                <button type="button" onClick={remove} className="flex items-center gap-1 text-xs font-medium text-[#98A2B3] hover:text-red-600">
-                                    <Trash2 size={12} /> Remove the key set here
+                                <button type="button" onClick={remove} className="et-btn et-btn-sm et-btn-danger">
+                                    <Trash2 size={13} /> Remove the key set here
                                 </button>
                             )}
                         </div>
                     )}
+                    </div>
                 </section>
 
                 {/* Change it */}
-                <section className="space-y-3 rounded-xl border border-gray-200 bg-white p-4">
-                    <p className="text-sm font-semibold text-[#101828]">{status?.last4 ? "Change the key" : "Add a key"}</p>
+                <section className="et-panel">
+                    <div className="et-panel-head">
+                        <h2 className="et-section-title">{status?.last4 ? "Change the key" : "Add a key"}</h2>
+                    </div>
+                    <div className="et-panel-body space-y-3">
                     <div className="flex flex-wrap gap-2">
                         <div className="relative min-w-[280px] flex-1">
                             <input
@@ -180,13 +191,14 @@ export default function ElevenLabsKey() {
                                 placeholder="Paste the new ElevenLabs API key (sk_…)"
                                 autoComplete="off"
                                 spellCheck={false}
-                                className="h-10 w-full rounded-lg border border-gray-300 bg-white pl-3 pr-10 font-mono text-sm text-[#101828] outline-none focus:border-blue-500"
+                                className="et-input pr-11 font-mono"
                             />
                             <button
                                 type="button"
                                 onClick={() => setShow((s) => !s)}
-                                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500"
+                                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#8A8399] hover:text-[#552F92]"
                                 title={show ? "Hide" : "Show"}
+                                aria-label={show ? "Hide key" : "Show key"}
                             >
                                 {show ? <EyeOff size={16} /> : <Eye size={16} />}
                             </button>
@@ -195,30 +207,37 @@ export default function ElevenLabsKey() {
                             type="button"
                             onClick={save}
                             disabled={saving || key.trim().length < 20}
-                            className="flex h-10 items-center gap-2 rounded-[10px] bg-[#2563EB] px-4 text-sm font-medium text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+                            className="et-btn et-btn-primary"
                         >
                             {saving && <Loader2 size={14} className="animate-spin" />}
                             Test and save
                         </button>
                     </div>
-                    <p className="flex items-start gap-2 text-xs text-[#667085]">
-                        <ShieldCheck size={14} className="mt-0.5 shrink-0 text-green-600" />
+                    <p className="et-help flex items-start gap-2">
+                        <ShieldCheck size={15} className="mt-0.5 shrink-0 text-[#21794A]" />
                         The key is tried with ElevenLabs first; a key ElevenLabs refuses is not saved. It is stored encrypted on the server and only ever
                         shown with its middle half hidden. It takes effect at once: no restart needed, and recordings already made stay as they are.
                     </p>
+                    </div>
                 </section>
 
                 {/* Guide */}
-                <section className="space-y-3 rounded-xl border border-gray-200 bg-white p-4">
-                    <p className="text-sm font-semibold text-[#101828]">How to make a new key</p>
-                    <ol className="list-decimal space-y-2 pl-5 text-sm text-[#344054]">
+                <section className="et-panel">
+                    <div className="et-panel-head">
+                        <div>
+                            <h2 className="et-section-title">How to make a new key</h2>
+                            <p className="et-section-sub">About five minutes in the ElevenLabs dashboard.</p>
+                        </div>
+                    </div>
+                    <div className="et-panel-body space-y-4">
+                    <ol className="list-decimal space-y-2.5 pl-5 text-[14.5px] leading-relaxed text-[#3E3650] marker:font-semibold marker:text-[#6A3DB0]">
                         <li>
                             Sign in to ElevenLabs with the account that has the credits, and open{" "}
                             <a
                                 href="https://elevenlabs.io/app/settings/api-keys"
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1 font-medium text-[#2563EB] underline"
+                                className="inline-flex items-center gap-1 font-medium text-[#6A3DB0] underline"
                             >
                                 API Keys <ExternalLink size={12} />
                             </a>{" "}
@@ -250,11 +269,13 @@ export default function ElevenLabsKey() {
                         </li>
                         <li>When the new key works here, delete the old key in ElevenLabs so it can no longer be used.</li>
                     </ol>
-                    <p className="rounded-lg bg-[#F5F8FF] p-2 text-xs text-[#344054]">
+                    <p className="et-well px-4 py-3 text-[13px] leading-relaxed text-[#3E3650]">
                         Never share the key in chat or email and never put it in the app: only this page (or the server .env) should hold it. If a key
                         leaks, delete it in ElevenLabs straight away and add a new one here.
                     </p>
+                    </div>
                 </section>
+              </div>
             </div>
         </DashboardLayout>
     );

@@ -17,6 +17,7 @@ import { getPopularAuthors } from "@/store/slices/PopularAuthorSlices/popularAut
 import { getSubscriptions } from "@/store/slices/SubscriptionSlices/subscriptionThunk";
 import { GraphPeriod, GrowthStats } from "@/types/DashboardTypes/dashboardTypes";
 import { proxiedImage } from "@/lib/imageProxy";
+import { PageHeader, EmptyState } from "@/components/ui/kit";
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/api$/, "");
 const authorImage = (path: string) => proxiedImage(`${API_BASE}/${path}`);
@@ -67,20 +68,19 @@ const Dashboard = () => {
   }, [dispatch]);
 
   const dashboardStats = [
-    { label: "Total Users", value: stats.total_users, change: growthChange(stats.users_growth), icon: <Users size={24} className="text-[#2563EB]" />, bg: "bg-[#EEF4FF]" },
+    { label: "Total Users", value: stats.total_users, change: growthChange(stats.users_growth), icon: <Users size={24} className="text-[#6A3DB0]" />, bg: "bg-[#F1ECFA]" },
     { label: "Total Stories", value: stats.total_stories, change: growthChange(stats.stories_growth), icon: <BookOpen size={24} className="text-[#12B76A]" />, bg: "bg-[#ECFDF3]" },
     { label: "Total Revenue", value: `₹${stats.total_revenue}`, change: growthChange(stats.revenue_growth), icon: <IndianRupee size={24} className="text-[#F97316]" />, bg: "bg-[#FFF7ED]" },
   ];
 
   return (
     <DashboardLayout>
-      <div className="px-4 md:px-6 lg:px-8 py-5 md:py-6">
+      <div className="et-page">
 
-        {/* Page Header */}
-        <div className="mb-8">
-          <h1 className="text-2xl md:text-3xl font-semibold text-[#101828] font-poppins">Dashboard</h1>
-          <p className="mt-1 text-[15px] text-[#667085]">Welcome back! Here's what's happening today.</p>
-        </div>
+        <PageHeader
+          title="Dashboard"
+          description={`How EmoTales is doing as of ${new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}.`}
+        />
 
         <StatsCards stats={dashboardStats} cols={3} loading={loading} />
 
@@ -92,22 +92,24 @@ const Dashboard = () => {
             period={userPeriod}
             onPeriodChange={setUserPeriod}
             loading={userGraphLoading}
-            color="#2563EB"
+            color="#6A3DB0"
             dateRange={userRange}
             onDateRangeChange={setUserRange}
           />
         </div>
 
         {/* Popular Authors */}
-        <div className="mt-8">
-          <div className="mb-4">
-            <h2 className="text-[20px] font-semibold text-[#101828] font-poppins">Popular Authors</h2>
-            <p className="text-sm text-[#667085] mt-0.5">Top authors ranked by engagement score</p>
+        <div className="mt-10">
+          <div className="mb-3.5 flex items-end justify-between gap-3">
+            <div>
+              <h2 className="et-section-title">Popular authors</h2>
+              <p className="et-section-sub">Ranked by reads, likes and comments on their stories</p>
+            </div>
           </div>
 
-          <div className="overflow-hidden rounded-[10px] border border-gray-200 bg-white">
+          <div className="et-panel overflow-hidden">
             <div className="w-full overflow-x-auto">
-              <table className="min-w-[800px] w-full border-collapse text-left">
+              <table className="et-table min-w-[800px]">
                 <TableHeader
                   showCheckbox={false}
                   columns={[
@@ -119,16 +121,16 @@ const Dashboard = () => {
                     { label: "Score" },
                   ]}
                 />
-                <tbody className="divide-y divide-gray-100">
+                <tbody>
                   {authorsLoading ? (
                     <TableSkeleton rows={authorLimit} />
                   ) : authors.length > 0 ? (
                     authors.map((author, idx) => (
-                      <tr key={author.author_id} className="transition-all duration-200 hover:bg-[#F9FAFB]">
-                        <td className="px-6 py-4">
+                      <tr key={author.author_id}>
+                        <td>
                           <div className="flex items-center gap-3">
-                            <span className="text-xs font-bold text-[#667085] w-4">{(authorPage - 1) * authorLimit + idx + 1}</span>
-                            <div className="h-9 w-9 rounded-full overflow-hidden border border-gray-200 flex-shrink-0">
+                            <span className="et-id w-5 text-right">{(authorPage - 1) * authorLimit + idx + 1}</span>
+                            <div className="h-9 w-9 rounded-full overflow-hidden ring-1 ring-[#E8E4EF] flex-shrink-0">
                               {author.profile_image ? (
                                 <Image
                                   src={authorImage(author.profile_image) ?? ""}
@@ -139,20 +141,20 @@ const Dashboard = () => {
                                   className="h-full w-full object-cover"
                                 />
                               ) : (
-                                <div className="h-full w-full bg-[#EEF4FF] flex items-center justify-center text-[#2563EB] text-xs font-bold">
+                                <div className="h-full w-full bg-[#F1ECFA] flex items-center justify-center text-[#6A3DB0] text-xs font-bold">
                                   {author.author_name?.[0]?.toUpperCase()}
                                 </div>
                               )}
                             </div>
-                            <span className="text-sm font-medium text-[#101828]">{author.author_name}</span>
+                            <span className="font-medium text-[#221A30]">{author.author_name}</span>
                           </div>
                         </td>
-                        <td className="px-6 py-4 text-sm text-[#101828] font-medium">{author.story_count}</td>
-                        <td className="px-6 py-4 text-sm text-[#101828] font-medium">{author.total_reads}</td>
-                        <td className="px-6 py-4 text-sm text-[#101828] font-medium">{author.total_likes}</td>
-                        <td className="px-6 py-4 text-sm text-[#101828] font-medium">{author.total_comments}</td>
-                        <td className="px-6 py-4">
-                          <span className="inline-flex items-center rounded-full bg-[#EEF4FF] px-3 py-1 text-xs font-semibold text-[#2563EB]">
+                        <td className="tabular-nums">{author.story_count}</td>
+                        <td className="tabular-nums">{author.total_reads}</td>
+                        <td className="tabular-nums">{author.total_likes}</td>
+                        <td className="tabular-nums">{author.total_comments}</td>
+                        <td>
+                          <span className="et-chip !bg-[#F1ECFA] !text-[#552F92] tabular-nums">
                             {author.score}
                           </span>
                         </td>
@@ -160,13 +162,8 @@ const Dashboard = () => {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={6} className="py-16">
-                        <div className="flex flex-col items-center justify-center">
-                          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#EFF6FF]">
-                            <SearchX size={26} className="text-[#2563EB]" />
-                          </div>
-                          <p className="mt-4 text-[15px] font-semibold text-[#101828]">No Authors Found</p>
-                        </div>
+                      <td colSpan={6} className="!p-0">
+                        <EmptyState icon={<SearchX size={24} />} title="No authors to rank yet" body="Authors appear here once families start reading their stories." />
                       </td>
                     </tr>
                   )}
@@ -190,15 +187,15 @@ const Dashboard = () => {
         </div>
 
         {/* Top Subscriptions */}
-        <div className="mt-8 mb-8">
-          <div className="mb-4">
-            <h2 className="text-[20px] font-semibold text-[#101828] font-poppins">Top Subscriptions</h2>
-            <p className="text-sm text-[#667085] mt-0.5">Most recent active subscriptions</p>
+        <div className="mt-10">
+          <div className="mb-3.5">
+            <h2 className="et-section-title">Latest subscriptions</h2>
+            <p className="et-section-sub">The five most recent subscriptions</p>
           </div>
 
-          <div className="overflow-hidden rounded-[10px] border border-gray-200 bg-white">
+          <div className="et-panel overflow-hidden">
             <div className="w-full overflow-x-auto">
-              <table className="min-w-[1000px] w-full border-collapse text-left">
+              <table className="et-table min-w-[1000px]">
                 <TableHeader
                   showCheckbox={false}
                   columns={[
@@ -212,35 +209,35 @@ const Dashboard = () => {
                     { label: "End Date" },
                   ]}
                 />
-                <tbody className="divide-y divide-gray-100">
+                <tbody>
                   {subsLoading ? (
                     <TableSkeleton rows={5} />
                   ) : subscriptions.length > 0 ? (
                     subscriptions.map((sub) => (
-                      <tr key={sub.subscription_id} className="transition-all duration-200 hover:bg-[#F9FAFB]">
-                        <td className="px-6 py-4 text-sm font-semibold text-[#101828]">#{sub.subscription_id}</td>
-                        <td className="px-6 py-4">
-                          <p className="text-sm font-medium text-[#101828]">{sub.user?.fullname ?? sub.user?.username ?? "—"}</p>
-                          <p className="text-xs text-[#667085]">{sub.user?.email}</p>
+                      <tr key={sub.subscription_id}>
+                        <td className="et-id">#{sub.subscription_id}</td>
+                        <td>
+                          <p className="font-medium text-[#221A30]">{sub.user?.fullname ?? sub.user?.username ?? "—"}</p>
+                          <p className="text-xs text-[#6C6580]">{sub.user?.email}</p>
                         </td>
-                        <td className="px-6 py-4">
-                          <p className="text-sm font-medium text-[#101828] capitalize">{sub.plan?.plan_type ?? "—"}</p>
-                          <p className="text-xs text-[#667085]">{sub.plan?.price} {sub.plan?.currency}</p>
+                        <td>
+                          <p className="font-medium text-[#221A30] capitalize">{sub.plan?.plan_type ?? "—"}</p>
+                          <p className="text-xs text-[#6C6580]">{sub.plan?.price} {sub.plan?.currency}</p>
                         </td>
-                        <td className="px-6 py-4">
+                        <td>
                           <Tags text={sub.platform} variant={platformVariant(sub.platform)} />
                         </td>
-                        <td className="px-6 py-4">
+                        <td>
                           <Tags text={sub.status} variant={statusVariant(sub.status)} />
                         </td>
-                        <td className="px-6 py-4 text-sm text-[#101828] font-medium">{sub.renewal_count}</td>
-                        <td className="px-6 py-4">
+                        <td className="tabular-nums">{sub.renewal_count}</td>
+                        <td>
                           <DateTime
                             date={new Date(sub.start_date).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
                             time={new Date(sub.start_date).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
                           />
                         </td>
-                        <td className="px-6 py-4">
+                        <td>
                           <DateTime
                             date={new Date(sub.end_date).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
                             time={new Date(sub.end_date).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
@@ -250,13 +247,8 @@ const Dashboard = () => {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={8} className="py-16">
-                        <div className="flex flex-col items-center justify-center">
-                          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#EFF6FF]">
-                            <SearchX size={26} className="text-[#2563EB]" />
-                          </div>
-                          <p className="mt-4 text-[15px] font-semibold text-[#101828]">No Subscriptions Found</p>
-                        </div>
+                      <td colSpan={8} className="!p-0">
+                        <EmptyState icon={<SearchX size={24} />} title="No subscriptions yet" />
                       </td>
                     </tr>
                   )}

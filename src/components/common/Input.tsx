@@ -25,7 +25,7 @@ const Input = ({
                 {...props}
                 className={`w-full rounded-xl ${error
                     ? "border border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/10"
-                    : "border border-gray-200 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/10"
+                    : "border border-gray-200 focus:border-[#6A3DB0] focus:ring-2 focus:ring-[#6A3DB0]/10"
                     } py-3.5 pl-11 pr-11 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition-all ${className}`}
             />
 

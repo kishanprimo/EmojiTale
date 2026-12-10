@@ -1,22 +1,44 @@
+/*
+  The sign-in poster: the book spine of the panel, opened wide. Its hero is an
+  emoji tale itself — the thing every EmoTales story starts from.
+*/
+const TALE = ["🦊", "🌲", "🌙", "✨", "🏰"];
+
 const LeftSection = () => {
   return (
-    <div className="flex h-full w-full items-center justify-center bg-[linear-gradient(270deg,#EAF2FF_0%,#F5F8FF_45%,#FFFFFF_100%)] p-10">
-      <div className="flex h-full w-full items-center justify-center rounded-3xl border border-gray-200 bg-white shadow-[0_20px_60px_rgba(15,23,42,0.08)]">
-        <div className="text-center px-8">
-          <div className="mx-auto mb-8 flex h-28 w-28 items-center justify-center rounded-full bg-[#2563EB]/10">
-            <span className="text-5xl">💬</span>
-          </div>
+    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#2A1F3D] p-12 xl:p-14">
+      {/* soft page-edge light on the right, where the paper begins */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-y-0 right-0 w-24 bg-[linear-gradient(90deg,transparent,rgba(205,184,240,0.10))]"
+      />
 
-          <h2 className="text-5xl font-extrabold text-gray-900">
-            Emotale Poster
-          </h2>
+      <p className="font-[family-name:var(--font-display)] text-[15px] font-medium text-[#BFB3D6]">
+        EmoTales admin
+      </p>
 
-          <p className="mx-auto mt-5 max-w-sm text-lg leading-8 text-gray-600">
-            Your promotional banner, illustration or marketing artwork will be
-            displayed here.
-          </p>
+      <div>
+        <div className="flex flex-wrap gap-3" aria-label="An emoji story: fox, forest, moon, sparkle, castle">
+          {TALE.map((e, i) => (
+            <span
+              key={i}
+              className="flex h-[68px] w-[68px] items-center justify-center rounded-[20px] bg-white/[0.07] text-[38px] ring-1 ring-white/10"
+              style={{ transform: `rotate(${[-4, 3, -2, 4, -3][i]}deg)` }}
+            >
+              {e}
+            </span>
+          ))}
         </div>
+
+        <h2 className="mt-10 max-w-[13ch] font-[family-name:var(--font-display)] text-[44px] font-semibold leading-[1.08] text-white xl:text-[52px]">
+          Every story starts as a row of emoji.
+        </h2>
+        <p className="mt-5 max-w-[34ch] text-[17px] leading-relaxed text-[#CFC4E3]">
+          Curate the library, shape the pets and plans, and keep an eye on how families are reading.
+        </p>
       </div>
+
+      <p className="text-[13px] text-[#8E80AB]">For the EmoTales team only.</p>
     </div>
   );
 };

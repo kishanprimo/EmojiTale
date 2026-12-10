@@ -25,12 +25,12 @@ export default function StoryCategoryLeft() {
     );
 
     return (
-        <aside className="h-[calc(100vh-220px)] bg-white border border-gray-200 rounded-[12px] flex flex-col overflow-hidden">
-            <div className="border-b border-gray-200 p-6">
-                <h2 className="text-[24px] font-semibold text-[#101828]">Story Categories</h2>
+        <aside className="et-panel flex h-[calc(100vh-220px)] flex-col overflow-hidden">
+            <div className="et-panel-head">
+                <h2 className="et-section-title">Story categories</h2>
             </div>
 
-            <div className="border-b border-gray-100 p-4">
+            <div className="border-b border-[#EFEBF4] p-4">
                 <Search
                     searchTerm={searchTerm}
                     setSearchTerm={setSearchTerm}
@@ -46,8 +46,8 @@ export default function StoryCategoryLeft() {
                             onClick={() => setSelectedId(cat.storycategory_id)}
                             className={`w-full flex items-center gap-3 px-5 py-3 text-left transition-colors cursor-pointer
                                 ${selectedId === cat.storycategory_id
-                                    ? "bg-blue-50 text-blue-600 border-r-4 border-blue-600"
-                                    : "hover:bg-gray-50 text-gray-700"
+                                    ? "bg-[#F6F2FC] text-[#552F92] border-r-4 border-[#6A3DB0]"
+                                    : "hover:bg-[#FAF8FC] text-[#3E3650]"
                                 }`}
                         >
                             {cat.storycategory_image ? (
@@ -56,10 +56,10 @@ export default function StoryCategoryLeft() {
                                     alt={cat.storycategory_name}
                                     width={40}
                                     height={40}
-                                    className="h-10 w-10 rounded-full object-cover shrink-0 border border-gray-200"
+                                    className="h-10 w-10 shrink-0 rounded-[12px] border border-[#EFEBF4] object-cover"
                                 />
                             ) : (
-                                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#2563EB] text-white font-semibold shrink-0">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#F1ECFA] font-semibold text-[#6A3DB0]">
                                     {cat.storycategory_name.charAt(0).toUpperCase()}
                                 </div>
                             )}
@@ -67,7 +67,7 @@ export default function StoryCategoryLeft() {
                         </button>
                     ))
                 ) : (
-                    <div className="py-10 text-center text-gray-400">No categories found.</div>
+                    <div className="py-10 text-center text-[14px] text-[#8A8399]">No categories found.</div>
                 )}
             </div>
         </aside>

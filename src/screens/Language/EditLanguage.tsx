@@ -5,6 +5,7 @@ import LanguageForm from "./LanguageForm";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { getLanguages } from "@/store/slices/LanguageSlices/languageThunk";
 import { useEffect } from "react";
+import { PageHeader } from "@/components/ui/kit";
 
 interface Props {
     id: number;
@@ -22,12 +23,13 @@ export default function EditLanguage({ id }: Props) {
 
     return (
         <DashboardLayout>
-            <div className="p-6">
+            <div className="et-page">
+                <PageHeader title="Edit language" description="Change which language this entry points to, or whether it is the original." />
                 {editItem ? (
                     <LanguageForm editItem={editItem} />
                 ) : (
-                    <div className="bg-white border border-gray-200 rounded-[12px] flex items-center justify-center h-40">
-                        <p className="text-sm text-[#667085]">Loading language...</p>
+                    <div className="et-panel flex h-40 max-w-3xl items-center justify-center">
+                        <p className="text-[14px] text-[#6C6580]">Loading language…</p>
                     </div>
                 )}
             </div>

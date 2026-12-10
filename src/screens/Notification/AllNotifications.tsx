@@ -8,7 +8,8 @@ import Pagination from "@/components/common/Pagination";
 import TableSkeleton from "@/components/common/TableSkeleton";
 import DateTime from "@/components/common/DateTime";
 import Tags from "@/components/common/Tag";
-import { SearchX, Plus } from "lucide-react";
+import { Bell, Plus } from "lucide-react";
+import { PageHeader, EmptyState } from "@/components/ui/kit";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { getNotifications } from "@/store/slices/NotificationSlices/notificationThunk";
 
@@ -26,66 +27,66 @@ export default function AllNotifications() {
 
     return (
         <DashboardLayout>
-            <div className="px-4 sm:px-8 pt-4 pb-12 font-inter">
+            <div className="et-page">
 
-                <div className="mb-8 flex items-center justify-between">
-                    <h1 className="text-[28px] font-semibold text-[#101828] font-poppins">All Notifications</h1>
-                    <button
-                        onClick={() => router.push("/notifications/add")}
-                        className="flex items-center gap-2 rounded-[10px] bg-[#2563EB] hover:bg-[#1D4ED8] px-4 py-2.5 text-sm font-medium text-white transition-all"
-                    >
-                        <Plus size={16} /> Add Notification
-                    </button>
-                </div>
-                
+                <PageHeader
+                    title="Notifications"
+                    description="Push notifications sent to app users from this panel, newest first."
+                    actions={
+                        <button
+                            onClick={() => router.push("/notifications/add")}
+                            className="et-btn et-btn-primary"
+                        >
+                            <Plus size={16} /> Send notification
+                        </button>
+                    }
+                />
+
                 {/* Table */}
-                <div className="mt-7 bg-white border border-gray-200 rounded-[10px] overflow-hidden">
+                <div className="et-panel overflow-hidden">
                     <div className="w-full overflow-x-auto">
-                        <table className="min-w-[1100px] w-full text-left border-collapse">
+                        <table className="et-table min-w-[1100px]">
                             <TableHeader
                                 showCheckbox={false}
                                 columns={[
-                                    { label: "Broadcast ID" },
-                                    { label: "Admin" },
-                                    { label: "Title" },
-                                    { label: "Message" },
+                                    { label: "ID" },
+                                    { label: "Notification" },
                                     { label: "Platform" },
-                                    { label: "Created At" },
-                                    { label: "Updated At" },
+                                    { label: "Sent by" },
+                                    { label: "Created" },
+                                    { label: "Updated" },
                                 ]}
                             />
-                            <tbody className="divide-y divide-gray-100">
+                            <tbody>
                                 {loading ? (
                                     <TableSkeleton rows={limit} />
                                 ) : notifications.length > 0 ? (
                                     notifications.map((n) => (
-                                        <tr key={n.broadcast_id} className="transition-all duration-200 hover:bg-[#F9FAFB]">
-                                            <td className="px-6 py-4 text-sm font-semibold text-[#101828]">
-                                                #{n.broadcast_id}
+                                        <tr key={n.broadcast_id}>
+                                            <td className="align-top">
+                                                <span className="et-id">#{n.broadcast_id}</span>
                                             </td>
-                                            <td className="px-6 py-4">
-                                                <p className="text-sm font-medium text-[#101828]">{n.admin?.full_name ?? "N/A"}</p>
-                                                <p className="text-xs text-[#667085]">{n.admin?.email ?? "—"}</p>
+                                            <td className="max-w-[420px] align-top">
+                                                <p className="line-clamp-2 font-semibold text-[#221A30]">{n.title}</p>
+                                                <p className="mt-0.5 line-clamp-2 text-[13.5px] leading-snug text-[#6C6580]">{n.message}</p>
                                             </td>
-                                            <td className="px-6 py-4 text-sm font-medium text-[#101828] max-w-[180px]">
-                                                <p className="line-clamp-2">{n.title}</p>
-                                            </td>
-                                            <td className="px-6 py-4 text-sm text-[#667085] max-w-[280px]">
-                                                <p className="line-clamp-2">{n.message}</p>
-                                            </td>
-                                            <td className="px-6 py-4">
+                                            <td className="align-top">
                                                 <Tags
                                                     text={n.platform}
                                                     variant={n.platform === "ios" ? "blue" : n.platform === "android" ? "green" : "purple"}
                                                 />
                                             </td>
-                                            <td className="px-6 py-4">
+                                            <td className="align-top">
+                                                <p className="font-medium text-[#221A30]">{n.admin?.full_name ?? "N/A"}</p>
+                                                <p className="text-[12.5px] text-[#8A8399]">{n.admin?.email ?? "—"}</p>
+                                            </td>
+                                            <td className="align-top">
                                                 <DateTime
                                                     date={new Date(n.createdAt).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
                                                     time={new Date(n.createdAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
                                                 />
                                             </td>
-                                            <td className="px-6 py-4">
+                                            <td className="align-top">
                                                 <DateTime
                                                     date={new Date(n.updatedAt).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
                                                     time={new Date(n.updatedAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
@@ -95,14 +96,12 @@ export default function AllNotifications() {
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan={7} className="py-20">
-                                            <div className="flex flex-col items-center justify-center">
-                                                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#EFF6FF]">
-                                                    <SearchX size={30} className="text-[#2563EB]" />
-                                                </div>
-                                                <h3 className="mt-5 text-xl font-semibold text-[#101828]">No Notifications Found</h3>
-                                                <p className="mt-2 text-[15px] text-[#667085]">No notifications have been sent yet.</p>
-                                            </div>
+                                        <td colSpan={6} className="!p-0">
+                                            <EmptyState
+                                                icon={<Bell size={24} />}
+                                                title="No notifications sent yet"
+                                                body="Use Send notification to write your first push to app users."
+                                            />
                                         </td>
                                     </tr>
                                 )}
@@ -112,7 +111,7 @@ export default function AllNotifications() {
                 </div>
 
                 {/* Pagination */}
-                <div className="mt-6 w-full">
+                <div className="mt-4 w-full">
                     <Pagination
                         currentPage={pagination.page}
                         totalPages={pagination.totalPages}

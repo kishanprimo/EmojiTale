@@ -113,15 +113,32 @@ const formatTime = (ms: number | null | undefined) => {
 };
 
 const Badge = ({ tone, children }: { tone: "gray" | "blue" | "amber" | "green" | "red"; children: ReactNode }) => {
+    // Plain hex so the five states stay distinct (the gray/blue scales are plum-tinted globally).
     const style = {
-        gray: "bg-gray-100 text-gray-700",
-        blue: "bg-blue-50 text-blue-700",
-        amber: "bg-amber-50 text-amber-800",
-        green: "bg-green-50 text-green-700",
-        red: "bg-red-50 text-red-700",
+        gray: "bg-[#F3F1F7] text-[#5C566B]",
+        blue: "bg-[#E8F1FC] text-[#2C5C9E]",
+        amber: "bg-[#FFF3DC] text-[#8A5300]",
+        green: "bg-[#E9F6EE] text-[#21794A]",
+        red: "bg-[#FDF1F3] text-[#C8324A]",
     }[tone];
-    return <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium ${style}`}>{children}</span>;
+    return <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${style}`}>{children}</span>;
 };
+
+/** Section heading of the studio: step number, icon, title and one line under it. */
+const StepTitle = ({ n, icon, title, sub }: { n: number; icon: ReactNode; title: string; sub?: string }) => (
+    <div className="flex min-w-0 items-center gap-3">
+        <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-[#F1ECFA] text-[#6A3DB0]">
+            {icon}
+            <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#6A3DB0] px-1 text-[11px] font-semibold text-white ring-2 ring-white">
+                {n}
+            </span>
+        </span>
+        <div className="min-w-0">
+            <h2 className="et-section-title">{title}</h2>
+            {sub ? <p className="et-section-sub">{sub}</p> : null}
+        </div>
+    </div>
+);
 
 /** Where a language stands, in a word. */
 const languageState = (l: StudioLanguage) => {
@@ -186,28 +203,29 @@ export default function StoryStudio({ id }: { id: number }) {
 
     return (
         <DashboardLayout>
-            <div className="mx-auto max-w-5xl space-y-5 p-1">
-                <div className="flex items-center gap-3">
-                    <Link
-                        href="/admin-story/all"
-                        className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
-                        title="All stories"
-                    >
-                        <ArrowLeft size={16} />
-                    </Link>
+            <div className="et-page">
+              <div className="max-w-5xl space-y-6">
+                <Link
+                    href="/admin-story/all"
+                    className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#6C6580] hover:text-[#552F92]"
+                    title="All stories"
+                >
+                    <ArrowLeft size={15} /> Story library
+                </Link>
+                <div className="flex flex-wrap items-center gap-4">
                     {overview?.cover_image && (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={overview.cover_image} alt="" className="h-11 w-11 rounded-lg object-cover" />
+                        <img src={overview.cover_image} alt="" className="h-20 w-20 rounded-[16px] border border-[#EFEBF4] object-cover shadow-[0_1px_2px_rgb(42_31_61/0.06)]" />
                     )}
                     <div className="mr-auto min-w-0">
-                        <p className="text-xs font-medium uppercase tracking-wide text-[#667085]">Story</p>
-                        <h1 className="truncate text-lg font-semibold text-[#101828]">{overview?.title ?? "Loading…"}</h1>
+                        <p className="text-[13px] font-medium text-[#8A8399]">Story studio</p>
+                        <h1 className="et-title truncate">{overview?.title ?? "Loading…"}</h1>
                     </div>
                     {overview && <Badge tone={overview.is_active ? "green" : "gray"}>{overview.is_active ? "Live in the app" : "Hidden"}</Badge>}
                 </div>
 
                 {loadError && (
-                    <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                    <div className="flex items-center gap-2 rounded-[14px] border border-[#F1C9D0] bg-[#FDF1F3] px-4 py-3 text-sm text-[#A9263C]">
                         <TriangleAlert size={16} /> {loadError}
                     </div>
                 )}
@@ -220,6 +238,7 @@ export default function StoryStudio({ id }: { id: number }) {
                         <AudioSection storyId={id} overview={overview} reload={load} />
                     </>
                 )}
+              </div>
             </div>
         </DashboardLayout>
     );
@@ -237,22 +256,22 @@ function Summary({ overview }: { overview: StudioOverview }) {
     ].filter(Boolean);
     return (
         <div
-            className={`flex flex-wrap items-center gap-3 rounded-xl border p-4 ${
-                todo.length ? "border-blue-200 bg-[#F5F8FF]" : "border-green-200 bg-green-50"
+            className={`flex flex-wrap items-center gap-4 rounded-[16px] border px-5 py-4 ${
+                todo.length ? "border-[#DCCFF2] bg-[#F6F2FC]" : "border-[#CBE8D6] bg-[#F1FAF4]"
             }`}
         >
             {writing ? (
-                <Loader2 size={18} className="animate-spin text-[#2563EB]" />
+                <Loader2 size={18} className="animate-spin text-[#6A3DB0]" />
             ) : todo.length ? (
-                <TriangleAlert size={18} className="text-[#2563EB]" />
+                <TriangleAlert size={18} className="text-[#6A3DB0]" />
             ) : (
-                <CheckCircle2 size={20} className="text-green-600" />
+                <CheckCircle2 size={20} className="text-[#21794A]" />
             )}
             <div className="mr-auto">
-                <p className={`text-sm font-semibold ${todo.length ? "text-[#1D4ED8]" : "text-green-800"}`}>
+                <p className={`font-[family-name:var(--font-display)] text-[14.5px] font-semibold ${todo.length ? "text-[#552F92]" : "text-[#1B6440]"}`}>
                     {todo.length ? todo.join(" · ") : "All done: everything is saved and live, there is nothing to publish"}
                 </p>
-                <p className="text-xs text-[#475467]">
+                <p className="mt-0.5 text-[13px] text-[#544C66]">
                     {ready} of {native.length} languages ready · audio: {overview.provider === "elevenlabs" ? "ElevenLabs (free voice where it has none)" : "free voice"}
                 </p>
             </div>
@@ -264,30 +283,31 @@ function Summary({ overview }: { overview: StudioOverview }) {
 
 function StorySection({ overview }: { overview: StudioOverview }) {
     return (
-        <section className="space-y-3 rounded-xl border border-gray-200 bg-white p-4">
-            <div className="flex items-center gap-2">
-                <BookOpen size={18} className="text-[#2563EB]" />
-                <p className="mr-auto text-sm font-semibold text-[#101828]">1. Story · {overview.pages.length} pages in English</p>
+        <section className="et-panel">
+            <div className="et-panel-head">
+                <StepTitle n={1} icon={<BookOpen size={16} />} title="Story" sub={`${overview.pages.length} pages in English`} />
                 <Link
                     href={`/admin-story/edit/${overview.adminstory_id}`}
-                    className="flex items-center gap-1.5 rounded-[10px] border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-[#344054] hover:bg-gray-50"
+                    className="et-btn et-btn-sm et-btn-secondary"
                 >
                     <Pencil size={14} /> Edit story
                 </Link>
             </div>
-            <div className="flex gap-3 overflow-x-auto pb-1">
+            <div className="et-panel-body space-y-4">
+            <div className="-mx-1 flex gap-4 overflow-x-auto px-1 pb-2">
                 {overview.pages.map((p, i) => (
-                    <div key={p.storymedia_id} className="w-44 shrink-0 space-y-1.5">
+                    <div key={p.storymedia_id} className="w-56 shrink-0 space-y-2">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        {p.image ? <img src={p.image} alt="" className="h-28 w-44 rounded-lg object-cover" /> : <div className="h-28 w-44 rounded-lg bg-gray-100" />}
-                        <p className="text-[11px] font-medium text-[#667085]">Page {i + 1}</p>
-                        <p className="line-clamp-3 text-xs leading-relaxed text-[#344054]">{p.text}</p>
+                        {p.image ? <img src={p.image} alt="" className="aspect-[4/3] w-56 rounded-[14px] border border-[#EFEBF4] object-cover" /> : <div className="et-well aspect-[4/3] w-56" />}
+                        <p className="text-[12.5px] font-semibold text-[#8A8399]">Page {i + 1}</p>
+                        <p className="line-clamp-4 text-[14px] leading-[1.6] text-[#3E3650]">{p.text}</p>
                     </div>
                 ))}
             </div>
-            <p className="text-xs text-[#667085]">
+            <p className="et-help">
                 Changing the English later marks the languages “English changed”; update them below with one click.
             </p>
+            </div>
         </section>
     );
 }
@@ -333,20 +353,20 @@ function LanguagesSection({ storyId, overview, reload }: { storyId: number; over
     };
 
     return (
-        <section className="space-y-3 rounded-xl border border-gray-200 bg-white p-4">
-            <div className="flex items-center gap-2">
-                <Languages size={18} className="text-[#2563EB]" />
-                <p className="text-sm font-semibold text-[#101828]">2. Languages</p>
+        <section className="et-panel">
+            <div className="et-panel-head">
+                <StepTitle n={2} icon={<Languages size={16} />} title="Languages" sub="Written natively, checked, then live" />
             </div>
-            <p className="text-xs text-[#667085]">
+            <div className="et-panel-body space-y-4">
+            <p className="max-w-[80ch] text-[14px] leading-relaxed text-[#544C66]">
                 Each language is written fresh by a native storyteller (not translated line by line), then a native editor reads it and scores it.
                 A language that passes is <b>Ready</b> and live at once. One that does not says <b>Needs a look</b>: read it, fix any line, and accept it.
                 Until then the app shows it anyway, so nothing is ever missing.
             </p>
 
             {outOfDate.length > 0 && (
-                <div className="flex flex-wrap items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-                    <TriangleAlert size={16} />
+                <div className="flex flex-wrap items-center gap-3 rounded-[14px] border border-[#F3DDB0] bg-[#FFF8EA] px-4 py-3 text-sm text-[#5E3C00]">
+                    <TriangleAlert size={16} className="shrink-0 text-[#B86E00]" />
                     <p className="mr-auto">
                         The English changed after {outOfDate.length} language{outOfDate.length > 1 ? "s were" : " was"} written. Writing again replaces any hand edits
                         (about ${(0.035 * outOfDate.length).toFixed(2)}).
@@ -355,41 +375,41 @@ function LanguagesSection({ storyId, overview, reload }: { storyId: number; over
                         type="button"
                         disabled={working}
                         onClick={() => write(outOfDate.map((l) => l.code), true)}
-                        className="flex items-center gap-1.5 rounded-[10px] bg-amber-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-amber-700 disabled:opacity-50"
+                        className="et-btn et-btn-sm bg-[#B86E00] text-white hover:bg-[#965900]"
                     >
                         <RotateCcw size={14} /> Update {outOfDate.length}
                     </button>
                 </div>
             )}
             {unwritten.length > 0 && (
-                <div className="flex flex-wrap items-center gap-3 rounded-lg border border-blue-200 bg-[#F5F8FF] p-3 text-sm text-[#1D4ED8]">
-                    <Sparkles size={16} />
+                <div className="flex flex-wrap items-center gap-3 rounded-[14px] border border-[#DCCFF2] bg-[#F6F2FC] px-4 py-3 text-sm text-[#552F92]">
+                    <Sparkles size={16} className="shrink-0" />
                     <p className="mr-auto">{unwritten.length} chosen language{unwritten.length > 1 ? "s are" : " is"} not written yet.</p>
                     <button
                         type="button"
                         disabled={working}
                         onClick={() => write(unwritten.map((l) => l.code))}
-                        className="flex items-center gap-1.5 rounded-[10px] bg-[#2563EB] px-3 py-1.5 text-sm font-medium text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+                        className="et-btn et-btn-sm et-btn-primary"
                     >
                         Write {unwritten.length}
                     </button>
                 </div>
             )}
 
-            <div className="overflow-hidden rounded-lg border border-gray-200">
+            <div className="overflow-hidden rounded-[16px] border border-[#E8E4EF]">
                 {[...overview.languages.filter((l) => l.is_source), ...native].map((l) => {
                     const state = languageState(l);
                     const isOpen = open === l.code;
                     const scores = l.review?.scores;
                     return (
-                        <div key={l.code} className="border-b border-gray-100 last:border-b-0">
-                            <div className="flex flex-wrap items-center gap-3 px-3 py-2.5">
-                                <p className="w-28 text-sm font-medium text-[#101828]">{l.name}</p>
+                        <div key={l.code} className="border-b border-[#F2EFF6] last:border-b-0">
+                            <div className={`flex flex-wrap items-center gap-3 px-4 py-3 ${isOpen ? "bg-[#FAF8FC]" : ""}`}>
+                                <p className="w-28 font-[family-name:var(--font-display)] text-[14px] font-semibold text-[#221A30]">{l.name}</p>
                                 <Badge tone={state.tone}>
                                     {l.status === "translating" && <Loader2 size={11} className="animate-spin" />}
                                     {state.label}
                                 </Badge>
-                                <p className="mr-auto truncate text-xs text-[#667085]">
+                                <p className="mr-auto min-w-0 truncate text-[13px] text-[#6C6580]">
                                     {l.is_source
                                         ? "The story as written"
                                         : l.status === "failed"
@@ -407,16 +427,17 @@ function LanguagesSection({ storyId, overview, reload }: { storyId: number; over
                                         onClick={() => {
                                             if (window.confirm(`Write ${l.name} again from the English? This replaces its current text, hand edits included.`)) void write([l.code], true);
                                         }}
-                                        className="flex items-center gap-1 px-1.5 py-1 text-xs font-medium text-[#475467] hover:underline disabled:opacity-50"
+                                        className="et-btn et-btn-sm bg-transparent px-2 text-[#544C66] hover:bg-[#F1ECFA] hover:text-[#552F92]"
                                     >
-                                        <RotateCcw size={12} /> Write again
+                                        <RotateCcw size={13} /> Write again
                                     </button>
                                 )}
                                 {l.status !== "translating" && (
                                     <button
                                         type="button"
                                         onClick={() => setOpen(isOpen ? null : l.code)}
-                                        className="flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-[#344054] hover:bg-gray-50"
+                                        aria-expanded={isOpen}
+                                        className="et-btn et-btn-sm et-btn-secondary"
                                     >
                                         {isOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />} {l.is_source ? "Read" : "Read & edit"}
                                     </button>
@@ -427,7 +448,7 @@ function LanguagesSection({ storyId, overview, reload }: { storyId: number; over
                                         disabled={working}
                                         onClick={() => choose(l.code, false)}
                                         title="Back to the old translator"
-                                        className="px-1 text-xs text-[#98A2B3] hover:text-red-600 disabled:opacity-50"
+                                        className="et-btn et-btn-sm bg-transparent px-2 text-[#8A8399] hover:bg-[#FDF1F3] hover:text-[#C8324A]"
                                     >
                                         Remove
                                     </button>
@@ -440,21 +461,22 @@ function LanguagesSection({ storyId, overview, reload }: { storyId: number; over
             </div>
 
             {others.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2 text-xs text-[#667085]">
-                    <span>Still on the old translator:</span>
+                <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#6C6580]">
+                    <span className="mr-1">Still on the old translator:</span>
                     {others.map((l) => (
                         <button
                             key={l.code}
                             type="button"
                             disabled={working}
                             onClick={() => choose(l.code, true)}
-                            className="rounded-full border border-gray-200 bg-white px-2.5 py-1 font-medium text-[#344054] hover:border-blue-300 hover:bg-[#F5F8FF] disabled:opacity-50"
+                            className="rounded-full border border-[#E8E4EF] bg-white px-3 py-1 font-medium text-[#3E3650] transition-colors hover:border-[#C9BFDB] hover:bg-[#F6F2FC] disabled:opacity-50"
                         >
                             + {l.name}
                         </button>
                     ))}
                 </div>
             )}
+            </div>
         </section>
     );
 }
@@ -517,11 +539,11 @@ function LanguageEditor({ storyId, lang, reload }: { storyId: number; lang: Stud
     };
 
     return (
-        <div className="space-y-3 border-t border-gray-100 bg-[#FCFCFD] p-3">
+        <div className="space-y-4 border-t border-[#EFEBF4] bg-[#FAF8FC] p-4">
             {notes.length > 0 && (
-                <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-                    <p className="mb-1 font-semibold">The editor&apos;s notes</p>
-                    <ul className="list-disc space-y-0.5 pl-4">
+                <div className="rounded-[14px] border border-[#F3DDB0] bg-[#FFF8EA] px-4 py-3 text-[13.5px] text-[#5E3C00]">
+                    <p className="mb-1.5 font-[family-name:var(--font-display)] font-semibold text-[#3F2800]">The editor&apos;s notes</p>
+                    <ul className="list-disc space-y-1 pl-4 leading-relaxed">
                         {notes.map((n, i) => (
                             <li key={i}>
                                 {pageNumber(n.page) > 0 && <b>Page {pageNumber(n.page)}: </b>}
@@ -537,7 +559,7 @@ function LanguageEditor({ storyId, lang, reload }: { storyId: number; lang: Stud
                     type="button"
                     onClick={save}
                     disabled={saving || changed.length === 0}
-                    className="flex items-center gap-1.5 rounded-[10px] border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-[#344054] hover:bg-gray-50 disabled:opacity-50"
+                    className="et-btn et-btn-sm et-btn-secondary"
                 >
                     {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
                     Save {changed.length ? `(${changed.length})` : ""}
@@ -547,7 +569,7 @@ function LanguageEditor({ storyId, lang, reload }: { storyId: number; lang: Stud
                         type="button"
                         onClick={accept}
                         disabled={accepting || !pages || (lang.accepted_current && !changed.length)}
-                        className="flex items-center gap-1.5 rounded-[10px] bg-green-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50"
+                        className="et-btn et-btn-sm bg-[#21794A] text-white hover:bg-[#1B6440]"
                     >
                         {accepting ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
                         {lang.accepted_current && !changed.length ? "Ready" : "Looks good: accept"}
@@ -555,27 +577,27 @@ function LanguageEditor({ storyId, lang, reload }: { storyId: number; lang: Stud
                 )}
             </div>
             {!pages ? (
-                <div className="flex items-center gap-2 p-4 text-sm text-[#667085]">
-                    <Loader2 size={14} className="animate-spin" /> Loading pages…
+                <div className="flex items-center gap-2 p-4 text-sm text-[#6C6580]">
+                    <Loader2 size={14} className="animate-spin text-[#6A3DB0]" /> Loading pages…
                 </div>
             ) : (
                 <div className="space-y-3">
                     {pages.map((p, i) => (
-                        <div key={p.storymedia_id} className="grid gap-3 rounded-lg border border-gray-100 bg-white p-3 md:grid-cols-[80px_1fr_1fr]">
-                            <div className="flex flex-col items-center gap-1">
+                        <div key={p.storymedia_id} className="grid gap-4 rounded-[16px] border border-[#EFEBF4] bg-white p-4 md:grid-cols-[120px_1fr_1fr]">
+                            <div className="flex flex-col items-start gap-1.5">
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                                {p.image ? <img src={p.image} alt="" className="h-20 w-20 rounded-lg object-cover" /> : <div className="h-20 w-20 rounded-lg bg-gray-100" />}
-                                <span className="text-xs text-[#667085]">Page {i + 1}</span>
+                                {p.image ? <img src={p.image} alt="" className="aspect-square w-[120px] rounded-[14px] border border-[#EFEBF4] object-cover" /> : <div className="et-well aspect-square w-[120px]" />}
+                                <span className="text-[12.5px] font-semibold text-[#8A8399]">Page {i + 1}</span>
                             </div>
-                            {!isSource && <p className="whitespace-pre-line rounded-lg bg-[#F9FAFB] p-2 text-sm text-[#475467]">{p.source}</p>}
+                            {!isSource && <p className="whitespace-pre-line rounded-[12px] bg-[#FAF8FC] px-3.5 py-3 text-[15px] leading-[1.7] text-[#544C66]">{p.source}</p>}
                             <textarea
                                 value={drafts[p.storymedia_id] ?? ""}
                                 onChange={(e) => setDrafts((d) => ({ ...d, [p.storymedia_id]: e.target.value }))}
                                 rows={rowsFor(drafts[p.storymedia_id] ?? "", isSource ? 110 : 52)}
                                 dir={lang.code === "ar" ? "rtl" : "ltr"}
-                                className={`w-full rounded-lg border p-2 text-[15px] leading-relaxed text-[#101828] outline-none focus:border-blue-500 ${
+                                className={`w-full rounded-[12px] border px-3.5 py-3 text-[15px] leading-[1.7] text-[#221A30] outline-none transition-colors focus:border-[#6A3DB0] focus:ring-4 focus:ring-[#F1ECFA] ${
                                     isSource ? "md:col-span-2" : ""
-                                } ${(drafts[p.storymedia_id] ?? "") !== p.text ? "border-amber-300 bg-amber-50/40" : "border-gray-300"}`}
+                                } ${(drafts[p.storymedia_id] ?? "") !== p.text ? "border-[#E9B54F] bg-[#FFFBF2]" : "border-[#DED8E8]"}`}
                             />
                         </div>
                     ))}
@@ -611,25 +633,28 @@ function AudioSection({ storyId, overview, reload }: { storyId: number; overview
             type="button"
             disabled={switching}
             onClick={() => setProvider(value)}
-            className={`flex-1 rounded-xl border p-3 text-left transition disabled:opacity-60 ${
-                overview.provider === value ? "border-[#2563EB] bg-[#F5F8FF] ring-2 ring-blue-100" : "border-gray-200 bg-white hover:bg-gray-50"
+            aria-pressed={overview.provider === value}
+            className={`flex-1 rounded-[16px] border p-4 text-left transition-colors disabled:opacity-60 ${
+                overview.provider === value ? "border-[#6A3DB0] bg-[#F6F2FC] ring-4 ring-[#F1ECFA]" : "border-[#E8E4EF] bg-white hover:border-[#C9BFDB] hover:bg-[#FBF9FE]"
             }`}
         >
-            <p className="flex items-center gap-2 text-sm font-semibold text-[#101828]">
-                <span className={`h-3.5 w-3.5 rounded-full border-2 ${overview.provider === value ? "border-[#2563EB] bg-[#2563EB]" : "border-gray-300"}`} />
+            <p className="flex items-center gap-2.5 font-[family-name:var(--font-display)] text-[14.5px] font-semibold text-[#221A30]">
+                <span className={`flex h-4 w-4 items-center justify-center rounded-full border-2 ${overview.provider === value ? "border-[#6A3DB0]" : "border-[#C9BFDB]"}`}>
+                    {overview.provider === value && <span className="h-2 w-2 rounded-full bg-[#6A3DB0]" />}
+                </span>
                 {title}
             </p>
-            <p className="mt-1 text-xs text-[#667085]">{text}</p>
+            <p className="mt-1.5 text-[13px] leading-relaxed text-[#6C6580]">{text}</p>
         </button>
     );
 
     return (
-        <section className="space-y-3 rounded-xl border border-gray-200 bg-white p-4">
-            <div className="flex items-center gap-2">
-                <AudioLines size={18} className="text-[#2563EB]" />
-                <p className="text-sm font-semibold text-[#101828]">3. Audio</p>
+        <section className="et-panel">
+            <div className="et-panel-head">
+                <StepTitle n={3} icon={<AudioLines size={16} />} title="Audio" sub="Choose how the story is read aloud" />
             </div>
-            <div className="flex flex-col gap-2 sm:flex-row">
+            <div className="et-panel-body space-y-4">
+            <div className="flex flex-col gap-3 sm:flex-row">
                 {option("openai", "Free voice", "Made automatically for every language, page by page. Re-made by itself when a text changes. No cost to confirm.")}
                 {option(
                     "elevenlabs",
@@ -648,6 +673,7 @@ function AudioSection({ storyId, overview, reload }: { storyId: number; overview
             </div>
 
             {eleven && <ElevenLabsVoices storyId={storyId} overview={overview} reload={reload} />}
+            </div>
         </section>
     );
 }
@@ -734,9 +760,9 @@ function ElevenLabsVoices({ storyId, overview, reload }: { storyId: number; over
     const pickIds = new Set(libraryPicks.map((p) => p.id));
 
     return (
-        <div className="space-y-3">
+        <div className="space-y-4 border-t border-[#EFEBF4] pt-4">
             {!overview.configured && (
-                <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                <div className="rounded-[14px] border border-[#F3DDB0] bg-[#FFF8EA] px-4 py-3 text-sm text-[#5E3C00]">
                     No ElevenLabs key yet.{" "}
                     <Link href="/admin-story/elevenlabs" className="font-medium underline">
                         Add it here
@@ -744,17 +770,17 @@ function ElevenLabsVoices({ storyId, overview, reload }: { storyId: number; over
                     (with a step-by-step guide).
                 </div>
             )}
-            <p className="text-right text-xs text-[#667085]">
-                <Link href="/admin-story/elevenlabs" className="underline hover:text-[#2563EB]">
+            <p className="text-right text-[13px] text-[#6C6580]">
+                <Link href="/admin-story/elevenlabs" className="font-medium underline decoration-[#C9BFDB] underline-offset-2 hover:text-[#6A3DB0]">
                     ElevenLabs key and credits
                 </Link>
             </p>
             {voicesError && (
-                <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                <div className="rounded-[14px] border border-[#F3DDB0] bg-[#FFF8EA] px-4 py-3 text-[13px] text-[#5E3C00]">
                     {voicesError}. The ★ favourites below still work.
                 </div>
             )}
-            <div className="overflow-hidden rounded-lg border border-gray-200">
+            <div className="overflow-hidden rounded-[16px] border border-[#E8E4EF]">
                 {spoken.map((l) => {
                     const voiceId = picks[l.code] ?? "";
                     const native = l.is_source ? [] : voices.filter((v) => speaks(v, l.code) && !pickIds.has(v.voice_id));
@@ -769,14 +795,15 @@ function ElevenLabsVoices({ storyId, overview, reload }: { storyId: number; over
                     const a = l.audio;
                     const ready = l.is_source || (l.accepted_current && !l.out_of_date);
                     return (
-                        <div key={l.code} className="border-b border-gray-100 last:border-b-0">
-                            <div className="flex flex-wrap items-center gap-3 px-3 py-2.5">
-                                <p className="w-28 text-sm font-medium text-[#101828]">{l.name}</p>
-                                <div className="relative min-w-[230px] flex-1">
+                        <div key={l.code} className="border-b border-[#F2EFF6] last:border-b-0">
+                            <div className="flex flex-wrap items-center gap-3 px-4 py-3">
+                                <p className="w-28 font-[family-name:var(--font-display)] text-[14px] font-semibold text-[#221A30]">{l.name}</p>
+                                <div className="min-w-[230px] flex-1">
                                     <select
                                         value={voiceId}
                                         onChange={(e) => setPicks((p) => ({ ...p, [l.code]: e.target.value || null }))}
-                                        className="h-9 w-full appearance-none rounded-lg border border-gray-300 bg-white pl-3 pr-8 text-sm text-[#101828] outline-none focus:border-blue-500"
+                                        aria-label={`${l.name} voice`}
+                                        className="et-select !min-h-[38px] !py-1.5 text-[13.5px]"
                                     >
                                         <option value="">Free voice only</option>
                                         {!known && voiceId && <option value={voiceId}>{voiceId}</option>}
@@ -819,14 +846,14 @@ function ElevenLabsVoices({ storyId, overview, reload }: { storyId: number; over
                                             </optgroup>
                                         )}
                                     </select>
-                                    <ChevronDown size={14} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500" />
                                 </div>
                                 <button
                                     type="button"
                                     onClick={() => voiceId && preview(voiceId)}
                                     disabled={!voiceId}
                                     title="Hear this voice"
-                                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-40"
+                                    aria-label="Hear this voice"
+                                    className="et-icon-btn border border-[#DED8E8] disabled:opacity-40"
                                 >
                                     {previewing === voiceId ? <Square size={14} /> : <Play size={14} />}
                                 </button>
@@ -854,9 +881,9 @@ function ElevenLabsVoices({ storyId, overview, reload }: { storyId: number; over
                                     )}
                                 </div>
                             </div>
-                            {a?.status === "failed" && <p className="px-3 pb-2 text-xs text-red-700">{a.error}</p>}
+                            {a?.status === "failed" && <p className="px-4 pb-3 text-[13px] text-[#C8324A]">{a.error}</p>}
                             {listening === l.code && a?.url && (
-                                <div className="px-3 pb-3">
+                                <div className="px-4 pb-4">
                                     <TrackPlayer url={a.url} offsets={a.page_offsets ?? []} durationMs={a.duration_ms} />
                                 </div>
                             )}
@@ -871,7 +898,7 @@ function ElevenLabsVoices({ storyId, overview, reload }: { storyId: number; over
                         type="button"
                         onClick={saveVoices}
                         disabled={saving}
-                        className="flex items-center gap-2 rounded-[10px] bg-[#2563EB] px-4 py-2 text-sm font-medium text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+                        className="et-btn et-btn-primary"
                     >
                         {saving && <Loader2 size={14} className="animate-spin" />}
                         Save {unsaved.length} voice{unsaved.length > 1 ? "s" : ""}
@@ -880,20 +907,20 @@ function ElevenLabsVoices({ storyId, overview, reload }: { storyId: number; over
             )}
 
             {!unsaved.length && pending.pending.length > 0 && !confirming && (
-                <div className="flex items-center justify-end gap-3">
-                    <p className="text-xs text-[#667085]">Until recorded, these languages play in the free voice.</p>
+                <div className="flex flex-wrap items-center justify-end gap-3">
+                    <p className="text-[13px] text-[#6C6580]">Until recorded, these languages play in the free voice.</p>
                     <button
                         type="button"
                         onClick={() => setConfirming(true)}
-                        className="rounded-[10px] bg-[#2563EB] px-4 py-2 text-sm font-medium text-white hover:bg-[#1D4ED8]"
+                        className="et-btn et-btn-primary"
                     >
                         Record {pending.pending.length} language{pending.pending.length > 1 ? "s" : ""}
                     </button>
                 </div>
             )}
             {confirming && (
-                <div className="space-y-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-                    <p className="font-semibold">Confirm the ElevenLabs recording ({overview.model})</p>
+                <div className="space-y-3 rounded-[14px] border border-[#F3DDB0] bg-[#FFF8EA] p-4 text-sm text-[#5E3C00]">
+                    <p className="font-[family-name:var(--font-display)] font-semibold text-[#3F2800]">Confirm the ElevenLabs recording ({overview.model})</p>
                     <ul className="list-disc space-y-1 pl-5 text-[13px]">
                         {pending.pending.map((p) => (
                             <li key={p.code}>
@@ -904,18 +931,18 @@ function ElevenLabsVoices({ storyId, overview, reload }: { storyId: number; over
                         <li>If a text changes later, that language plays in the free voice until you record it again here.</li>
                     </ul>
                     <label className="flex items-center gap-2 text-[13px]">
-                        <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} className="h-4 w-4" />I have read these languages and I
+                        <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} className="h-4 w-4 accent-[#6A3DB0]" />I have read these languages and I
                         am happy with the text.
                     </label>
                     <div className="flex justify-end gap-2">
-                        <button type="button" onClick={() => setConfirming(false)} className="px-3 py-2 text-sm font-medium text-gray-600 hover:underline">
+                        <button type="button" onClick={() => setConfirming(false)} className="et-btn et-btn-secondary">
                             Cancel
                         </button>
                         <button
                             type="button"
                             disabled={!checked || starting}
                             onClick={record}
-                            className="flex items-center gap-2 rounded-[10px] bg-[#2563EB] px-4 py-2 text-sm font-medium text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+                            className="et-btn et-btn-primary"
                         >
                             {starting && <Loader2 size={14} className="animate-spin" />}
                             Confirm and record
@@ -945,13 +972,13 @@ function TrackPlayer({ url, offsets, durationMs }: { url: string; offsets: numbe
                             ref.current.currentTime = o / 1000;
                             void ref.current.play();
                         }}
-                        className={`rounded-md border px-2 py-1 text-xs ${i === page && now > 0 ? "border-[#2563EB] bg-[#F5F8FF] text-[#1D4ED8]" : "border-gray-200 text-[#475467] hover:bg-gray-50"}`}
+                        className={`rounded-full border px-2.5 py-1 text-[12.5px] font-medium transition-colors ${i === page && now > 0 ? "border-[#6A3DB0] bg-[#F6F2FC] text-[#552F92]" : "border-[#E8E4EF] bg-white text-[#544C66] hover:bg-[#FAF8FC]"}`}
                         title={formatTime(o)}
                     >
                         Page {i + 1}
                     </button>
                 ))}
-                <span className="ml-auto self-center text-xs text-[#667085]">{formatTime(durationMs)}</span>
+                <span className="ml-auto self-center text-[13px] tabular-nums text-[#6C6580]">{formatTime(durationMs)}</span>
             </div>
         </div>
     );

@@ -11,57 +11,61 @@ import { SearchX, Plus, Eye, X, FileText } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { getReports } from "@/store/slices/ReportSlices/reportThunk";
 import { ReportItem } from "@/types/ReportTypes/reportTypes";
+import { PageHeader, EmptyState } from "@/components/ui/kit";
 
 function ReportViewModal({ report, onClose }: { report: ReportItem; onClose: () => void }) {
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
+            className="et-backdrop"
             onClick={onClose}
         >
             <div
-                className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh]"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="report-view-title"
+                className="et-modal relative max-w-lg overflow-hidden flex flex-col max-h-[80vh]"
                 onClick={(e) => e.stopPropagation()}
             >
-                {/* Blue header strip */}
-                <div className="bg-[#2563EB] px-6 py-5 flex items-center justify-between">
+                {/* Header */}
+                <div className="flex items-center justify-between gap-3 border-b border-[#F2EFF6] px-6 py-5">
                     <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20">
-                            <FileText size={18} className="text-white" />
+                        <div className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[#F1ECFA]">
+                            <FileText size={18} className="text-[#6A3DB0]" />
                         </div>
                         <div>
-                            <h2 className="text-[17px] font-semibold text-white leading-tight">Report Details</h2>
-                            <p className="text-xs text-blue-100 mt-0.5">#{report.report_id}</p>
+                            <h2 id="report-view-title" className="font-[family-name:var(--font-display)] text-[17px] font-semibold leading-tight text-[#221A30]">Report reason</h2>
+                            <p className="et-id mt-0.5">#{report.report_id}</p>
                         </div>
                     </div>
                     <button
                         onClick={onClose}
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 hover:bg-white/30 transition-colors"
+                        aria-label="Close"
+                        className="et-icon-btn"
                     >
-                        <X size={16} className="text-white" />
+                        <X size={18} />
                     </button>
                 </div>
 
                 {/* Body */}
                 <div className="px-6 py-5 overflow-y-auto flex-1">
-                    <p className="text-[13px] font-semibold text-[#667085] uppercase tracking-wide mb-2">Report Text</p>
-                    <p className="text-[15px] text-[#101828] leading-relaxed whitespace-pre-wrap break-words">
+                    <p className="text-[15px] text-[#221A30] leading-relaxed whitespace-pre-wrap break-words">
                         {report.report_text}
                     </p>
                 </div>
 
                 {/* Footer timestamps */}
-                <div className="border-t border-gray-100 px-6 py-4 flex items-center justify-between bg-[#F9FAFB]">
+                <div className="border-t border-[#F2EFF6] px-6 py-4 flex items-center justify-between bg-[#FAF8FC]">
                     <div>
-                        <p className="text-[11px] text-[#667085] font-medium uppercase tracking-wide">Created</p>
-                        <p className="text-[13px] text-[#344054] font-semibold mt-0.5">
+                        <p className="text-[12px] text-[#8A8399] font-medium">Created</p>
+                        <p className="text-[13px] text-[#3E3650] font-semibold mt-0.5 tabular-nums">
                             {new Date(report.created_at).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
                             {" · "}
                             {new Date(report.created_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
                         </p>
                     </div>
                     <div className="text-right">
-                        <p className="text-[11px] text-[#667085] font-medium uppercase tracking-wide">Updated</p>
-                        <p className="text-[13px] text-[#344054] font-semibold mt-0.5">
+                        <p className="text-[12px] text-[#8A8399] font-medium">Updated</p>
+                        <p className="text-[13px] text-[#3E3650] font-semibold mt-0.5 tabular-nums">
                             {new Date(report.updated_at).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
                             {" · "}
                             {new Date(report.updated_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
@@ -88,76 +92,80 @@ export default function AllReports() {
 
     return (
         <DashboardLayout>
-            <div className="px-4 sm:px-8 pt-4 pb-12 font-inter">
+            <div className="et-page">
 
-                <div className="mb-8 flex items-center justify-between">
-                    <h1 className="text-[28px] font-semibold text-[#101828] font-poppins">All Reports</h1>
-                    <button
-                        onClick={() => router.push("/reports/add")}
-                        className="flex items-center gap-2 rounded-[10px] bg-[#2563EB] hover:bg-[#1D4ED8] px-4 py-2.5 text-sm font-medium text-white transition-all"
-                    >
-                        <Plus size={16} /> Add Report
-                    </button>
-                </div>
+                <PageHeader
+                    title="Reports"
+                    description="The reasons families can pick when they report a story in the app."
+                    actions={
+                        <button
+                            onClick={() => router.push("/reports/add")}
+                            className="et-btn et-btn-primary"
+                        >
+                            <Plus size={16} /> Add reason
+                        </button>
+                    }
+                />
 
-                <div className="overflow-hidden rounded-[10px] border border-gray-200 bg-white">
+                <div className="et-panel overflow-hidden">
                     <div className="w-full overflow-x-auto">
-                        <table className="min-w-[700px] w-full border-collapse text-left">
+                        <table className="et-table min-w-[700px]">
                             <TableHeader
                                 showCheckbox={false}
                                 columns={[
                                     { label: "ID" },
-                                    { label: "Report Text" },
-                                    { label: "Created At" },
-                                    { label: "Updated At" },
-                                    { label: "Action" },
+                                    { label: "Reason" },
+                                    { label: "Created" },
+                                    { label: "Updated" },
+                                    { label: "View", className: "text-right" },
                                 ]}
                             />
-                            <tbody className="divide-y divide-gray-100">
+                            <tbody>
                                 {loading ? (
                                     <TableSkeleton rows={limit} />
                                 ) : reports.length > 0 ? (
                                     reports.map((report) => (
-                                        <tr key={report.report_id} className="transition-all duration-200 hover:bg-[#F9FAFB]">
-                                            <td className="px-6 py-4 text-sm font-semibold text-[#101828]">
-                                                #{report.report_id}
+                                        <tr key={report.report_id}>
+                                            <td>
+                                                <span className="et-id">#{report.report_id}</span>
                                             </td>
-                                            <td className="px-6 py-4 text-sm text-[#667085] max-w-[400px]">
-                                                <p className="line-clamp-2">{report.report_text}</p>
+                                            <td className="max-w-[420px]">
+                                                <p className="line-clamp-2 font-medium text-[#221A30]">{report.report_text}</p>
                                             </td>
-                                            <td className="px-6 py-4">
+                                            <td>
                                                 <DateTime
                                                     date={new Date(report.created_at).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
                                                     time={new Date(report.created_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
                                                 />
                                             </td>
-                                            <td className="px-6 py-4">
+                                            <td>
                                                 <DateTime
                                                     date={new Date(report.updated_at).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
                                                     time={new Date(report.updated_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
                                                 />
                                             </td>
-                                            <td className="px-6 py-4">
-                                                <button
-                                                    onClick={() => setViewReport(report)}
-                                                    className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EFF6FF] hover:bg-[#DBEAFE] transition-colors"
-                                                    title="View Report"
-                                                >
-                                                    <Eye size={15} className="text-[#2563EB]" />
-                                                </button>
+                                            <td>
+                                                <div className="flex justify-end">
+                                                    <button
+                                                        onClick={() => setViewReport(report)}
+                                                        className="et-icon-btn"
+                                                        title="View reason"
+                                                        aria-label={`View report reason #${report.report_id}`}
+                                                    >
+                                                        <Eye size={16} />
+                                                    </button>
+                                                </div>
                                             </td>
                                         </tr>
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan={5} className="py-20">
-                                            <div className="flex flex-col items-center justify-center">
-                                                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#EFF6FF]">
-                                                    <SearchX size={30} className="text-[#2563EB]" />
-                                                </div>
-                                                <h3 className="mt-5 text-xl font-semibold text-[#101828]">No Reports Found</h3>
-                                                <p className="mt-2 text-[15px] text-[#667085]">No reports have been added yet.</p>
-                                            </div>
+                                        <td colSpan={5} className="!p-0">
+                                            <EmptyState
+                                                icon={<SearchX size={24} />}
+                                                title="No report reasons yet"
+                                                body="Add a reason so families can tell you what is wrong with a story."
+                                            />
                                         </td>
                                     </tr>
                                 )}
@@ -166,7 +174,7 @@ export default function AllReports() {
                     </div>
                 </div>
 
-                <div className="mt-6 w-full">
+                <div className="mt-4 w-full">
                     <Pagination
                         currentPage={pagination.page}
                         totalPages={pagination.totalPages}

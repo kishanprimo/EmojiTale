@@ -10,6 +10,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { getNewsLetters } from "@/store/slices/NewsLetterSlice/newsLetterThunk";
 import { Download, ChevronDown, SearchX } from "lucide-react";
 import { useDebounce } from "@/hooks/useDebounce";
+import { PageHeader, EmptyState } from "@/components/ui/kit";
 
 export default function NewsLetter() {
     const [searchTerm, setSearchTerm] = useState("");
@@ -51,76 +52,76 @@ export default function NewsLetter() {
 
     return (
         <DashboardLayout>
-            <div className="px-4 sm:px-8 pt-4 pb-12 font-inter">
+            <div className="et-page">
 
-                {/* Header */}
-                <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                    <h1 className="text-[28px] font-semibold text-[#101828] font-poppins">
-                        Newsletter List
-                    </h1>
-                    <div className="flex items-center gap-3 w-full lg:w-auto lg:flex-1 lg:max-w-xl lg:justify-end">
-                        <div className="flex-1 lg:max-w-sm">
-                            <Search
-                                searchTerm={searchTerm}
-                                setSearchTerm={setSearchTerm}
-                                placeholder="Search by email..."
-                            />
-                        </div>
-                        <div className="relative shrink-0">
-                            <button
-                                onClick={() => setExportOpen(!exportOpen)}
-                                className="flex cursor-pointer items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-[10px] text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
-                            >
-                                <Download size={18} />
-                                Export
-                                <ChevronDown size={16} className={`transition ${exportOpen ? "rotate-180" : ""}`} />
-                            </button>
-                            {exportOpen && (
-                                <div className="absolute right-0 mt-2 w-40 rounded-xl border border-gray-200 bg-white shadow-lg overflow-hidden z-50">
-                                    <button
-                                        onClick={() => { handleExportCSV(); setExportOpen(false); }}
-                                        className="w-full px-4 py-3 text-left text-sm font-medium text-[#344054] hover:bg-gray-50 hover:text-[#101828] transition-colors"
-                                    >
-                                        Export as CSV
-                                    </button>
-                                </div>
-                            )}
-                        </div>
+                <PageHeader
+                    title="Newsletter"
+                    description="Everyone who signed up for EmoTales news by email."
+                />
+
+                {/* Search and export */}
+                <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="w-full sm:max-w-sm">
+                        <Search
+                            searchTerm={searchTerm}
+                            setSearchTerm={setSearchTerm}
+                            placeholder="Search by email"
+                        />
+                    </div>
+                    <div className="relative shrink-0">
+                        <button
+                            onClick={() => setExportOpen(!exportOpen)}
+                            className="et-btn et-btn-secondary"
+                        >
+                            <Download size={16} />
+                            Export
+                            <ChevronDown size={16} className={`transition ${exportOpen ? "rotate-180" : ""}`} />
+                        </button>
+                        {exportOpen && (
+                            <div className="absolute right-0 z-50 mt-2 w-44 overflow-hidden rounded-[14px] border border-[#E8E4EF] bg-white py-1 shadow-[0_8px_24px_rgba(34,26,48,0.08)]">
+                                <button
+                                    onClick={() => { handleExportCSV(); setExportOpen(false); }}
+                                    className="w-full px-4 py-2.5 text-left text-sm font-medium text-[#3E3650] transition-colors hover:bg-[#FAF8FC] hover:text-[#221A30]"
+                                >
+                                    Export as CSV
+                                </button>
+                            </div>
+                        )}
                     </div>
                 </div>
 
                 {/* Table */}
-                <div className="mt-7 bg-white border border-gray-200 rounded-[10px] overflow-hidden">
+                <div className="et-panel overflow-hidden">
                     <div className="w-full overflow-x-auto">
-                        <table className="min-w-[850px] w-full text-left border-collapse">
+                        <table className="et-table min-w-[850px]">
                             <TableHeader
                                 columns={[
-                                    { label: "Subscriber ID" },
+                                    { label: "ID" },
                                     { label: "Email" },
-                                    { label: "Created At" },
-                                    { label: "Updated At" },
+                                    { label: "Subscribed" },
+                                    { label: "Last updated" },
                                 ]}
                                 showCheckbox={false}
                             />
-                            <tbody className="divide-y divide-gray-100">
+                            <tbody>
                                 {loading ? (
                                     <TableSkeleton rows={limit} />
                                 ) : subscribers.length > 0 ? (
                                     subscribers.map((subscriber) => (
-                                        <tr key={subscriber.subscriber_id} className="hover:bg-gray-50 transition-colors">
-                                            <td className="px-6 py-5 text-sm font-medium text-[#101828]">
+                                        <tr key={subscriber.subscriber_id}>
+                                            <td className="et-id">
                                                 #{subscriber.subscriber_id}
                                             </td>
-                                            <td className="px-6 py-5 text-sm text-[#475467]">
+                                            <td className="font-medium text-[#221A30]">
                                                 {subscriber.email}
                                             </td>
-                                            <td className="px-6 py-5">
+                                            <td>
                                                 <DateTime
                                                     date={new Date(subscriber.createdAt).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
                                                     time={new Date(subscriber.createdAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
                                                 />
                                             </td>
-                                            <td className="px-6 py-5">
+                                            <td>
                                                 <DateTime
                                                     date={new Date(subscriber.updatedAt).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
                                                     time={new Date(subscriber.updatedAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
@@ -130,18 +131,12 @@ export default function NewsLetter() {
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan={4} className="py-20">
-                                            <div className="flex flex-col items-center justify-center">
-                                                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#EFF6FF]">
-                                                    <SearchX size={30} className="text-[#2563EB]" />
-                                                </div>
-                                                <h3 className="mt-5 text-xl font-semibold text-[#101828]">
-                                                    No subscribers found
-                                                </h3>
-                                                <p className="mt-2 text-center text-[15px] text-[#667085]">
-                                                    {debouncedSearch ? `No results for "${debouncedSearch}"` : "No newsletter subscribers yet."}
-                                                </p>
-                                            </div>
+                                        <td colSpan={4} className="!p-0">
+                                            <EmptyState
+                                                icon={<SearchX size={24} />}
+                                                title={debouncedSearch ? "No matching subscribers" : "No subscribers yet"}
+                                                body={debouncedSearch ? `Nobody matches "${debouncedSearch}". Try part of the email address.` : "Emails appear here when someone signs up for the newsletter."}
+                                            />
                                         </td>
                                     </tr>
                                 )}
@@ -151,7 +146,7 @@ export default function NewsLetter() {
                 </div>
 
                 {/* Pagination */}
-                <div className="mt-6 w-full">
+                <div className="mt-4 w-full">
                     <Pagination
                         currentPage={pagination.page}
                         totalPages={pagination.totalPages}

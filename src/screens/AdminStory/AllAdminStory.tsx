@@ -12,7 +12,7 @@ import DateTime from "@/components/common/DateTime";
 import Action from "@/components/common/Action";
 import TogglableSwitch from "@/components/common/TogglableSwitch";
 import CategoriesDeleteModal from "@/components/common/CategoriesDeleteModal";
-import { SearchX, X, ChevronLeft, ChevronRight, Plus, ChevronDown, Languages } from "lucide-react";
+import { SearchX, X, ChevronLeft, ChevronRight, Plus, Languages } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { getAdminStories } from "@/store/slices/AdminStorySlices/adminStoryThunk";
 import { updateAdminStory } from "@/store/slices/AdminStorySlices/updateAdminStoryThunk";
@@ -24,6 +24,7 @@ import NarrationPanel from "./NarrationPanel";
 import StudioLink from "./StudioLink";
 import StoryVoicePreview from "./StoryVoicePreview";
 import { getLanguages } from "@/store/slices/LanguageSlices/languageThunk";
+import { PageHeader, EmptyState } from "@/components/ui/kit";
 
 const sortedMedia = (story: AdminStoryItem) =>
     [...story.media].sort((a, b) => a.sort_order - b.sort_order);
@@ -101,24 +102,27 @@ useEffect(() => {
 
     return (
         <DashboardLayout>
-            <div className="px-4 sm:px-8 pt-4 pb-12 font-inter">
+            <div className="et-page">
 
-                <div className="mb-8 flex items-center justify-between">
-                    <h1 className="text-[28px] font-semibold text-[#101828] font-poppins">Admin Stories</h1>
-                    <button
-                        onClick={() => router.push("/admin-story/generate")}
-                        className="flex items-center gap-2 rounded-[10px] bg-[#2563EB] hover:bg-[#1D4ED8] px-4 py-2.5 text-sm font-medium text-white transition-all"
-                    >
-                        <Plus size={16} /> Add Story
-                    </button>
-                </div>
-                  <div className="mb-4 flex flex-wrap  hidden items-center gap-3">
+                <PageHeader
+                    title="Story library"
+                    description="The stories every family can read in the app. Open one to listen, check its pages, or take it into the studio."
+                    actions={
+                        <button
+                            onClick={() => router.push("/admin-story/generate")}
+                            className="et-btn et-btn-primary"
+                        >
+                            <Plus size={16} /> Add story
+                        </button>
+                    }
+                />
+                  <div className="mb-4 flex flex-wrap hidden items-center gap-3">
                     <div className="relative">
                         <Languages size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                         <select
                             value={languageId}
                             onChange={(e) => { setLanguageId(e.target.value ? Number(e.target.value) : ""); setPage(1); }}
-                            className="h-10 min-w-[220px] appearance-none rounded-[10px] border border-gray-300 bg-white pl-9 pr-10 text-sm text-[#101828] outline-none transition-colors focus:border-blue-500"
+                            className="et-select min-w-[240px] pl-9"
                         >
                             <option value="">Default language</option>
                             {languages.map((lang) => (
@@ -127,38 +131,37 @@ useEffect(() => {
                                 </option>
                             ))}
                         </select>
-                        <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500" />
                     </div>
                     {languageId !== "" && (
                         <button
                             type="button"
                             onClick={() => { setLanguageId(""); setPage(1); }}
-                            className="text-sm font-medium text-[#2563EB] hover:underline"
+                            className="et-btn et-btn-sm et-btn-secondary"
                         >
                             Reset
                         </button>
                     )}
                 </div>
 
-                <div className="overflow-hidden rounded-[10px] border border-gray-200 bg-white">
-                    <div className="w-full overflow-x-auto">
-                        <table className="min-w-[900px] w-full border-collapse text-left">
+                <div className="et-panel overflow-hidden">
+                    <div className="overflow-x-auto">
+                        <table className="et-table min-w-[900px]">
                             <TableHeader
                                 showCheckbox={false}
                                 columns={[
                                     { label: "ID" },
-                                    { label: "Cover Image" },
-                                    { label: "Image" },
+                                    { label: "Cover" },
+                                    { label: "First page" },
                                     { label: "Title" },
                                     { label: "Category" },
-                                    { label: "Content" },
+                                    { label: "Opening" },
                                     { label: "Status" },
-                                     { label: "is_premium" },
-                                    { label: "Created At" },
-                                    { label: "Action", className: "text-center" },
+                                     { label: "Pro only" },
+                                    { label: "Created" },
+                                    { label: "Actions", className: "text-center" },
                                 ]}
                             />
-                            <tbody className="divide-y divide-gray-100">
+                            <tbody>
                                 {loading ? (
                                     <TableSkeleton rows={limit} />
                                 ) : stories.length > 0 ? (
@@ -166,79 +169,79 @@ useEffect(() => {
                                         const media = sortedMedia(story);
                                         const firstPage = media[0];
                                         return (
-                                            <tr key={story.adminstory_id} className="transition-all duration-200 hover:bg-[#F9FAFB]">
-                                                <td className="px-6 py-4 text-sm font-semibold text-[#101828]">
+                                            <tr key={story.adminstory_id}>
+                                                <td className="et-id">
                                                     #{story.adminstory_id}
                                                 </td>
-                                                <td className="px-6 py-4">
+                                                <td>
                                                     {story.cover_image ? (
                                                         <Image
                                                             src={proxiedImage(story.cover_image, cacheBust)!}
                                                             alt={`${story.title} cover`}
                                                             width={48}
                                                             height={48}
-                                                            className="h-12 w-12 rounded-xl object-cover border border-gray-200"
+                                                            className="h-14 w-14 rounded-[14px] object-cover border border-[#EFEBF4]"
                                                         />
                                                     ) : (
-                                                        <div className="h-12 w-12 rounded-xl border border-gray-200 bg-gray-100 flex items-center justify-center text-xs text-gray-500">
+                                                        <div className="et-well h-14 w-14 flex items-center justify-center text-xs text-[#A6A0B5]">
                                                             —
                                                         </div>
                                                     )}
                                                 </td>
-                                                <td className="px-6 py-4">
+                                                <td>
                                                     {firstPage ? (
-                                                        <div className="relative h-12 w-12 shrink-0">
+                                                        <div className="relative h-14 w-14 shrink-0">
                                                             <Image
                                                                 src={proxiedImage(firstPage.image, cacheBust)!}
                                                                 alt={story.title}
                                                                 width={48}
                                                                 height={48}
-                                                                className="h-12 w-12 rounded-xl object-cover border border-gray-200"
+                                                                className="h-14 w-14 rounded-[14px] object-cover border border-[#EFEBF4]"
                                                             />
                                                             {media.length > 1 && (
-                                                                <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#2563EB] px-1 text-[10px] font-semibold text-white ring-2 ring-white">
+                                                                <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#6A3DB0] px-1 text-[10px] font-semibold text-white ring-2 ring-white">
                                                                     {media.length}
                                                                 </span>
                                                             )}
                                                         </div>
                                                     ) : (
-                                                        <div className="h-12 w-12 rounded-xl border border-gray-200 bg-gray-100 flex items-center justify-center text-xs text-gray-500">
+                                                        <div className="et-well h-14 w-14 flex items-center justify-center text-xs text-[#A6A0B5]">
                                                             —
                                                         </div>
                                                     )}
                                                 </td>
-                                                <td className="px-6 py-4 text-sm font-medium text-[#101828] max-w-[160px]">
-                                                    <p className="line-clamp-2">{story.title}</p>
+                                                <td className="max-w-[180px]">
+                                                    <p className="line-clamp-2 font-[family-name:var(--font-display)] text-[14px] font-semibold text-[#221A30]">{story.title}</p>
                                                 </td>
-                                                <td className="px-6 py-4 text-sm text-[#667085] whitespace-nowrap">
+                                                <td className="whitespace-nowrap text-[#6C6580]">
                                                     {story.category?.storycategory_name ?? "—"}
                                                 </td>
-                                                <td className="px-6 py-4 text-sm text-[#667085] max-w-[220px]">
+                                                <td className="max-w-[240px] text-[#6C6580]">
                                                     <p className="line-clamp-2 leading-relaxed">{firstPage?.content ?? "—"}</p>
                                                     {media.length > 1 && (
-                                                        <p className="mt-1 text-xs text-[#2563EB]">+{media.length - 1} more page{media.length - 1 > 1 ? "s" : ""}</p>
+                                                        <p className="mt-1 text-[12.5px] font-medium text-[#6A3DB0]">+{media.length - 1} more page{media.length - 1 > 1 ? "s" : ""}</p>
                                                     )}
                                                 </td>
-                                                <td className="px-6 py-4">
+                                                <td>
                                                     <TogglableSwitch
                                                         isActive={story.is_active}
                                                         onToggle={() => handleToggle(story.adminstory_id, story.is_active)}
                                                     />
                                                 </td>
 
-                                                 <td className="px-6 py-4">
+                                                 <td>
                                                     <TogglableSwitch
                                                         isActive={story.is_premium}
                                                         onToggle={() => handleToggleIsPremium(story.adminstory_id, story.is_premium)}
                                                     />
                                                 </td>
-                                                <td className="px-6 py-4">
+                                                <td>
                                                     <DateTime
                                                         date={new Date(story.createdAt).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
                                                         time={new Date(story.createdAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
                                                     />
                                                 </td>
-                                                <td className="px-6 py-4 text-center">
+                                                <td className="text-center">
                                                     <Action
                                                         showView
                                                         showEdit
@@ -253,14 +256,12 @@ useEffect(() => {
                                     })
                                 ) : (
                                     <tr>
-                                        <td colSpan={9} className="py-20">
-                                            <div className="flex flex-col items-center justify-center">
-                                                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#EFF6FF]">
-                                                    <SearchX size={30} className="text-[#2563EB]" />
-                                                </div>
-                                                <h3 className="mt-5 text-xl font-semibold text-[#101828]">No Stories Found</h3>
-                                                <p className="mt-2 text-[15px] text-[#667085]">No admin stories have been generated yet.</p>
-                                            </div>
+                                        <td colSpan={10} className="!p-0">
+                                            <EmptyState
+                                                icon={<SearchX size={24} />}
+                                                title="No stories in the library yet"
+                                                body="Add a story to start the library. Families see it once it is switched on."
+                                            />
                                         </td>
                                     </tr>
                                 )}
@@ -269,7 +270,7 @@ useEffect(() => {
                     </div>
                 </div>
 
-                <div className="mt-6 w-full">
+                <div className="mt-4 w-full">
                     <Pagination
                         currentPage={pagination.page}
                         totalPages={pagination.totalPages}
@@ -289,46 +290,47 @@ useEffect(() => {
                 const currentPage = media[modalPageIndex];
                 return (
                     <div
-                        className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
+                        className="et-backdrop"
                         onClick={() => setViewStory(null)}
                     >
                         <div
-                            className="relative w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl bg-white shadow-2xl"
+                            className="et-modal relative max-w-2xl max-h-[88vh] overflow-y-auto"
                             onClick={(e) => e.stopPropagation()}
                         >
-                            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-gray-100 bg-white px-6 py-4">
+                            <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-[#EFEBF4] bg-white px-6 py-4">
                                 <div className="flex items-center gap-3">
                                     <Image
                                         src={proxiedImage(currentPage?.image, cacheBust) ?? "/globe.svg"}
                                         alt={viewStory.title}
                                         width={40}
                                         height={40}
-                                        className="h-10 w-10 rounded-xl object-cover border border-gray-200"
+                                        className="h-11 w-11 rounded-[12px] object-cover border border-[#EFEBF4]"
                                     />
-                                    <div>
-                                        <h2 className="text-[17px] font-semibold text-[#101828]">{viewStory.title}</h2>
-                                        <p className="text-xs text-[#667085]">
+                                    <div className="min-w-0">
+                                        <h2 className="et-section-title truncate">{viewStory.title}</h2>
+                                        <p className="text-[13px] text-[#6C6580]">
                                             {viewStory.category?.storycategory_name} · #{viewStory.adminstory_id}
                                         </p>
                                     </div>
                                 </div>
                                 <button
                                     onClick={() => setViewStory(null)}
-                                    className="flex h-8 w-8 items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
+                                    aria-label="Close"
+                                    className="et-icon-btn shrink-0"
                                 >
                                     <X size={18} />
                                 </button>
                             </div>
 
                             <div className="p-6 space-y-5">
-                                <div className="flex flex-wrap gap-3">
-                                    <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-medium ${viewStory.is_active ? "bg-green-50 text-green-700" : "bg-red-50 text-red-600"}`}>
+                                <div className="flex flex-wrap gap-2">
+                                    <span className={`et-chip ${viewStory.is_active ? "!bg-[#E9F6EE] !text-[#21794A]" : "!bg-[#FDF1F3] !text-[#C8324A]"}`}>
                                         {viewStory.is_active ? "Active" : "Inactive"}
                                     </span>
-                                    <span className="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">
+                                    <span className="et-chip !bg-[#F1ECFA] !text-[#552F92]">
                                         {viewStory.category?.storycategory_name}
                                     </span>
-                                    <span className="inline-flex items-center rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-600">
+                                    <span className="et-chip">
                                         {new Date(viewStory.createdAt).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
                                     </span>
                                 </div>
@@ -346,9 +348,9 @@ useEffect(() => {
                                 )}
 
                                 {media.length > 0 ? (
-                                    <div className="rounded-xl border border-gray-100 bg-[#F9FAFB] p-5 space-y-4">
+                                    <div className="et-well p-5 space-y-4">
                                         <div className="flex items-center justify-between">
-                                            <p className="text-[13px] font-semibold uppercase tracking-wide text-[#8A8A8A]">
+                                            <p className="text-[13.5px] font-semibold text-[#6C6580]">
                                                 Page {modalPageIndex + 1} of {media.length}
                                             </p>
                                             {media.length > 1 && (
@@ -357,7 +359,8 @@ useEffect(() => {
                                                         type="button"
                                                         onClick={() => setModalPageIndex((i) => Math.max(0, i - 1))}
                                                         disabled={modalPageIndex === 0}
-                                                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                                                        aria-label="Previous page"
+                                                        className="et-icon-btn disabled:cursor-not-allowed disabled:opacity-40"
                                                     >
                                                         <ChevronLeft size={14} />
                                                     </button>
@@ -365,7 +368,8 @@ useEffect(() => {
                                                         type="button"
                                                         onClick={() => setModalPageIndex((i) => Math.min(media.length - 1, i + 1))}
                                                         disabled={modalPageIndex === media.length - 1}
-                                                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                                                        aria-label="Next page"
+                                                        className="et-icon-btn disabled:cursor-not-allowed disabled:opacity-40"
                                                     >
                                                         <ChevronRight size={14} />
                                                     </button>
@@ -375,7 +379,7 @@ useEffect(() => {
 
                                         {currentPage && (
                                             <>
-                                                <div className="relative h-56 w-full overflow-hidden rounded-xl border border-gray-200">
+                                                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[16px] border border-[#EFEBF4] bg-white">
                                                     <Image
                                                         src={proxiedImage(currentPage.image, cacheBust)!}
                                                         alt={`Page ${modalPageIndex + 1}`}
@@ -383,13 +387,13 @@ useEffect(() => {
                                                         className="object-cover"
                                                     />
                                                 </div>
-                                                <p className="text-sm text-[#344054] leading-7 whitespace-pre-wrap">{currentPage.content}</p>
+                                                <p className="max-w-[60ch] text-[16px] leading-[1.75] text-[#3E3650] whitespace-pre-wrap">{currentPage.content}</p>
                                             </>
                                         )}
                                     </div>
                                 ) : (
-                                    <div className="rounded-xl bg-[#F9FAFB] border border-gray-100 p-5">
-                                        <p className="text-sm text-[#667085]">No pages found for this story.</p>
+                                    <div className="et-well p-5">
+                                        <p className="text-sm text-[#6C6580]">This story has no pages yet. Edit it to add some.</p>
                                     </div>
                                 )}
                             </div>

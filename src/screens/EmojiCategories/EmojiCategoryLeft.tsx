@@ -22,39 +22,42 @@ export default function EmojiCategoryLeft() {
     );
 
     return (
-        <aside className="h-[calc(100vh-220px)] bg-white border border-gray-200 rounded-[12px] flex flex-col overflow-hidden">
-            <div className="border-b border-gray-200 p-6">
-                <h2 className="text-[24px] font-semibold text-[#101828]">Categories</h2>
+        <aside className="et-panel flex h-[calc(100vh-220px)] flex-col overflow-hidden">
+            <div className="et-panel-head">
+                <div className="min-w-0">
+                    <h2 className="et-section-title">Categories</h2>
+                    <p className="et-section-sub">{categories.length} on the shelf</p>
+                </div>
             </div>
 
-            <div className="border-b border-gray-100 p-4">
+            <div className="border-b border-[#EFEBF4] p-3">
                 <Search
                     searchTerm={searchTerm}
                     setSearchTerm={setSearchTerm}
-                    placeholder="Search category..."
+                    placeholder="Search categories"
                 />
             </div>
 
-            <div className="flex-1 overflow-y-auto py-2 scrollbar-thin">
+            <div className="flex-1 overflow-y-auto p-2 scrollbar-thin">
                 {filtered.length > 0 ? (
                     filtered.map((cat) => (
                         <button
                             key={cat.emoji_category_id}
                             onClick={() => setSelectedId(cat.emoji_category_id)}
-                            className={`w-full flex items-center gap-3 px-5 py-3 text-left transition-colors cursor-pointer
+                            className={`flex w-full cursor-pointer items-center gap-3 rounded-[12px] px-3 py-2 text-left transition-colors
                                 ${selectedId === cat.emoji_category_id
-                                    ? "bg-blue-50 text-blue-600 border-r-4 border-blue-600"
-                                    : "hover:bg-gray-50 text-gray-700"
+                                    ? "bg-[#F1ECFA] text-[#552F92]"
+                                    : "text-[#3E3650] hover:bg-[#FAF8FC]"
                                 }`}
                         >
-                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#2563EB] text-white font-semibold shrink-0">
+                            <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] font-[family-name:var(--font-display)] font-semibold ${selectedId === cat.emoji_category_id ? "bg-white text-[#6A3DB0]" : "bg-[#F1ECFA] text-[#6A3DB0]"}`}>
                                 {cat.name.charAt(0).toUpperCase()}
-                            </div>
-                            <p className="text-[15px] font-medium truncate">{cat.name}</p>
+                            </span>
+                            <p className="truncate text-[14px] font-medium">{cat.name}</p>
                         </button>
                     ))
                 ) : (
-                    <div className="py-10 text-center text-gray-400">No categories found.</div>
+                    <div className="px-4 py-10 text-center text-sm text-[#7A7389]">No categories match that search.</div>
                 )}
             </div>
         </aside>

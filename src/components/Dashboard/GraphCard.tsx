@@ -46,9 +46,9 @@ interface CustomTooltipProps {
 function CustomTooltip({ active, payload, label, period }: CustomTooltipProps) {
     if (!active || !payload?.length || !label) return null;
     return (
-        <div className="rounded-[8px] border border-gray-200 bg-white px-3 py-2 shadow-sm">
-            <p className="text-xs text-[#667085]">{formatLabel(period, label)}</p>
-            <p className="text-sm font-semibold text-[#101828]">{payload[0].value} count</p>
+        <div className="rounded-xl border border-[#E8E4EF] bg-white px-3 py-2 shadow-lg">
+            <p className="text-xs text-[#6C6580]">{formatLabel(period, label)}</p>
+            <p className="text-sm font-semibold text-[#221A30]">{payload[0].value}</p>
         </div>
     );
 }
@@ -72,7 +72,7 @@ export default function GraphCard({
     period,
     onPeriodChange,
     loading = false,
-    color = "#2563EB",
+    color = "#6A3DB0",
     dateRange,
     onDateRangeChange,
 }: GraphCardProps) {
@@ -86,12 +86,12 @@ export default function GraphCard({
     const total = data.reduce((sum, d) => sum + d.count, 0);
 
     return (
-        <div className="bg-white p-5 rounded-[10px] border border-gray-200">
+        <div className="et-panel p-6">
             <div className="flex flex-wrap items-start justify-between gap-3 mb-1">
                 <div>
-                    <h3 className="text-[16px] font-semibold text-[#101828] font-poppins">{title}</h3>
+                    <h3 className="et-section-title">{title}</h3>
                     {subtitle ? (
-                        <p className="text-[13px] text-[#667085] mt-0.5">{subtitle}</p>
+                        <p className="et-section-sub">{subtitle}</p>
                     ) : null}
                 </div>
 
@@ -100,7 +100,8 @@ export default function GraphCard({
                         <button
                             type="button"
                             onClick={() => setShowDateFilter((s) => !s)}
-                            className="h-9 rounded-[8px] border border-gray-300 bg-white px-3 text-[13px] font-medium text-[#344054] hover:bg-gray-50 transition-colors"
+                            className="et-btn et-btn-secondary et-btn-sm"
+                            aria-pressed={showDateFilter}
                         >
                             Custom range
                         </button>
@@ -110,7 +111,7 @@ export default function GraphCard({
                         <select
                             value={period}
                             onChange={(e) => onPeriodChange(e.target.value as GraphPeriod)}
-                            className="h-9 rounded-[8px] border border-gray-300 bg-white pl-3 pr-8 text-[13px] font-medium text-[#344054] outline-none appearance-none focus:border-blue-500 transition-colors"
+                            className="et-select !min-h-[34px] !rounded-[10px] !py-1 !pl-3 !pr-9 !text-[13px] !bg-none"
                         >
                             {PERIOD_OPTIONS.map((opt) => (
                                 <option key={opt.value} value={opt.value}>
@@ -129,27 +130,27 @@ export default function GraphCard({
                         type="date"
                         value={dateRange?.from ?? ""}
                         onChange={(e) => onDateRangeChange({ from: e.target.value, to: dateRange?.to ?? "" })}
-                        className="h-9 rounded-[8px] border border-gray-300 bg-white px-3 text-[13px] text-[#344054] outline-none focus:border-blue-500"
+                        className="et-input !min-h-[36px] !w-auto !py-1 !text-[13px]"
                     />
-                    <span className="text-[13px] text-[#667085]">to</span>
+                    <span className="text-[13px] text-[#6C6580]">to</span>
                     <input
                         type="date"
                         value={dateRange?.to ?? ""}
                         onChange={(e) => onDateRangeChange({ from: dateRange?.from ?? "", to: e.target.value })}
-                        className="h-9 rounded-[8px] border border-gray-300 bg-white px-3 text-[13px] text-[#344054] outline-none focus:border-blue-500"
+                        className="et-input !min-h-[36px] !w-auto !py-1 !text-[13px]"
                     />
                 </div>
             ) : null}
 
-            <p className="text-[26px] font-bold text-[#101828] mt-2">{total.toLocaleString()}</p>
-            <p className="text-[13px] text-[#667085] mb-4">Total in selected range</p>
+            <p className="mt-4 font-[family-name:var(--font-display)] text-[34px] font-semibold leading-none tracking-[-0.03em] text-[#221A30] tabular-nums">{total.toLocaleString()}</p>
+            <p className="mt-1.5 mb-5 text-[13px] text-[#6C6580]">Total in this range</p>
 
             <div className="h-[260px] w-full">
                 {loading ? (
-                    <div className="h-full w-full bg-gray-100 rounded-[8px] animate-pulse" />
+                    <div className="h-full w-full bg-[#F5F3F8] rounded-[14px] animate-pulse" />
                 ) : data.length === 0 ? (
-                    <div className="h-full w-full flex items-center justify-center text-sm text-[#667085]">
-                        No data for selected range
+                    <div className="h-full w-full flex items-center justify-center text-sm text-[#6C6580]">
+                        Nothing in this range yet.
                     </div>
                 ) : (
                     <ResponsiveContainer width="100%" height="100%">
@@ -160,17 +161,17 @@ export default function GraphCard({
                                     <stop offset="95%" stopColor={color} stopOpacity={0} />
                                 </linearGradient>
                             </defs>
-                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EEF1F4" />
+                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1EEF5" />
                             <XAxis
                                 dataKey="label"
                                 tickFormatter={(label: string) => formatLabel(period, label)}
-                                tick={{ fontSize: 12, fill: "#667085" }}
-                                axisLine={{ stroke: "#EEF1F4" }}
+                                tick={{ fontSize: 12, fill: "#6C6580" }}
+                                axisLine={{ stroke: "#F1EEF5" }}
                                 tickLine={false}
                             />
                             <YAxis
                                 allowDecimals={false}
-                                tick={{ fontSize: 12, fill: "#667085" }}
+                                tick={{ fontSize: 12, fill: "#6C6580" }}
                                 axisLine={false}
                                 tickLine={false}
                             />
@@ -179,7 +180,7 @@ export default function GraphCard({
                                 type="monotone"
                                 dataKey="count"
                                 stroke={color}
-                                strokeWidth={2}
+                                strokeWidth={2.25}
                                 fill={`url(#${gradientId})`}
                             />
                         </AreaChart>

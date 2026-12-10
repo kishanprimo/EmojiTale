@@ -3,14 +3,13 @@ import { toast } from "react-hot-toast";
 import Image from "next/image";
 import { proxiedImage } from "@/lib/imageProxy";
 import { useEffect, useState, type ChangeEvent } from "react";
-import { ChevronDown } from "lucide-react";
 import TogglableSwitch from "@/components/common/TogglableSwitch";
 import {
     useRouter,
     useParams,
 } from "next/navigation";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { Loader2 } from "lucide-react";
+import { Loader2, ImagePlus } from "lucide-react";
 
 import { resetAddAvatar } from "@/store/slices/AvatarSlices/addAvatarSlice";
 import { addAvatar } from "@/store/slices/AvatarSlices/addAvatarThunk";
@@ -241,174 +240,190 @@ export default function AvatarForm({
 
     }, [preview]);
     return (
-        <div className="bg-white border border-gray-200 rounded-[12px] flex flex-col h-full">
+        <div className="et-panel flex h-full flex-col">
 
             {/* Header */}
 
-            <div className="border-b border-gray-200 px-6 py-5">
+            <div className="et-panel-head">
 
-                <h2 className="text-[26px] font-semibold text-[#101828]">
-                    {mode === "edit"
-                        ? "Edit Avatar"
-                        : "Add Avatar"}
-                </h2>
+                <div className="min-w-0">
+
+                    <h2 className="et-section-title">
+                        {mode === "edit"
+                            ? "Edit avatar"
+                            : "Add avatar"}
+                    </h2>
+
+                    <p className="et-section-sub">
+                        {mode === "edit"
+                            ? "Change this avatar's picture, name or availability."
+                            : "Upload a character families can choose for a child's profile."}
+                    </p>
+
+                </div>
 
             </div>
 
             {/* Body */}
 
-            <div className="flex-1 p-6">
+            <div className="et-panel-body flex-1">
 
-                <div className="space-y-7">
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-[240px_1fr]">
 
-                    {/* Avatar Name */}
+                    {/* Avatar Image */}
 
                     <div>
 
-                        <label className="block mb-2 text-[15px] font-semibold text-gray-700">
+                        <span className="et-label">
 
-                            Avatar Name
+                            Avatar picture
 
-                            <span className="text-red-500">
+                            <span className="text-[#C8324A]">
                                 {" "}*
                             </span>
 
+                        </span>
+
+                        <label
+                            className="et-dropzone aspect-square w-full max-w-[240px] overflow-hidden p-3"
+                        >
+
+                            {preview ? (
+                                <Image
+                                    src={proxiedImage(preview)!}
+                                    alt="Avatar"
+                                    width={216}
+                                    height={216}
+                                    unoptimized
+                                    className="h-full w-full rounded-[12px] object-cover"
+                                />
+                            ) : (
+                                <>
+                                    <span className="flex h-14 w-14 items-center justify-center rounded-[16px] bg-[#F1ECFA] text-[#6A3DB0]">
+                                        <ImagePlus size={24} />
+                                    </span>
+                                    <span className="text-sm font-medium text-[#552F92]">Choose image</span>
+                                    <span className="text-xs text-[#7A7389]">Square works best</span>
+                                </>
+                            )}
+
+                            <input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={handleImageChange}
+
+                            />
+
                         </label>
 
-                        <input
-                            type="text"
-                            value={name}
-                            onChange={(e) =>
-                                setName(e.target.value.trimStart())
-                            }
-                            placeholder="Enter Avatar Name"
-                            className="w-full h-12 rounded-[10px] border border-gray-300 px-4 text-[#101828] placeholder:text-gray-400 outline-none focus:border-blue-500"
-                        />
+                        <p className="et-help max-w-[240px] truncate">
+
+                            {fileName}{preview ? " · click to replace" : ""}
+
+                        </p>
 
                     </div>
 
-                    {/* Gender */}
+                    <div className="flex min-w-0 flex-col gap-6">
 
-                    <div>
+                        {/* Avatar Name */}
 
-                        <label className="block mb-2 text-[15px] font-semibold text-gray-700">
+                        <div>
 
-                            Gender
+                            <label className="et-label">
 
-                            <span className="text-red-500">
-                                {" "}*
-                            </span>
+                                Avatar name
 
-                        </label>
+                                <span className="text-[#C8324A]">
+                                    {" "}*
+                                </span>
 
-                        <div className="relative">
+                            </label>
+
+                            <input
+                                type="text"
+                                value={name}
+                                onChange={(e) =>
+                                    setName(e.target.value.trimStart())
+                                }
+                                placeholder="For example, Little explorer"
+                                className="et-input"
+                            />
+
+                        </div>
+
+                        {/* Gender */}
+
+                        <div>
+
+                            <label className="et-label">
+
+                                Gender
+
+                                <span className="text-[#C8324A]">
+                                    {" "}*
+                                </span>
+
+                            </label>
 
                             <select
                                 value={gender}
                                 onChange={(e) =>
                                     setGender(e.target.value as "male" | "female")
                                 }
-                                className="w-full h-12 rounded-[10px] border border-gray-300 bg-white px-4 pr-12 text-[#101828] outline-none appearance-none focus:border-blue-500"
+                                className="et-select"
                             >
                                 <option value="male">Male</option>
                                 <option value="female">Female</option>
                             </select>
 
-                            <ChevronDown
-                                size={18}
-                                className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-500"
-                            />
-
                         </div>
 
-                    </div>
+                        {/* Status */}
 
-                    {/* Avatar Image */}
+                        <div className="et-well flex items-center justify-between gap-4 p-4">
 
-                    <div>
+                            <div>
 
-                        <label className="block mb-2 text-[15px] font-semibold text-gray-700">
+                                <span className="block text-[14.5px] font-medium text-[#221A30]">
 
-                            Avatar Image
+                                    Status
 
-                            <span className="text-red-500">
-                                {" "}*
-                            </span>
+                                </span>
 
-                        </label>
+                                <span className="et-help mt-0.5 block">
 
-                        <div className="flex overflow-hidden rounded-[10px] border border-gray-300">
+                                    Only active avatars can be picked in the app.
 
-                            <label
-                                className="cursor-pointer border-r border-gray-300 bg-gray-100 px-5 py-3 font-medium text-[#101828] transition-colors hover:bg-gray-200 hover:text-[#101828]"
-                            >
+                                </span>
 
-                                Choose Image
-
-                                <input
-                                    type="file"
-                                    accept="image/*"
-                                    className="hidden"
-                                    onChange={handleImageChange}
-
-                                />
-
-                            </label>
-
-                            <span className="flex items-center px-4 text-sm text-gray-500">
-
-                                {fileName}
-
-                            </span>
-
-                        </div>
-
-                        {preview && (
-                            <div className="mt-4">
-                                <Image
-                                    src={proxiedImage(preview)!}
-                                    alt="Avatar"
-                                    width={112}
-                                    height={112}
-                                    unoptimized
-                                    className="h-28 w-28 rounded-xl border object-cover"
-                                />
                             </div>
-                        )}
 
-                    </div>
-                    {/* Status */}
+                            <div className="flex shrink-0 items-center gap-3">
 
-                    <div>
+                                <span
+                                    className={`text-sm font-medium ${status
+                                        ? "text-[#12B76A]"
+                                        : "text-[#C8324A]"
+                                        }`}
+                                >
 
-                        <label className="block mb-4 text-[15px] font-semibold text-gray-700">
+                                    {status
+                                        ? "Active"
+                                        : "Inactive"}
 
-                            Status
+                                </span>
 
-                        </label>
+                                <TogglableSwitch
+                                    isActive={status}
+                                    onToggle={() =>
+                                        setStatus(!status)
+                                    }
+                                    showLabel={false}
+                                />
 
-                        <div className="flex items-center gap-4">
-
-                            <TogglableSwitch
-                                isActive={status}
-                                onToggle={() =>
-                                    setStatus(!status)
-                                }
-                                showLabel={false}
-                            />
-
-                            <span
-                                className={`text-sm font-medium ${status
-                                    ? "text-green-600"
-                                    : "text-red-600"
-                                    }`}
-                            >
-
-                                {status
-                                    ? "Active"
-                                    : "Inactive"}
-
-                            </span>
+                            </div>
 
                         </div>
 
@@ -420,7 +435,7 @@ export default function AvatarForm({
 
             {/* Footer */}
 
-            <div className="border-t border-gray-200 px-6 py-4 flex justify-end gap-3">
+            <div className="et-panel-foot">
 
                 <button
                     type="button"
@@ -441,7 +456,7 @@ export default function AvatarForm({
 
 
                     }}
-                    className="rounded-[10px] border border-gray-300 px-5 py-2 font-medium text-gray-700 transition-colors hover:bg-gray-50"
+                    className="et-btn et-btn-secondary"
                 >
 
                     Cancel
@@ -452,12 +467,7 @@ export default function AvatarForm({
                     type="button"
                     onClick={handleSubmit}
                     disabled={loading}
-                    className={`rounded-[10px] px-6 py-2 font-medium text-white transition-all
-
-                        ${loading
-                            ? "cursor-not-allowed bg-blue-300"
-                            : "bg-[#2563EB] hover:bg-[#1D4ED8]"
-                        }`}
+                    className="et-btn et-btn-primary"
                 >
 
                     {loading ? (
@@ -470,8 +480,8 @@ export default function AvatarForm({
                         </span>
                     ) : (
                         mode === "edit"
-                            ? "Update Avatar"
-                            : "Save Avatar"
+                            ? "Update avatar"
+                            : "Save avatar"
                     )}
 
                 </button>

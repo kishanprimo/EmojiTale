@@ -25,8 +25,10 @@ export default function GenerateFromDraft({ draftId }: { draftId: number }) {
     if (!draft) {
         return (
             <DashboardLayout>
-                <div className="flex items-center justify-center h-40">
-                    <p className="text-sm text-[#667085]">{error ?? "Loading draft..."}</p>
+                <div className="et-page">
+                    <div className="et-panel flex h-48 items-center justify-center px-6 text-center">
+                        <p className={`text-[15px] ${error ? "text-[#C8324A]" : "text-[#6C6580]"}`}>{error ?? "Loading draft..."}</p>
+                    </div>
                 </div>
             </DashboardLayout>
         );

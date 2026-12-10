@@ -20,7 +20,7 @@ const Logo = ({
           className="object-contain"
         />
       ) : (
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#2563EB]/10">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#6A3DB0]/10">
           <span>{"💬"}</span>
         </div>
       )}

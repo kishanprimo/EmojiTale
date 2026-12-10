@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { proxiedImage } from "@/lib/imageProxy";
 import { toast } from "react-hot-toast";
-import { Loader2 } from "lucide-react";
+import { Loader2, ImagePlus } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { addTheme } from "@/store/slices/ThemeSlices/addThemeThunk";
 import { resetAddTheme } from "@/store/slices/ThemeSlices/addThemeSlice";
@@ -89,70 +89,83 @@ export default function ThemeForm({ mode = "add" }: ThemeFormProps) {
     }, [preview]);
 
     return (
-        <div className="bg-white border border-gray-200 rounded-[12px] flex flex-col h-full">
+        <div className="et-panel flex h-full flex-col">
 
             {/* Header */}
-            <div className="border-b border-gray-200 px-6 py-5">
-                <h2 className="text-[26px] font-semibold text-[#101828]">
-                    {mode === "edit" ? "Edit Theme" : "Add Theme"}
-                </h2>
+            <div className="et-panel-head">
+                <div className="min-w-0">
+                    <h2 className="et-section-title">
+                        {mode === "edit" ? "Edit theme" : "Add theme"}
+                    </h2>
+                    <p className="et-section-sub">
+                        {mode === "edit"
+                            ? "Rename this theme or give it a new picture."
+                            : "Name a new story world and upload its picture."}
+                    </p>
+                </div>
             </div>
 
             {/* Body */}
-            <div className="flex-1 p-6">
-                <div className="space-y-7">
+            <div className="et-panel-body flex-1">
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_340px]">
 
                     {/* Theme Name */}
                     <div>
-                        <label className="block mb-2 text-[15px] font-semibold text-gray-700">
-                            Theme Name <span className="text-red-500">*</span>
+                        <label className="et-label">
+                            Theme name <span className="text-[#C8324A]">*</span>
                         </label>
                         <input
                             type="text"
                             value={name}
                             onChange={(e) => setName(e.target.value.trimStart())}
-                            placeholder="Enter theme name"
-                            className="w-full h-12 rounded-[10px] border border-gray-300 px-4 text-[#101828] placeholder:text-gray-400 outline-none focus:border-blue-500"
+                            placeholder="For example, Under the sea"
+                            className="et-input"
                         />
+                        <p className="et-help">Shown to children on the theme card in the app.</p>
                     </div>
 
                     {/* Theme Image */}
                     <div>
-                        <label className="block mb-2 text-[15px] font-semibold text-gray-700">
-                            Theme Image <span className="text-red-500">*</span>
-                        </label>
-                        <div className="flex overflow-hidden rounded-[10px] border border-gray-300">
-                            <label className="cursor-pointer border-r border-gray-300 bg-gray-100 px-5 py-3 font-medium text-[#101828] transition-colors hover:bg-gray-200">
-                                Choose Image
-                                <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
-                            </label>
-                            <span className="flex items-center px-4 text-sm text-gray-500">{fileName}</span>
-                        </div>
-                        {preview && (
-                            <div className="mt-4">
+                        <span className="et-label">
+                            Theme picture <span className="text-[#C8324A]">*</span>
+                        </span>
+                        <label className="et-dropzone aspect-[4/3] w-full overflow-hidden p-3">
+                            {preview ? (
                                 <Image
                                     src={proxiedImage(preview)!}
                                     alt="Theme preview"
-                                    width={112}
-                                    height={112}
+                                    width={320}
+                                    height={240}
                                     unoptimized
-                                    className="h-28 w-28 rounded-xl border object-cover"
+                                    className="h-full w-full rounded-[12px] object-cover"
                                 />
-                            </div>
-                        )}
+                            ) : (
+                                <>
+                                    <span className="flex h-14 w-14 items-center justify-center rounded-[16px] bg-[#F1ECFA] text-[#6A3DB0]">
+                                        <ImagePlus size={24} />
+                                    </span>
+                                    <span className="text-sm font-medium text-[#552F92]">Choose image</span>
+                                    <span className="text-xs text-[#7A7389]">PNG or JPG</span>
+                                </>
+                            )}
+                            <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
+                        </label>
+                        <p className="et-help truncate">
+                            {fileName}{preview ? " · click the picture to replace it" : ""}
+                        </p>
                     </div>
                 </div>
             </div>
 
             {/* Footer */}
-            <div className="border-t border-gray-200 px-6 py-4 flex justify-end gap-3">
+            <div className="et-panel-foot">
                 <button
                     type="button"
                     onClick={() => {
                         dispatch(clearSelectedTheme());
                         router.push("/themes");
                     }}
-                    className="rounded-[10px] border border-gray-300 px-5 py-2 font-medium text-gray-700 transition-colors hover:bg-gray-50"
+                    className="et-btn et-btn-secondary"
                 >
                     Cancel
                 </button>
@@ -160,14 +173,14 @@ export default function ThemeForm({ mode = "add" }: ThemeFormProps) {
                     type="button"
                     onClick={handleSubmit}
                     disabled={loading}
-                    className={`rounded-[10px] px-6 py-2 font-medium text-white transition-all ${loading ? "cursor-not-allowed bg-blue-300" : "bg-[#2563EB] hover:bg-[#1D4ED8]"}`}
+                    className="et-btn et-btn-primary"
                 >
                     {loading ? (
                         <span className="flex items-center gap-2">
                             <Loader2 size={18} className="animate-spin" />
                             Saving...
                         </span>
-                    ) : mode === "edit" ? "Update Theme" : "Save Theme"}
+                    ) : mode === "edit" ? "Update theme" : "Save theme"}
                 </button>
             </div>
         </div>
