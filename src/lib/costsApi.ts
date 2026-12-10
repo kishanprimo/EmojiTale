@@ -3,6 +3,7 @@ import axios from "@/lib/axiosConfiguration";
 /** App running costs (backend: /api/admin/costs/*). All money is USD. */
 
 export type CostUnit = "tokens" | "chars" | "minutes";
+export type CostSource = "app" | "admin" | "system";
 export type Billing = "one_time" | "monthly" | "yearly";
 
 export interface CostSummary {
@@ -18,7 +19,9 @@ export interface CostSummary {
     cost_per_active_user: number | null;
     stories_created: number;
     story_cost_per_story: number | null;
-    daily: { day: string; metered_usd: number; fixed_usd: number }[];
+    daily: { day: string; metered_usd: number; app_usd: number; admin_usd: number; system_usd: number; fixed_usd: number }[];
+    by_source: { source: CostSource; calls: number; cost_usd: number }[];
+    top_admins: { admin_id: number; name: string | null; email: string | null; calls: number; cost_usd: number }[];
     by_feature: { feature: string; calls: number; cost_usd: number }[];
     by_model: { provider: string; model: string; unit: CostUnit; calls: number; input_units: number; output_units: number; cost_usd: number; unpriced: boolean }[];
     by_endpoint: { endpoint: string; calls: number; cost_usd: number }[];
@@ -40,6 +43,8 @@ export interface CostRate {
     unit: CostUnit;
     input_price: number;
     output_price: number;
+    /** Per 1M cached input tokens; null = same as input. */
+    cached_price: number | null;
     note: string | null;
 }
 
@@ -77,7 +82,7 @@ const data = <T,>(p: Promise<{ data: { data: T } }>) => p.then((r) => r.data.dat
 export const costsApi = {
     summary: (from: string, to: string) => data<CostSummary>(axios.get("/admin/costs/summary", { params: { from, to } })),
     monthly: (months = 12) => data<MonthCost[]>(axios.get("/admin/costs/monthly", { params: { months } })),
-    logs: (params: { page: number; limit: number; feature?: string; provider?: string; user_id?: number }) =>
+    logs: (params: { page: number; limit: number; feature?: string; provider?: string; user_id?: number; admin_id?: number; source?: CostSource }) =>
         data<{ rows: CostLogRow[]; total: number; page: number; limit: number }>(axios.get("/admin/costs/logs", { params })),
     rates: () => data<CostRate[]>(axios.get("/admin/costs/rates")),
     saveRate: (id: number | null, body: Partial<CostRate>) =>
@@ -101,6 +106,13 @@ export const FEATURE_LABELS: Record<string, string> = {
     validation: "Prompt validation",
 };
 export const featureLabel = (f: string) => FEATURE_LABELS[f] ?? f;
+
+/** Who caused the spend. */
+export const SOURCE_LABELS: Record<CostSource, { label: string; hint: string }> = {
+    app: { label: "App users", hint: "story writing, narration, translation, vocabulary in the app" },
+    admin: { label: "Admin panel", hint: "Write with AI, story voices and translations made here" },
+    system: { label: "Background jobs", hint: "automatic work with no one signed in, e.g. translating new library stories" },
+};
 
 export const EXPENSE_CATEGORIES: Record<string, string> = {
     server: "Server & hosting",
