@@ -26,6 +26,7 @@ import {
   Wallet,
   LineChart,
   Scale,
+  Globe2,
 } from "lucide-react";
 import Image from "next/image";
 
@@ -295,6 +296,10 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                 { href: "/language/add", label: "Add Language" },
               ]} />
               <NavLink href="/admin-config/all" label="Admin Configurations" icon={Settings} active={pathname.startsWith("/admin-config")} activeRef={activeRef} />
+            </Group>
+
+            <Group title="Website">
+              <NavLink href="/website-content" label="Website content" icon={Globe2} active={pathname.startsWith("/website-content")} activeRef={activeRef} />
               <NavLink href="/legal-pages" label="Legal pages" icon={Scale} active={pathname.startsWith("/legal-pages")} activeRef={activeRef} />
             </Group>
 
