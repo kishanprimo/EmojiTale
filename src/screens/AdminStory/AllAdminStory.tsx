@@ -47,6 +47,8 @@ export default function AllAdminStory() {
     const [deleteLoading, setDeleteLoading] = useState(false);
     /** AI spend per story on this page, by id (admin-only endpoint; the app never sees it). */
     const [costs, setCosts] = useState<Record<number, StoryCost>>({});
+    /** Ages changed here, shown until the list reloads. */
+    const [ageEdits, setAgeEdits] = useState<Record<number, string>>({});
     const storyIds = stories.map((s) => s.adminstory_id).join(",");
 
     useEffect(() => {
@@ -85,6 +87,19 @@ useEffect(() => {
         }
     };
 
+
+    const handleAgeChange = async (id: number, previous: string, next: string) => {
+        setAgeEdits((a) => ({ ...a, [id]: next }));
+        const formData = new FormData();
+        formData.append("age_range", next);
+        try {
+            await dispatch(updateAdminStory({ id, formData })).unwrap();
+            toast.success(`Age set to ${next}`);
+        } catch {
+            setAgeEdits((a) => ({ ...a, [id]: previous }));
+            toast.error("Failed to update age");
+        }
+    };
 
     const handleToggleIsPremium = async (id: number, currentActive: boolean) => {
     dispatch(toggleStoryPremiumStatus(id));
@@ -170,6 +185,7 @@ useEffect(() => {
                                     { label: "Opening" },
                                     { label: "Status" },
                                      { label: "Pro only" },
+                                    { label: "Age" },
                                     { label: "Created" },
                                     { label: "AI cost" },
                                     { label: "Actions", className: "text-center" },
@@ -248,6 +264,25 @@ useEffect(() => {
                                                         isActive={story.is_premium}
                                                         onToggle={() => handleToggleIsPremium(story.adminstory_id, story.is_premium)}
                                                     />
+                                                </td>
+                                                <td>
+                                                    {(() => {
+                                                        const age = ageEdits[story.adminstory_id] ?? story.age_range ?? "3+";
+                                                        return (
+                                                            <select
+                                                                aria-label={`Age for ${story.title}`}
+                                                                className="et-select w-auto min-w-[76px] py-1.5"
+                                                                value={age}
+                                                                onChange={(e) => handleAgeChange(story.adminstory_id, age, e.target.value)}
+                                                            >
+                                                                {["2+", "3+", "4+", "5+", "6+", "7+", "8+"].map((a) => (
+                                                                    <option key={a} value={a}>
+                                                                        {a}
+                                                                    </option>
+                                                                ))}
+                                                            </select>
+                                                        );
+                                                    })()}
                                                 </td>
                                                 <td>
                                                     <DateTime

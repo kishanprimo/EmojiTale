@@ -35,6 +35,8 @@ export interface AdminStoryItem {
     storycategory_id: number;
     is_active: boolean;
     is_premium: boolean;
+    /** Age label shown on the website, e.g. "3+". */
+    age_range?: string;
     cover_image?: string;
     createdAt: string;
     updatedAt: string;
