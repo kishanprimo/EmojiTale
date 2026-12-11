@@ -60,11 +60,3 @@ export const LEGAL_PAGES: { slug: LegalSlug; name: string; blurb: string }[] = [
     },
 ];
 
-export const BLOCK_LABELS: Record<LegalBlockType, string> = {
-    paragraph: "Paragraph",
-    subheading: "Small heading",
-    list: "Bullet list",
-    table: "Table",
-    callout: "Highlighted note",
-    badges: "Tags",
-};
