@@ -18,6 +18,7 @@ export default function AddNotification() {
     const [title, setTitle] = useState("");
     const [message, setMessage] = useState("");
     const [platform, setPlatform] = useState<"ios" | "android" | "all">("all");
+    const [important, setImportant] = useState(false);
 
     useEffect(() => {
         if (!success) return;
@@ -30,7 +31,7 @@ export default function AddNotification() {
         if (!title.trim()) { toast.error("Please enter a title"); return; }
         if (!message.trim()) { toast.error("Please enter a message"); return; }
         try {
-            await dispatch(createNotification({ title, message, platform })).unwrap();
+            await dispatch(createNotification({ title, message, platform, important })).unwrap();
         } catch (error: any) {
             toast.error(error || "Something went wrong");
         }
@@ -104,6 +105,24 @@ export default function AddNotification() {
                                 </select>
                                 <p className="et-help">All sends to every user on both platforms.</p>
                             </div>
+
+                            {/* Important */}
+                            <label className="et-well flex cursor-pointer select-none items-start gap-3 p-4">
+                                <input
+                                    type="checkbox"
+                                    checked={important}
+                                    onChange={(e) => setImportant(e.target.checked)}
+                                    className="mt-0.5 h-5 w-5 shrink-0 rounded accent-[#6A3DB0]"
+                                />
+                                <span>
+                                    <span className="block text-[14.5px] font-medium text-[#221A30]">Important announcement</span>
+                                    <span className="et-help mt-0.5 block">
+                                        Reaches families even if they already had a notification today or ignored recent ones.
+                                        Still waits for daytime outside school hours, and never goes to anyone who turned off offers.
+                                        Use rarely.
+                                    </span>
+                                </span>
+                            </label>
                         </div>
 
                         <div className="et-panel-foot">
@@ -157,7 +176,10 @@ export default function AddNotification() {
                         <div className="flex items-start gap-3 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3.5 text-[13.5px] leading-relaxed text-amber-900">
                             <AlertTriangle size={17} className="mt-0.5 shrink-0" />
                             <p>
-                                <b className="font-semibold">This sends a live push right away.</b> It goes to every user on the platform you choose and can&apos;t be recalled.
+                                <b className="font-semibold">This sends a live push and can&apos;t be recalled.</b> Each family gets it in their own daytime, outside school hours.
+                                {important
+                                    ? " Marked important: daily limits are skipped."
+                                    : " Families who already had a notification today (or recently ignored a few) are skipped."}
                             </p>
                         </div>
                     </aside>

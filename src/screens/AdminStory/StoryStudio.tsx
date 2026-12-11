@@ -726,6 +726,8 @@ function ElevenLabsVoices({ storyId, overview, reload }: { storyId: number; over
     const [previewing, setPreviewing] = useState<string | null>(null);
     const [confirming, setConfirming] = useState(false);
     const [checked, setChecked] = useState(false);
+    /** The pending languages the admin ticked for this recording. */
+    const [chosen, setChosen] = useState<string[]>([]);
     const [starting, setStarting] = useState(false);
     const [listening, setListening] = useState<string | null>(null);
     const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -743,6 +745,15 @@ function ElevenLabsVoices({ storyId, overview, reload }: { storyId: number; over
     const unsaved = spoken.filter((l) => (picks[l.code] ?? null) !== (l.voice_id ?? null));
     const pending = overview.pending_audio;
     const nameOf = (code: string) => overview.languages.find((l) => l.code === code)?.name ?? code;
+    // Only languages still pending count (one may have finished or changed since the box was opened).
+    const chosenPending = pending.pending.filter((p) => chosen.includes(p.code));
+    const chosenCharacters = chosenPending.reduce((n, p) => n + p.characters, 0);
+    const toggleChosen = (code: string) => setChosen((c) => (c.includes(code) ? c.filter((x) => x !== code) : [...c, code]));
+    const openConfirm = () => {
+        setChosen(pending.pending.map((p) => p.code));
+        setChecked(false);
+        setConfirming(true);
+    };
 
     const preview = (voiceId: string) => {
         if (previewing === voiceId) {
@@ -781,7 +792,7 @@ function ElevenLabsVoices({ storyId, overview, reload }: { storyId: number; over
     const record = async () => {
         setStarting(true);
         try {
-            await api.post(`/admin-story/${storyId}/studio/audio`, { confirm: true });
+            await api.post(`/admin-story/${storyId}/studio/audio`, { confirm: true, languages: chosenPending.map((p) => p.code) });
             toast.success("Recording started");
             setConfirming(false);
             setChecked(false);
@@ -959,27 +970,54 @@ function ElevenLabsVoices({ storyId, overview, reload }: { storyId: number; over
                     <p className="text-[13px] text-[#6C6580]">Until recorded, these languages play in the free voice.</p>
                     <button
                         type="button"
-                        onClick={() => setConfirming(true)}
+                        onClick={openConfirm}
                         className="et-btn et-btn-primary"
                     >
-                        Record {pending.pending.length} language{pending.pending.length > 1 ? "s" : ""}
+                        Choose languages to record ({pending.pending.length})
                     </button>
                 </div>
             )}
             {confirming && (
                 <div className="space-y-3 rounded-[14px] border border-[#F3DDB0] bg-[#FFF8EA] p-4 text-sm text-[#5E3C00]">
                     <p className="font-[family-name:var(--font-display)] font-semibold text-[#3F2800]">Confirm the ElevenLabs recording ({overview.model})</p>
-                    <ul className="list-disc space-y-1 pl-5 text-[13px]">
+                    <div className="flex items-center justify-between gap-3 text-[13px]">
+                        <span>Tick the languages to record now. The others keep the free voice until you record them.</span>
+                        {pending.pending.length > 1 && (
+                            <button
+                                type="button"
+                                onClick={() => setChosen(chosenPending.length === pending.pending.length ? [] : pending.pending.map((p) => p.code))}
+                                className="shrink-0 font-medium underline decoration-[#E0C58F] underline-offset-2"
+                            >
+                                {chosenPending.length === pending.pending.length ? "Untick all" : "Tick all"}
+                            </button>
+                        )}
+                    </div>
+                    <div className="space-y-1.5">
                         {pending.pending.map((p) => (
-                            <li key={p.code}>
-                                {nameOf(p.code)}: {p.characters.toLocaleString()} characters
-                            </li>
+                            <label
+                                key={p.code}
+                                className="flex cursor-pointer items-center gap-2.5 rounded-[10px] border border-[#F0DFBC] bg-white px-3 py-2 text-[13px] text-[#3F2800]"
+                            >
+                                <input
+                                    type="checkbox"
+                                    checked={chosen.includes(p.code)}
+                                    onChange={() => toggleChosen(p.code)}
+                                    className="h-4 w-4 accent-[#6A3DB0]"
+                                />
+                                <span className="font-medium">{nameOf(p.code)}</span>
+                                <span className="ml-auto tabular-nums text-[#8A6A2E]">{p.characters.toLocaleString()} characters</span>
+                            </label>
                         ))}
-                        <li className="font-medium">About {pending.characters.toLocaleString()} characters of ElevenLabs credit in total.</li>
+                    </div>
+                    <ul className="list-disc space-y-1 pl-5 text-[13px]">
+                        <li className="font-medium">
+                            About {chosenCharacters.toLocaleString()} characters of ElevenLabs credit for {chosenPending.length} language
+                            {chosenPending.length === 1 ? "" : "s"}.
+                        </li>
                         <li>If a text changes later, that language plays in the free voice until you record it again here.</li>
                     </ul>
                     <label className="flex items-center gap-2 text-[13px]">
-                        <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} className="h-4 w-4 accent-[#6A3DB0]" />I have read these languages and I
+                        <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} className="h-4 w-4 accent-[#6A3DB0]" />I have read the ticked languages and I
                         am happy with the text.
                     </label>
                     <div className="flex justify-end gap-2">
@@ -988,12 +1026,12 @@ function ElevenLabsVoices({ storyId, overview, reload }: { storyId: number; over
                         </button>
                         <button
                             type="button"
-                            disabled={!checked || starting}
+                            disabled={!checked || starting || !chosenPending.length}
                             onClick={record}
                             className="et-btn et-btn-primary"
                         >
                             {starting && <Loader2 size={14} className="animate-spin" />}
-                            Confirm and record
+                            Record {chosenPending.length} language{chosenPending.length === 1 ? "" : "s"}
                         </button>
                     </div>
                 </div>

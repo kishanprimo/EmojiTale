@@ -10,6 +10,7 @@ export interface NotificationItem {
     title: string;
     message: string;
     platform: string;
+    important?: boolean;
     extraData: any;
     createdAt: string;
     updatedAt: string;
@@ -36,4 +37,5 @@ export interface CreateNotificationPayload {
     title: string;
     message: string;
     platform: "ios" | "android" | "all";
+    important?: boolean;
 }

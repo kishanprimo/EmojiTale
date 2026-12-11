@@ -71,10 +71,13 @@ export default function AllNotifications() {
                                                 <p className="mt-0.5 line-clamp-2 text-[13.5px] leading-snug text-[#6C6580]">{n.message}</p>
                                             </td>
                                             <td className="align-top">
-                                                <Tags
-                                                    text={n.platform}
-                                                    variant={n.platform === "ios" ? "blue" : n.platform === "android" ? "green" : "purple"}
-                                                />
+                                                <div className="flex flex-wrap gap-1.5">
+                                                    <Tags
+                                                        text={n.platform}
+                                                        variant={n.platform === "ios" ? "blue" : n.platform === "android" ? "green" : "purple"}
+                                                    />
+                                                    {n.important && <Tags text="important" variant="orange" />}
+                                                </div>
                                             </td>
                                             <td className="align-top">
                                                 <p className="font-medium text-[#221A30]">{n.admin?.full_name ?? "N/A"}</p>
