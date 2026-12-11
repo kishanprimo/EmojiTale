@@ -24,6 +24,7 @@ import {
   PawPrint,
   Trophy,
   Wallet,
+  LineChart,
 } from "lucide-react";
 import Image from "next/image";
 
@@ -296,6 +297,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
             </Group>
 
             <Group title="Growth">
+              <NavLink href="/analytics" label="Analytics" icon={LineChart} active={pathname.startsWith("/analytics")} activeRef={activeRef} />
               <NavLink href="/feedback" label="Feedback" icon={MessageSquare} active={pathname === "/feedback"} activeRef={activeRef} />
               <NavLink href="/subscriptions" label="Subscriptions" icon={CreditCard} active={pathname === "/subscriptions"} activeRef={activeRef} />
               <CollapseMenu label="Badges" icon={Users} prefix="/member-config" activeRef={activeRef} links={[
