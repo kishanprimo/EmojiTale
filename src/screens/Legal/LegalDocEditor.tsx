@@ -8,9 +8,11 @@ import {
     Columns3,
     Heading2,
     Heading3,
+    Heading4,
     Link2,
     Link2Off,
     List,
+    ListOrdered,
     Pilcrow,
     Quote,
     Redo2,
@@ -22,32 +24,53 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 
+export type DocVariant = "legal" | "article";
+
+/** Editor setup per variant: only formats the website can show for that page type. */
+export const docExtensions = (variant: DocVariant) =>
+    variant === "legal"
+        ? [
+              StarterKit.configure({
+                  heading: { levels: [2, 3] },
+                  italic: false,
+                  strike: false,
+                  underline: false,
+                  codeBlock: false,
+                  orderedList: false,
+                  horizontalRule: false,
+                  link: { openOnClick: false, autolink: true, defaultProtocol: "https" },
+              }),
+              TableKit.configure({ table: { resizable: false } }),
+          ]
+        : [
+              StarterKit.configure({
+                  heading: { levels: [2, 3, 4] },
+                  italic: false,
+                  strike: false,
+                  underline: false,
+                  code: false,
+                  codeBlock: false,
+                  horizontalRule: false,
+                  link: false,
+              }),
+          ];
+
 /**
- * The whole legal page body as one document. Only the formats the website can
- * show are offered; legalDocConvert.ts turns the result back into sections.
+ * A page body as one Word-style document. Legal pages: legalDocConvert.ts;
+ * articles: Articles/articleDocConvert.ts turn the result back into sections.
  */
 export default function LegalDocEditor({
     initial,
     onChange,
+    variant = "legal",
 }: {
     initial: JSONContent;
     onChange: (doc: JSONContent) => void;
+    variant?: DocVariant;
 }) {
     const editor = useEditor({
         immediatelyRender: false,
-        extensions: [
-            StarterKit.configure({
-                heading: { levels: [2, 3] },
-                italic: false,
-                strike: false,
-                underline: false,
-                codeBlock: false,
-                orderedList: false,
-                horizontalRule: false,
-                link: { openOnClick: false, autolink: true, defaultProtocol: "https" },
-            }),
-            TableKit.configure({ table: { resizable: false } }),
-        ],
+        extensions: docExtensions(variant),
         content: initial,
         editorProps: { attributes: { class: "legal-doc", "aria-label": "Page text" } },
         onUpdate: ({ editor }) => onChange(editor.getJSON()),
@@ -57,7 +80,7 @@ export default function LegalDocEditor({
 
     return (
         <div className="overflow-hidden rounded-[14px] border border-[#E7E1F0] bg-white">
-            <Toolbar editor={editor} />
+            <Toolbar editor={editor} variant={variant} />
             <div className="max-h-[70vh] overflow-y-auto px-6 py-5">
                 <EditorContent editor={editor} />
             </div>
@@ -66,12 +89,14 @@ export default function LegalDocEditor({
     );
 }
 
-function Toolbar({ editor }: { editor: Editor }) {
+function Toolbar({ editor, variant }: { editor: Editor; variant: DocVariant }) {
     const s = useEditorState({
         editor,
         selector: ({ editor: e }) => ({
             h2: e.isActive("heading", { level: 2 }),
             h3: e.isActive("heading", { level: 3 }),
+            h4: e.isActive("heading", { level: 4 }),
+            steps: e.isActive("orderedList"),
             para: e.isActive("paragraph") && !e.isActive("blockquote"),
             bold: e.isActive("bold"),
             list: e.isActive("bulletList"),
@@ -114,13 +139,31 @@ function Toolbar({ editor }: { editor: Editor }) {
             <Btn label="Bullet list" active={s.list} onClick={() => c().toggleBulletList().run()}>
                 <List className="h-4 w-4" />
             </Btn>
-            <Btn label="Note box (first line bold = its title)" active={s.quote} onClick={() => c().toggleBlockquote().run()}>
-                <Quote className="h-4 w-4" /> Note
-            </Btn>
-            <Btn label="Tag (a line made only of tags shows as tag chips)" active={s.tag} onClick={() => c().toggleCode().run()}>
-                <Tag className="h-4 w-4" /> Tag
-            </Btn>
+            {variant === "article" ? (
+                <>
+                    <Btn label="Numbered steps (each step starts with a bold title)" active={s.steps} onClick={() => c().toggleOrderedList().run()}>
+                        <ListOrdered className="h-4 w-4" /> Steps
+                    </Btn>
+                    <Btn label="Quote" active={s.quote} onClick={() => c().toggleBlockquote().run()}>
+                        <Quote className="h-4 w-4" /> Quote
+                    </Btn>
+                    <Btn label="FAQ question (the paragraph under it is the answer)" active={s.h4} onClick={() => c().toggleHeading({ level: 4 }).run()}>
+                        <Heading4 className="h-4 w-4" /> FAQ
+                    </Btn>
+                </>
+            ) : (
+                <>
+                    <Btn label="Note box (first line bold = its title)" active={s.quote} onClick={() => c().toggleBlockquote().run()}>
+                        <Quote className="h-4 w-4" /> Note
+                    </Btn>
+                    <Btn label="Tag (a line made only of tags shows as tag chips)" active={s.tag} onClick={() => c().toggleCode().run()}>
+                        <Tag className="h-4 w-4" /> Tag
+                    </Btn>
+                </>
+            )}
             <Sep />
+            {variant === "legal" ? (
+            <>
             <Btn label="Add or change link" active={s.link} onClick={setLink}>
                 <Link2 className="h-4 w-4" />
             </Btn>
@@ -153,6 +196,8 @@ function Toolbar({ editor }: { editor: Editor }) {
                     <TableIcon className="h-4 w-4" /> Table
                 </Btn>
             )}
+            </>
+            ) : null}
             <span className="flex-1" />
             <Btn label="Undo" disabled={!s.undo} onClick={() => c().undo().run()}>
                 <Undo2 className="h-4 w-4" />
@@ -198,6 +243,11 @@ const STYLES = `
 .legal-doc ul { list-style: disc; padding-left: 22px; }
 .legal-doc ul li { margin-top: 6px; }
 .legal-doc ul li::marker { color: #7C4DBE; }
+.legal-doc ol { list-style: decimal; padding-left: 24px; }
+.legal-doc ol li { margin-top: 6px; }
+.legal-doc ol li::marker { color: #7C4DBE; font-weight: 700; }
+.legal-doc h4 { margin-top: 16px; font-size: 15px; font-weight: 700; color: #552F92; }
+.legal-doc h4::before { content: "Q: "; color: #A39DB3; }
 .legal-doc li p { margin: 0; }
 .legal-doc blockquote { border: 1px solid #E4D7F7; background: #F8F4FE; border-radius: 14px; padding: 12px 16px; }
 .legal-doc blockquote p + p { margin-top: 4px; }

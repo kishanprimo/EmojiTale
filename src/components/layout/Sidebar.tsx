@@ -27,6 +27,7 @@ import {
   LineChart,
   Scale,
   Globe2,
+  Newspaper,
 } from "lucide-react";
 import Image from "next/image";
 
@@ -300,6 +301,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
 
             <Group title="Website">
               <NavLink href="/website-content" label="Website content" icon={Globe2} active={pathname.startsWith("/website-content")} activeRef={activeRef} />
+              <NavLink href="/articles" label="Articles" icon={Newspaper} active={pathname.startsWith("/articles")} activeRef={activeRef} />
               <NavLink href="/legal-pages" label="Legal pages" icon={Scale} active={pathname.startsWith("/legal-pages")} activeRef={activeRef} />
             </Group>
 
