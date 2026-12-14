@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { X } from "lucide-react";
-import { apiError, CostLogRow, costsApi, CostSource, FEATURE_LABELS, featureLabel, SOURCE_LABELS, units, usd } from "@/lib/costsApi";
+import { apiError, CostLogRow, costsApi, CostSource, FEATURE_LABELS, featureLabel, SOURCE_LABELS, units, usd, PROVIDERS, providerLabel } from "@/lib/costsApi";
 
 const LIMIT = 50;
 const SELECT = "et-select w-auto min-w-[160px]";
@@ -19,7 +19,7 @@ export default function LogTab() {
     const source = sourceParam && sourceParam in SOURCE_LABELS ? (sourceParam as CostSource) : undefined;
     const setSource = (s: string) => router.replace(`/costs?tab=log${s ? `&source=${s}` : ""}`);
     const [feature, setFeature] = useState("");
-    const [provider, setProvider] = useState("");
+    const [provider, setProvider] = useState(() => params.get("provider") ?? "");
     const [page, setPage] = useState(1);
     // Keyed by the query it answers, so changing a filter shows the skeleton.
     const query = JSON.stringify({ page, feature, provider, userId, adminId, source, storyId });
@@ -56,8 +56,10 @@ export default function LogTab() {
                 </select>
                 <select aria-label="Provider" className={SELECT} value={provider} onChange={(e) => (setPage(1), setProvider(e.target.value))}>
                     <option value="">All providers</option>
-                    {["openai", "groq", "elevenlabs"].map((p) => (
-                        <option key={p}>{p}</option>
+                    {Object.keys(PROVIDERS).map((p) => (
+                        <option key={p} value={p}>
+                            {providerLabel(p)}
+                        </option>
                     ))}
                 </select>
                 {adminId && (
@@ -118,7 +120,7 @@ export default function LogTab() {
                                         {r.endpoint && <code className="text-[11.5px] text-[#8A8399]">{r.endpoint}</code>}
                                     </td>
                                     <td className="text-[13px]">
-                                        {r.provider} · {r.model}
+                                        {providerLabel(r.provider)} · {r.model}
                                     </td>
                                     <td className="whitespace-nowrap text-[13px] tabular-nums">
                                         {r.unit === "tokens" ? `${units(r.input_units, "tokens")} in · ${units(r.output_units, "tokens")} out` : units(r.input_units, r.unit)}

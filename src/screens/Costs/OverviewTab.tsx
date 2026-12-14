@@ -6,7 +6,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { AlertTriangle } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { apiError, CostSource, CostSummary, costsApi, EXPENSE_CATEGORIES, featureLabel, isoDay, MonthCost, SOURCE_LABELS, units, usd } from "@/lib/costsApi";
+import { apiError, CostSource, CostSummary, costsApi, EXPENSE_CATEGORIES, featureLabel, isoDay, MonthCost, PROVIDERS, providerColor, providerLabel, SOURCE_LABELS, units, usd } from "@/lib/costsApi";
+import ProviderSpend from "./ProviderSpend";
 
 const RANGES = [
     { key: "7", label: "Last 7 days" },
@@ -34,6 +35,14 @@ const SOURCE_COLORS = { app: "#7C4DBE", admin: "#2563EB", system: "#14B8A6" } as
 const FIXED = "#A39DB3";
 const CARD = "et-panel p-[22px]";
 const tooltipUsd = (v: unknown) => usd(Number(v));
+const shortDate = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+
+/** Providers that appear in the daily data, in display order (known ones first). */
+const dailyProviders = (data: CostSummary) => {
+    const seen = new Set<string>();
+    for (const d of data.daily) for (const [p, v] of Object.entries(d.by_provider ?? {})) if (v > 0) seen.add(p);
+    return [...Object.keys(PROVIDERS).filter((p) => seen.has(p)), ...[...seen].filter((p) => !(p in PROVIDERS))];
+};
 
 export default function OverviewTab() {
     const router = useRouter();
@@ -46,6 +55,8 @@ export default function OverviewTab() {
     const key = `${range}|${source ?? ""}`;
     const [result, setResult] = useState<{ key: string; data: CostSummary } | null>(null);
     const [months, setMonths] = useState<MonthCost[] | null>(null);
+    /** How the daily chart splits AI cost: by who caused it or by AI company. */
+    const [split, setSplit] = useState<"who" | "provider">("who");
     const data = result?.key === key ? result.data : null;
     const who = source ? SOURCE_LABELS[source].label : "Everyone";
 
@@ -118,11 +129,22 @@ export default function OverviewTab() {
                                     value={data.everyone_metered_usd ? `${Math.round((data.metered_usd / data.everyone_metered_usd) * 100)}%` : "—"}
                                     sub={`of ${usd(data.everyone_metered_usd)} for everyone`}
                                 />
-                                <Stat label="Everyone: total cost" value={usd(data.everyone_metered_usd + data.fixed_usd)} sub="all AI usage + fixed costs" />
+                                <Stat
+                                    label="Everyone: total spend"
+                                    value={usd(data.everyone_metered_usd + data.fixed_usd)}
+                                    sub="all AI usage + fixed costs"
+                                    foot={data.all_time ? `${usd(data.all_time.total_usd)} in total${data.all_time.since ? ` since ${shortDate(data.all_time.since)}` : ""}` : undefined}
+                                />
                             </>
                         ) : (
                             <>
-                                <Stat label="Total cost" value={usd(data.total_usd)} sub="AI usage + fixed costs" strong />
+                                <Stat
+                                    label="Total spend"
+                                    value={usd(data.total_usd)}
+                                    sub="AI usage + fixed costs, this range"
+                                    foot={data.all_time ? `${usd(data.all_time.total_usd)} in total${data.all_time.since ? ` since ${shortDate(data.all_time.since)}` : ""}` : undefined}
+                                    strong
+                                />
                                 <Stat label="AI & API usage" value={usd(data.metered_usd)} sub={`${data.calls.toLocaleString()} calls · app + admin + background`} />
                                 <Stat label="Fixed costs" value={usd(data.fixed_usd)} sub="server, stores, tools…" />
                             </>
@@ -134,6 +156,8 @@ export default function OverviewTab() {
                             </>
                         )}
                     </div>
+
+                    <ProviderSpend data={data} who={who} />
 
                     <div className={CARD}>
                         <h3 className="et-section-title">Who spent the AI money</h3>
@@ -167,18 +191,42 @@ export default function OverviewTab() {
                     </div>
 
                     <div className={CARD}>
-                        <h3 className="et-section-title">Cost per day</h3>
-                        <p className="et-section-sub mb-4">{source ? `${who} AI usage only.` : "AI usage split by who caused it, with fixed costs spread across the days."}</p>
+                        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                                <h3 className="et-section-title">Cost per day</h3>
+                                <p className="et-section-sub">
+                                    {split === "provider"
+                                        ? `AI usage split by AI company${source ? ` (${who} only)` : ", with fixed costs spread across the days"}.`
+                                        : source
+                                          ? `${who} AI usage only.`
+                                          : "AI usage split by who caused it, with fixed costs spread across the days."}
+                                </p>
+                            </div>
+                            <div className="et-tabs" role="tablist" aria-label="Split the daily cost by">
+                                {(
+                                    [
+                                        ["who", "By who"],
+                                        ["provider", "By provider"],
+                                    ] as const
+                                ).map(([k, label]) => (
+                                    <button key={k} role="tab" aria-selected={split === k} data-active={split === k} onClick={() => setSplit(k)} className="et-tab whitespace-nowrap">
+                                        {label}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
                         <ResponsiveContainer width="100%" height={260}>
-                            <BarChart data={data.daily}>
+                            <BarChart data={split === "provider" ? data.daily.map((d) => ({ ...d, ...Object.fromEntries(Object.entries(d.by_provider ?? {}).map(([p, v]) => [`p_${p}`, v])) })) : data.daily}>
                                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
                                 <XAxis dataKey="day" tick={{ fontSize: 11 }} tickFormatter={(d: string) => d.slice(5)} />
                                 <YAxis tick={{ fontSize: 12 }} tickFormatter={(v: number) => `$${v}`} width={56} />
                                 <Tooltip formatter={tooltipUsd} />
                                 <Legend />
-                                {SOURCES.filter((s) => !source || s === source).map((s) => (
-                                    <Bar key={s} dataKey={`${s}_usd`} name={SOURCE_LABELS[s].label} stackId="c" fill={SOURCE_COLORS[s]} />
-                                ))}
+                                {split === "provider"
+                                    ? dailyProviders(data).map((p) => <Bar key={p} dataKey={`p_${p}`} name={providerLabel(p)} stackId="c" fill={providerColor(p)} />)
+                                    : SOURCES.filter((s) => !source || s === source).map((s) => (
+                                          <Bar key={s} dataKey={`${s}_usd`} name={SOURCE_LABELS[s].label} stackId="c" fill={SOURCE_COLORS[s]} />
+                                      ))}
                                 {!source && <Bar dataKey="fixed_usd" name="Fixed costs" stackId="c" fill={FIXED} radius={[4, 4, 0, 0]} />}
                             </BarChart>
                         </ResponsiveContainer>
@@ -214,7 +262,10 @@ export default function OverviewTab() {
                         title="By provider and model"
                         head={["Provider", "Model", "Calls", "Used", "Cost"]}
                         rows={data.by_model.map((m) => [
-                            m.provider,
+                            <span key="p" className="inline-flex items-center gap-1.5">
+                                <span className="h-2 w-2 rounded-full" style={{ background: providerColor(m.provider) }} aria-hidden />
+                                {providerLabel(m.provider)}
+                            </span>,
                             <span key="m" className={m.unpriced ? "text-amber-700" : ""}>
                                 {m.model}
                                 {m.unpriced ? " (no price)" : ""}
@@ -285,12 +336,13 @@ export default function OverviewTab() {
     );
 }
 
-function Stat({ label, value, sub, strong }: { label: string; value: string; sub?: string; strong?: boolean }) {
+function Stat({ label, value, sub, foot, strong }: { label: string; value: string; sub?: string; foot?: string; strong?: boolean }) {
     return (
         <div className={`${CARD} ${strong ? "!border-[#D9CBF0] !bg-[#F6F1FD]" : ""}`}>
             <p className="text-[13px] font-medium text-[#6C6580]">{label}</p>
             <p className={`mt-1.5 font-[family-name:var(--font-display)] text-[24px] font-semibold tabular-nums leading-tight ${strong ? "text-[#552F92]" : "text-[#221A30]"}`}>{value}</p>
             {sub && <p className="mt-1 text-[12.5px] tabular-nums text-[#8A8399]">{sub}</p>}
+            {foot && <p className={`mt-2.5 border-t pt-2 text-[12.5px] font-semibold tabular-nums ${strong ? "border-[#E3D7F5] text-[#552F92]" : "border-[#EFEBF5] text-[#3E3650]"}`}>{foot}</p>}
         </div>
     );
 }

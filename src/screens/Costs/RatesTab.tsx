@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { Check, Plus } from "lucide-react";
-import { apiError, CostRate, costsApi, CostUnit, UNIT_LABELS } from "@/lib/costsApi";
+import { apiError, CostRate, costsApi, CostUnit, UNIT_LABELS, PROVIDERS, providerLabel } from "@/lib/costsApi";
 import { PRIMARY } from "./ExpensesTab";
 
 const CELL_INPUT = "et-input !min-h-[36px] w-28 !rounded-[10px] !px-2.5 !py-1.5 text-right tabular-nums";
@@ -106,8 +106,10 @@ export default function RatesTab() {
                     </div>
                     <div className="et-panel-body grid grid-cols-1 gap-3 md:grid-cols-6">
                     <select aria-label="Provider" className={SELECT} value={draft.provider} onChange={(e) => setDraft({ ...draft, provider: e.target.value })}>
-                        {["openai", "groq", "elevenlabs"].map((p) => (
-                            <option key={p}>{p}</option>
+                        {Object.keys(PROVIDERS).map((p) => (
+                            <option key={p} value={p}>
+                            {providerLabel(p)}
+                        </option>
                         ))}
                     </select>
                     <input aria-label="Model" className={`${INPUT} md:col-span-2`} placeholder="Model, e.g. gpt-6-luna" value={draft.model} onChange={(e) => setDraft({ ...draft, model: e.target.value })} />
@@ -152,7 +154,7 @@ export default function RatesTab() {
                         <tbody>
                             {rates.map((r) => (
                                 <tr key={r.rate_id} className={dirty(r) ? "!bg-[#FBF8FF]" : ""}>
-                                    <td><span className="et-chip">{r.provider}</span></td>
+                                    <td><span className="et-chip">{providerLabel(r.provider)}</span></td>
                                     <td>
                                         <p className="font-semibold text-[#221A30]">{r.model === "*" ? "All models (*)" : r.model}</p>
                                         {r.note && r.note !== UNIT_LABELS[r.unit] && <p className="mt-0.5 max-w-md text-[12.5px] text-[#8A8399]">{r.note}</p>}

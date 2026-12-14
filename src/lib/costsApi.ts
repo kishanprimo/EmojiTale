@@ -23,7 +23,20 @@ export interface CostSummary {
     cost_per_active_user: number | null;
     stories_created: number;
     story_cost_per_story: number | null;
-    daily: { day: string; metered_usd: number; app_usd: number; admin_usd: number; system_usd: number; fixed_usd: number }[];
+    daily: {
+        day: string;
+        metered_usd: number;
+        app_usd: number;
+        admin_usd: number;
+        system_usd: number;
+        fixed_usd: number;
+        /** AI cost that day per provider (follows the source filter). */
+        by_provider?: Record<string, number>;
+    }[];
+    /** AI cost per provider in the range (follows the source filter), most expensive first. */
+    by_provider?: { provider: string; calls: number; cost_usd: number; features: { feature: string; calls: number; cost_usd: number }[] }[];
+    /** Everything spent since tracking began (everyone, ignores range and source). */
+    all_time?: { since: string | null; metered_usd: number; fixed_usd: number; total_usd: number };
     by_source: { source: CostSource; calls: number; cost_usd: number }[];
     top_admins: { admin_id: number; name: string | null; email: string | null; calls: number; cost_usd: number }[];
     by_feature: { feature: string; calls: number; cost_usd: number }[];
@@ -137,8 +150,19 @@ export const FEATURE_LABELS: Record<string, string> = {
     story_localizer: "Library story languages",
     ai_json: "Vocabulary & small AI helpers",
     validation: "Prompt validation",
+    admin_ai: "Claude (admin)",
 };
 export const featureLabel = (f: string) => FEATURE_LABELS[f] ?? f;
+
+/** AI companies the server pays, in display order. `always` = shown even at $0. */
+export const PROVIDERS: Record<string, { label: string; color: string; hint: string; always?: boolean }> = {
+    openai: { label: "OpenAI", color: "#10A37F", hint: "stories, voice, vocabulary, safety", always: true },
+    anthropic: { label: "Claude", color: "#D97757", hint: "story translation in Story Studio", always: true },
+    elevenlabs: { label: "ElevenLabs", color: "#3E3650", hint: "premium story voices" },
+    groq: { label: "Groq", color: "#E0A100", hint: "backup story writer" },
+};
+export const providerLabel = (p: string) => PROVIDERS[p]?.label ?? p;
+export const providerColor = (p: string) => PROVIDERS[p]?.color ?? "#A39DB3";
 
 /** Who caused the spend. */
 export const SOURCE_LABELS: Record<CostSource, { label: string; hint: string }> = {
