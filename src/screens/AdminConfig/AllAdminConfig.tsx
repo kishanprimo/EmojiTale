@@ -6,7 +6,8 @@ import TableHeader from "@/components/common/TableHeader";
 import TableSkeleton from "@/components/common/TableSkeleton";
 import DateTime from "@/components/common/DateTime";
 import { Download, ChevronDown, SearchX, Pencil, Loader2, RefreshCw } from "lucide-react";
-import { PageHeader, EmptyState } from "@/components/ui/kit";
+import { PageHeader, EmptyState, Panel } from "@/components/ui/kit";
+import TogglableSwitch from "@/components/common/TogglableSwitch";
 import { useRouter } from "next/navigation";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -16,6 +17,8 @@ import axios from "@/lib/axiosConfiguration";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { getAdminConfigs } from "@/store/slices/AdminConfigSlices/adminConfigThunk";
 
+const TRANSLATION_USE_CLAUDE_KEY = "translation_use_claude";
+
 export default function AllAdminConfig() {
     const dispatch = useAppDispatch();
     const { configs, loading } = useAppSelector((state) => state.adminConfig);
@@ -23,6 +26,31 @@ export default function AllAdminConfig() {
     const router = useRouter();
     const [exportOpen, setExportOpen] = useState(false);
     const [syncing, setSyncing] = useState(false);
+    const [savingClaude, setSavingClaude] = useState(false);
+
+    // Story translation provider: Claude first (OpenAI fallback) or OpenAI only.
+    const claudeConfig = configs.find((c) => c.key === TRANSLATION_USE_CLAUDE_KEY);
+    // Shown while a change is saving, so the switch moves at once.
+    const [pendingClaude, setPendingClaude] = useState<boolean | null>(null);
+    const claudeOn = pendingClaude ?? (claudeConfig ? claudeConfig.value.trim().toLowerCase() !== "false" : null);
+
+    const handleToggleClaude = async () => {
+        if (claudeOn === null || savingClaude) return;
+        const next = !claudeOn;
+        setPendingClaude(next);
+        setSavingClaude(true);
+        try {
+            await axios.post("/admin/config/update", { key: TRANSLATION_USE_CLAUDE_KEY, value: String(next) });
+            await dispatch(getAdminConfigs());
+            toast.success(next ? "Translation now uses Claude first" : "Translation now uses OpenAI only");
+        } catch (error) {
+            const message = isAxiosError(error) ? error.response?.data?.message : undefined;
+            toast.error(message || "Failed to update translation setting");
+        } finally {
+            setPendingClaude(null);
+            setSavingClaude(false);
+        }
+    };
 
     const handleSyncPlan = async () => {
         setSyncing(true);
@@ -138,6 +166,31 @@ export default function AllAdminConfig() {
                             </div>
                         </>
                     }
+                />
+
+                {/* Story translation provider */}
+                <Panel
+                    title="Story translation"
+                    description="When on, Story Studio translates library stories with Claude, and uses OpenAI only if Claude fails. When off, it uses OpenAI only."
+                    actions={
+                        claudeOn === null ? (
+                            <span className="text-[13px] text-[#7A7389]">
+                                {loading ? "Loading…" : "Restart the API once to add this setting"}
+                            </span>
+                        ) : (
+                            <div className="flex items-center gap-2">
+                                {savingClaude ? <Loader2 size={16} className="animate-spin text-[#7A7389]" /> : null}
+                                <TogglableSwitch
+                                    isActive={claudeOn}
+                                    onToggle={handleToggleClaude}
+                                    activeLabel="Claude"
+                                    inactiveLabel="OpenAI"
+                                    inactiveClassName="text-[#3E3650] bg-[#F3F1F7]"
+                                />
+                            </div>
+                        )
+                    }
+                    bodyClassName="hidden"
                 />
 
                 {/* Table */}
