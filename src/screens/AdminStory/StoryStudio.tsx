@@ -192,15 +192,9 @@ export default function StoryStudio({ id }: { id: number }) {
     }, [load]);
 
     // Keep refreshing while something runs in the background (writing languages, recording, free voice).
-    const busy = !!overview?.languages.some(
-        (l) =>
-            l.status === "translating" ||
-            l.audio?.status === "generating" ||
-            (overview.provider === "openai" &&
-                l.free_audio.total > 0 &&
-                l.free_audio.ready < l.free_audio.total &&
-                overview.free_voice_running !== false)
-    );
+    const busy =
+        overview?.free_voice_running === true ||
+        !!overview?.languages.some((l) => l.status === "translating" || l.audio?.status === "generating");
     useEffect(() => {
         if (!busy) return;
         const timer = setInterval(load, 4000);
@@ -615,118 +609,22 @@ function LanguageEditor({ storyId, lang, reload }: { storyId: number; lang: Stud
 
 // ── 3. Audio ──────────────────────────────────────────────────────────────
 
+/**
+ * One voice per language: the free voice or an ElevenLabs voice. Nothing is recorded by itself
+ * (not on create, edit, translate or accept): the admin ticks the languages and confirms.
+ */
 function AudioSection({ storyId, overview, reload }: { storyId: number; overview: StudioOverview; reload: () => Promise<void> }) {
-    const [switching, setSwitching] = useState(false);
-    const [resuming, setResuming] = useState(false);
-    const eleven = overview.provider === "elevenlabs";
-    const spoken = overview.languages.filter((l) => l.selected);
-    // Older servers don't say; then "unfinished" is shown as in progress, as before.
-    const recording = overview.free_voice_running !== false;
-    const unfinished = spoken.some((l) => l.free_audio.ready < l.free_audio.total);
-
-    const resumeFreeVoice = async () => {
-        setResuming(true);
-        try {
-            await api.post(`/admin-story/${storyId}/studio/free-voice`);
-            toast.success("Free voice recording started");
-            await reload();
-        } catch (error) {
-            toast.error(errorMessage(error, "Could not start the free voice"));
-        } finally {
-            setResuming(false);
-        }
-    };
-
-    const setProvider = async (provider: "openai" | "elevenlabs") => {
-        if (provider === overview.provider) return;
-        if (provider === "openai" && !window.confirm("Use the free voice for this story? The ElevenLabs recordings are kept: switch back any time at no cost.")) return;
-        setSwitching(true);
-        try {
-            await api.put(`/admin-story/${storyId}/studio/provider`, { provider });
-            await reload();
-        } catch (error) {
-            toast.error(errorMessage(error, "Could not change the audio"));
-        } finally {
-            setSwitching(false);
-        }
-    };
-
-    const option = (value: "openai" | "elevenlabs", title: string, text: string) => (
-        <button
-            type="button"
-            disabled={switching}
-            onClick={() => setProvider(value)}
-            aria-pressed={overview.provider === value}
-            className={`flex-1 rounded-[16px] border p-4 text-left transition-colors disabled:opacity-60 ${
-                overview.provider === value ? "border-[#6A3DB0] bg-[#F6F2FC] ring-4 ring-[#F1ECFA]" : "border-[#E8E4EF] bg-white hover:border-[#C9BFDB] hover:bg-[#FBF9FE]"
-            }`}
-        >
-            <p className="flex items-center gap-2.5 font-[family-name:var(--font-display)] text-[14.5px] font-semibold text-[#221A30]">
-                <span className={`flex h-4 w-4 items-center justify-center rounded-full border-2 ${overview.provider === value ? "border-[#6A3DB0]" : "border-[#C9BFDB]"}`}>
-                    {overview.provider === value && <span className="h-2 w-2 rounded-full bg-[#6A3DB0]" />}
-                </span>
-                {title}
-            </p>
-            <p className="mt-1.5 text-[13px] leading-relaxed text-[#6C6580]">{text}</p>
-        </button>
-    );
-
-    return (
-        <section className="et-panel">
-            <div className="et-panel-head">
-                <StepTitle n={3} icon={<AudioLines size={16} />} title="Audio" sub="Choose how the story is read aloud" />
-            </div>
-            <div className="et-panel-body space-y-4">
-            <div className="flex flex-col gap-3 sm:flex-row">
-                {option("openai", "Free voice", "Made automatically for every language, page by page. Re-made by itself when a text changes. No cost to confirm.")}
-                {option(
-                    "elevenlabs",
-                    "ElevenLabs voices",
-                    "A chosen voice per language, the whole story as one recording. Paid per character: you see the cost and confirm. Never re-records by itself."
-                )}
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-                {spoken.map((l) => {
-                    const done = l.free_audio.ready >= l.free_audio.total;
-                    return (
-                        <Badge key={l.code} tone={done ? "green" : recording ? "blue" : "amber"}>
-                            {!done && recording && <Loader2 size={11} className="animate-spin" />}
-                            {l.name}: free voice {l.free_audio.ready}/{l.free_audio.total}
-                            {!done && !recording && " · paused"}
-                        </Badge>
-                    );
-                })}
-            </div>
-            {unfinished && !recording && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[#F3DDB0] bg-[#FFF8EA] px-4 py-3 text-[13px] text-[#5E3C00]">
-                    <span>The free voice stopped before every page was recorded (for example the server restarted). Pick it up where it left off.</span>
-                    <button type="button" onClick={resumeFreeVoice} disabled={resuming} className="et-btn et-btn-sm et-btn-primary">
-                        {resuming ? <Loader2 size={14} className="animate-spin" /> : <RotateCcw size={14} />}
-                        Resume free voice
-                    </button>
-                </div>
-            )}
-
-            {eleven && <ElevenLabsVoices storyId={storyId} overview={overview} reload={reload} />}
-            </div>
-        </section>
-    );
-}
-
-function ElevenLabsVoices({ storyId, overview, reload }: { storyId: number; overview: StudioOverview; reload: () => Promise<void> }) {
     const spoken = useMemo(() => overview.languages.filter((l) => l.selected), [overview]);
     const [voices, setVoices] = useState<ElevenLabsVoice[]>([]);
     const [voicesError, setVoicesError] = useState<string | null>(null);
     const [libraryPicks, setLibraryPicks] = useState<LibraryPick[]>([]);
-    const [picks, setPicks] = useState<Record<string, string | null>>(() =>
-        Object.fromEntries(spoken.map((l) => [l.code, l.voice_id ?? recommendedDefault(l.code) ?? null]))
-    );
+    // A language without a saved voice starts on the free voice (no paid default is picked for the admin).
+    const [picks, setPicks] = useState<Record<string, string | null>>({});
     const [saving, setSaving] = useState(false);
     const [previewing, setPreviewing] = useState<string | null>(null);
     const [confirming, setConfirming] = useState(false);
     const [checked, setChecked] = useState(false);
-    /** The pending languages the admin ticked for this recording. */
+    /** The pending items the admin ticked: "eleven:en", "free:hi". */
     const [chosen, setChosen] = useState<string[]>([]);
     const [starting, setStarting] = useState(false);
     const [listening, setListening] = useState<string | null>(null);
@@ -742,15 +640,28 @@ function ElevenLabsVoices({ storyId, overview, reload }: { storyId: number; over
         return () => audioRef.current?.pause();
     }, []);
 
-    const unsaved = spoken.filter((l) => (picks[l.code] ?? null) !== (l.voice_id ?? null));
-    const pending = overview.pending_audio;
+    /** The voice picked here, else the saved one (a language added since the page opened keeps its saved voice). */
+    const pickOf = (l: StudioLanguage) => (l.code in picks ? picks[l.code] ?? null : l.voice_id ?? null);
+
+    const running = overview.free_voice_running === true;
+    const unsaved = spoken.filter((l) => pickOf(l) !== (l.voice_id ?? null));
     const nameOf = (code: string) => overview.languages.find((l) => l.code === code)?.name ?? code;
-    // Only languages still pending count (one may have finished or changed since the box was opened).
-    const chosenPending = pending.pending.filter((p) => chosen.includes(p.code));
-    const chosenCharacters = chosenPending.reduce((n, p) => n + p.characters, 0);
-    const toggleChosen = (code: string) => setChosen((c) => (c.includes(code) ? c.filter((x) => x !== code) : [...c, code]));
+
+    const elevenPending = overview.pending_audio.pending;
+    const freePending = overview.pending_free_audio?.pending ?? [];
+    const notReady = [...new Set([...overview.pending_audio.not_ready, ...(overview.pending_free_audio?.not_ready ?? [])])];
+    const items = [
+        ...elevenPending.map((p) => ({ key: `eleven:${p.code}`, code: p.code, kind: "eleven" as const, characters: p.characters, pages: 0 })),
+        ...freePending.map((p) => ({ key: `free:${p.code}`, code: p.code, kind: "free" as const, characters: p.characters, pages: p.pages })),
+    ];
+    // ElevenLabs can't be ticked without a key on the server.
+    const canTick = (item: (typeof items)[number]) => item.kind === "free" || overview.configured;
+    const ticked = items.filter((i) => chosen.includes(i.key) && canTick(i));
+    const tickedEleven = ticked.filter((i) => i.kind === "eleven");
+    const tickedFree = ticked.filter((i) => i.kind === "free");
+    const toggle = (key: string) => setChosen((c) => (c.includes(key) ? c.filter((x) => x !== key) : [...c, key]));
     const openConfirm = () => {
-        setChosen(pending.pending.map((p) => p.code));
+        setChosen(items.filter(canTick).map((i) => i.key));
         setChecked(false);
         setConfirming(true);
     };
@@ -779,8 +690,9 @@ function ElevenLabsVoices({ storyId, overview, reload }: { storyId: number; over
     const saveVoices = async () => {
         setSaving(true);
         try {
-            await api.put(`/admin-story/${storyId}/studio/voices`, { voices: Object.fromEntries(unsaved.map((l) => [l.code, picks[l.code] ?? null])) });
-            toast.success("Voices saved");
+            await api.put(`/admin-story/${storyId}/studio/voices`, { voices: Object.fromEntries(unsaved.map((l) => [l.code, pickOf(l)])) });
+            toast.success("Voices saved. Nothing is recorded until you confirm.");
+            setConfirming(false);
             await reload();
         } catch (error) {
             toast.error(errorMessage(error, "Could not save the voices"));
@@ -792,7 +704,11 @@ function ElevenLabsVoices({ storyId, overview, reload }: { storyId: number; over
     const record = async () => {
         setStarting(true);
         try {
-            await api.post(`/admin-story/${storyId}/studio/audio`, { confirm: true, languages: chosenPending.map((p) => p.code) });
+            await api.post(`/admin-story/${storyId}/studio/audio`, {
+                confirm: true,
+                languages: tickedEleven.map((i) => i.code),
+                free_languages: tickedFree.map((i) => i.code),
+            });
             toast.success("Recording started");
             setConfirming(false);
             setChecked(false);
@@ -814,229 +730,282 @@ function ElevenLabsVoices({ storyId, overview, reload }: { storyId: number; over
     const nameOfVoice = (id: string) => voices.find((x) => x.voice_id === id)?.name ?? libraryPicks.find((p) => p.id === id)?.name ?? id;
     /** Languages whose picked voice was made for another language: those can't be saved. */
     const wrongLanguage = spoken.filter((l) => {
-        const id = picks[l.code];
+        const id = pickOf(l);
         const lang = id ? langOfVoice(id) : null;
         return !!lang && lang !== l.code;
     });
+    const wantsEleven = spoken.some((l) => pickOf(l));
 
     return (
-        <div className="space-y-4 border-t border-[#EFEBF4] pt-4">
-            {!overview.configured && (
-                <div className="rounded-[14px] border border-[#F3DDB0] bg-[#FFF8EA] px-4 py-3 text-sm text-[#5E3C00]">
-                    No ElevenLabs key yet.{" "}
-                    <Link href="/admin-story/elevenlabs" className="font-medium underline">
-                        Add it here
-                    </Link>{" "}
-                    (with a step-by-step guide).
-                </div>
-            )}
-            <p className="text-right text-[13px] text-[#6C6580]">
-                <Link href="/admin-story/elevenlabs" className="font-medium underline decoration-[#C9BFDB] underline-offset-2 hover:text-[#6A3DB0]">
-                    ElevenLabs key and credits
-                </Link>
-            </p>
-            {voicesError && (
-                <div className="rounded-[14px] border border-[#F3DDB0] bg-[#FFF8EA] px-4 py-3 text-[13px] text-[#5E3C00]">
-                    {voicesError}. The ★ favourites below still work.
-                </div>
-            )}
-            <div className="overflow-hidden rounded-[16px] border border-[#E8E4EF]">
-                {spoken.map((l) => {
-                    const voiceId = picks[l.code] ?? "";
-                    // Only voices made for this language: an English voice never reads German, a German one never Arabic.
-                    const native = voices
-                        .filter((v) => speaks(v, l.code) && !pickIds.has(v.voice_id))
-                        .sort((x, y) => Number(storyteller(y)) - Number(storyteller(x)));
-                    const picksHere = [
-                        ...libraryPicks.filter((p) => p.lang === l.code && p.id === recommendedDefault(l.code)),
-                        ...libraryPicks.filter((p) => p.lang === l.code && p.id !== recommendedDefault(l.code)),
-                    ];
-                    const offered = native.some((v) => v.voice_id === voiceId) || picksHere.some((p) => p.id === voiceId);
-                    const pickedLang = voiceId ? langOfVoice(voiceId) : null;
-                    const wrong = !!pickedLang && pickedLang !== l.code;
-                    const a = l.audio;
-                    const ready = l.is_source || (l.accepted_current && !l.out_of_date);
-                    return (
-                        <div key={l.code} className="border-b border-[#F2EFF6] last:border-b-0">
-                            <div className="flex flex-wrap items-center gap-3 px-4 py-3">
-                                <p className="w-28 font-[family-name:var(--font-display)] text-[14px] font-semibold text-[#221A30]">{l.name}</p>
-                                <div className="min-w-[230px] flex-1">
-                                    <select
-                                        value={voiceId}
-                                        onChange={(e) => setPicks((p) => ({ ...p, [l.code]: e.target.value || null }))}
-                                        aria-label={`${l.name} voice`}
-                                        className="et-select !min-h-[38px] !py-1.5 text-[13.5px]"
-                                    >
-                                        <option value="">Free voice only</option>
-                                        {!offered && voiceId && (
-                                            <option value={voiceId}>
-                                                ⚠ {nameOfVoice(voiceId)} · {wrong ? `${pickedLang!.toUpperCase()} voice, wrong language` : "language not checked"}
-                                            </option>
-                                        )}
-                                        {!picksHere.length && !native.length && (
-                                            <option value="" disabled>
-                                                No {l.name} voice yet: add one in ElevenLabs
-                                            </option>
-                                        )}
-                                        {picksHere.length > 0 && (
-                                            <optgroup label={`★ Favourites for kids · ${l.name}`}>
-                                                {picksHere.map((p) => (
-                                                    <option key={`pick-${p.id}`} value={p.id}>
-                                                        {p.id === recommendedDefault(l.code) ? "Best: " : "★ "}
-                                                        {p.name} ({[p.lang?.toUpperCase(), p.gender, p.age].filter(Boolean).join(", ")})
-                                                        {!isRecommended(p.id) ? " · your pick" : ""}
-                                                    </option>
-                                                ))}
-                                            </optgroup>
-                                        )}
-                                        {native.length > 0 && (
-                                            <optgroup label={`Made for ${l.name}`}>
-                                                {native.map((v) => (
-                                                    <option key={v.voice_id} value={v.voice_id}>
-                                                        {voiceLabel(v)}
-                                                    </option>
-                                                ))}
-                                            </optgroup>
-                                        )}
-                                    </select>
-                                    {wrong && (
-                                        <p className="mt-1 text-[12.5px] font-medium text-[#C8324A]">
-                                            {nameOfVoice(voiceId)} is a {pickedLang!.toUpperCase()} voice. Pick a voice made for {l.name}.
-                                        </p>
-                                    )}
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => voiceId && preview(voiceId)}
-                                    disabled={!voiceId}
-                                    title="Hear this voice"
-                                    aria-label="Hear this voice"
-                                    className="et-icon-btn border border-[#DED8E8] disabled:opacity-40"
-                                >
-                                    {previewing === voiceId ? <Square size={14} /> : <Play size={14} />}
-                                </button>
-                                <div className="flex w-44 justify-end">
-                                    {!l.voice_id ? (
-                                        <Badge tone="gray">Free voice</Badge>
-                                    ) : !ready ? (
-                                        <Badge tone="amber">Language needs a look first</Badge>
-                                    ) : a?.status === "generating" ? (
-                                        <Badge tone="blue">
-                                            <Loader2 size={11} className="animate-spin" /> Recording…
-                                        </Badge>
-                                    ) : a?.status === "failed" ? (
-                                        <Badge tone="red">Failed</Badge>
-                                    ) : a?.status === "ready" && a.current ? (
-                                        <button type="button" onClick={() => setListening(listening === l.code ? null : l.code)}>
-                                            <Badge tone="green">
-                                                <Check size={11} /> {formatTime(a.duration_ms)} · listen
-                                            </Badge>
-                                        </button>
-                                    ) : a?.status === "ready" ? (
-                                        <Badge tone="amber">Text changed: record again</Badge>
-                                    ) : (
-                                        <Badge tone="gray">Not recorded</Badge>
-                                    )}
-                                </div>
-                            </div>
-                            {a?.status === "failed" && <p className="px-4 pb-3 text-[13px] text-[#C8324A]">{a.error}</p>}
-                            {listening === l.code && a?.url && (
-                                <div className="px-4 pb-4">
-                                    <TrackPlayer url={a.url} offsets={a.page_offsets ?? []} durationMs={a.duration_ms} />
-                                </div>
-                            )}
-                        </div>
-                    );
-                })}
+        <section className="et-panel">
+            <div className="et-panel-head">
+                <StepTitle n={3} icon={<AudioLines size={16} />} title="Audio" sub="Pick a voice for each language. Nothing is recorded until you confirm." />
             </div>
-
-            {unsaved.length > 0 && (
-                <div className="flex justify-end">
-                    <button
-                        type="button"
-                        onClick={saveVoices}
-                        disabled={saving || wrongLanguage.length > 0}
-                        title={wrongLanguage.length ? `Fix the voice for ${wrongLanguage.map((l) => l.name).join(", ")} first` : undefined}
-                        className="et-btn et-btn-primary"
-                    >
-                        {saving && <Loader2 size={14} className="animate-spin" />}
-                        Save {unsaved.length} voice{unsaved.length > 1 ? "s" : ""}
-                    </button>
-                </div>
-            )}
-
-            {!unsaved.length && pending.pending.length > 0 && !confirming && (
-                <div className="flex flex-wrap items-center justify-end gap-3">
-                    <p className="text-[13px] text-[#6C6580]">Until recorded, these languages play in the free voice.</p>
-                    <button
-                        type="button"
-                        onClick={openConfirm}
-                        className="et-btn et-btn-primary"
-                    >
-                        Choose languages to record ({pending.pending.length})
-                    </button>
-                </div>
-            )}
-            {confirming && (
-                <div className="space-y-3 rounded-[14px] border border-[#F3DDB0] bg-[#FFF8EA] p-4 text-sm text-[#5E3C00]">
-                    <p className="font-[family-name:var(--font-display)] font-semibold text-[#3F2800]">Confirm the ElevenLabs recording ({overview.model})</p>
-                    <div className="flex items-center justify-between gap-3 text-[13px]">
-                        <span>Tick the languages to record now. The others keep the free voice until you record them.</span>
-                        {pending.pending.length > 1 && (
-                            <button
-                                type="button"
-                                onClick={() => setChosen(chosenPending.length === pending.pending.length ? [] : pending.pending.map((p) => p.code))}
-                                className="shrink-0 font-medium underline decoration-[#E0C58F] underline-offset-2"
-                            >
-                                {chosenPending.length === pending.pending.length ? "Untick all" : "Tick all"}
-                            </button>
-                        )}
+            <div className="et-panel-body space-y-4">
+                <div className="flex flex-col gap-3 sm:flex-row">
+                    <div className="flex-1 rounded-[16px] border border-[#E8E4EF] bg-white p-4">
+                        <p className="font-[family-name:var(--font-display)] text-[14.5px] font-semibold text-[#221A30]">Free voice</p>
+                        <p className="mt-1.5 text-[13px] leading-relaxed text-[#6C6580]">Page by page. A few cents per language, recorded when you confirm.</p>
                     </div>
-                    <div className="space-y-1.5">
-                        {pending.pending.map((p) => (
-                            <label
-                                key={p.code}
-                                className="flex cursor-pointer items-center gap-2.5 rounded-[10px] border border-[#F0DFBC] bg-white px-3 py-2 text-[13px] text-[#3F2800]"
-                            >
-                                <input
-                                    type="checkbox"
-                                    checked={chosen.includes(p.code)}
-                                    onChange={() => toggleChosen(p.code)}
-                                    className="h-4 w-4 accent-[#6A3DB0]"
-                                />
-                                <span className="font-medium">{nameOf(p.code)}</span>
-                                <span className="ml-auto tabular-nums text-[#8A6A2E]">{p.characters.toLocaleString()} characters</span>
-                            </label>
-                        ))}
+                    <div className="flex-1 rounded-[16px] border border-[#E8E4EF] bg-white p-4">
+                        <p className="font-[family-name:var(--font-display)] text-[14.5px] font-semibold text-[#221A30]">ElevenLabs voice</p>
+                        <p className="mt-1.5 text-[13px] leading-relaxed text-[#6C6580]">
+                            The whole story as one recording. Paid per character: you see the cost and confirm.
+                        </p>
                     </div>
-                    <ul className="list-disc space-y-1 pl-5 text-[13px]">
-                        <li className="font-medium">
-                            About {chosenCharacters.toLocaleString()} characters of ElevenLabs credit for {chosenPending.length} language
-                            {chosenPending.length === 1 ? "" : "s"}.
-                        </li>
-                        <li>If a text changes later, that language plays in the free voice until you record it again here.</li>
-                    </ul>
-                    <label className="flex items-center gap-2 text-[13px]">
-                        <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} className="h-4 w-4 accent-[#6A3DB0]" />I have read the ticked languages and I
-                        am happy with the text.
-                    </label>
-                    <div className="flex justify-end gap-2">
-                        <button type="button" onClick={() => setConfirming(false)} className="et-btn et-btn-secondary">
-                            Cancel
-                        </button>
+                </div>
+
+                {wantsEleven && !overview.configured && (
+                    <div className="rounded-[14px] border border-[#F3DDB0] bg-[#FFF8EA] px-4 py-3 text-sm text-[#5E3C00]">
+                        No ElevenLabs key yet.{" "}
+                        <Link href="/admin-story/elevenlabs" className="font-medium underline">
+                            Add it here
+                        </Link>{" "}
+                        (with a step-by-step guide).
+                    </div>
+                )}
+                <p className="text-right text-[13px] text-[#6C6580]">
+                    <Link href="/admin-story/elevenlabs" className="font-medium underline decoration-[#C9BFDB] underline-offset-2 hover:text-[#6A3DB0]">
+                        ElevenLabs key and credits
+                    </Link>
+                </p>
+                {voicesError && overview.configured && (
+                    <div className="rounded-[14px] border border-[#F3DDB0] bg-[#FFF8EA] px-4 py-3 text-[13px] text-[#5E3C00]">
+                        {voicesError}. The ★ favourites below still work.
+                    </div>
+                )}
+
+                <div className="overflow-hidden rounded-[16px] border border-[#E8E4EF]">
+                    {spoken.map((l) => {
+                        const voiceId = pickOf(l) ?? "";
+                        // Only voices made for this language: an English voice never reads German, a German one never Arabic.
+                        const native = voices
+                            .filter((v) => speaks(v, l.code) && !pickIds.has(v.voice_id))
+                            .sort((x, y) => Number(storyteller(y)) - Number(storyteller(x)));
+                        const picksHere = [
+                            ...libraryPicks.filter((p) => p.lang === l.code && p.id === recommendedDefault(l.code)),
+                            ...libraryPicks.filter((p) => p.lang === l.code && p.id !== recommendedDefault(l.code)),
+                        ];
+                        const offered = native.some((v) => v.voice_id === voiceId) || picksHere.some((p) => p.id === voiceId);
+                        const pickedLang = voiceId ? langOfVoice(voiceId) : null;
+                        const wrong = !!pickedLang && pickedLang !== l.code;
+                        const a = l.audio;
+                        const ready = l.is_source || (l.accepted_current && !l.out_of_date);
+                        const freeDone = l.free_audio.total > 0 && l.free_audio.ready >= l.free_audio.total;
+                        const freeWaiting = freePending.some((p) => p.code === l.code);
+                        return (
+                            <div key={l.code} className="border-b border-[#F2EFF6] last:border-b-0">
+                                <div className="flex flex-wrap items-center gap-3 px-4 py-3">
+                                    <p className="w-28 font-[family-name:var(--font-display)] text-[14px] font-semibold text-[#221A30]">{l.name}</p>
+                                    <div className="min-w-[230px] flex-1">
+                                        <select
+                                            value={voiceId}
+                                            onChange={(e) => setPicks((p) => ({ ...p, [l.code]: e.target.value || null }))}
+                                            aria-label={`${l.name} voice`}
+                                            className="et-select !min-h-[38px] !py-1.5 text-[13.5px]"
+                                        >
+                                            <option value="">Free voice</option>
+                                            {!offered && voiceId && (
+                                                <option value={voiceId}>
+                                                    ⚠ {nameOfVoice(voiceId)} · {wrong ? `${pickedLang!.toUpperCase()} voice, wrong language` : "language not checked"}
+                                                </option>
+                                            )}
+                                            {picksHere.length > 0 && (
+                                                <optgroup label={`★ ElevenLabs favourites for kids · ${l.name}`}>
+                                                    {picksHere.map((p) => (
+                                                        <option key={`pick-${p.id}`} value={p.id}>
+                                                            {p.id === recommendedDefault(l.code) ? "Best: " : "★ "}
+                                                            {p.name} ({[p.lang?.toUpperCase(), p.gender, p.age].filter(Boolean).join(", ")})
+                                                            {!isRecommended(p.id) ? " · your pick" : ""}
+                                                        </option>
+                                                    ))}
+                                                </optgroup>
+                                            )}
+                                            {native.length > 0 && (
+                                                <optgroup label={`ElevenLabs · made for ${l.name}`}>
+                                                    {native.map((v) => (
+                                                        <option key={v.voice_id} value={v.voice_id}>
+                                                            {voiceLabel(v)}
+                                                        </option>
+                                                    ))}
+                                                </optgroup>
+                                            )}
+                                        </select>
+                                        {wrong && (
+                                            <p className="mt-1 text-[12.5px] font-medium text-[#C8324A]">
+                                                {nameOfVoice(voiceId)} is a {pickedLang!.toUpperCase()} voice. Pick a voice made for {l.name}.
+                                            </p>
+                                        )}
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => voiceId && preview(voiceId)}
+                                        disabled={!voiceId}
+                                        title="Hear this voice"
+                                        aria-label="Hear this voice"
+                                        className="et-icon-btn border border-[#DED8E8] disabled:opacity-40"
+                                    >
+                                        {previewing === voiceId ? <Square size={14} /> : <Play size={14} />}
+                                    </button>
+                                    <div className="flex w-48 justify-end">
+                                        {!l.voice_id ? (
+                                            freeDone ? (
+                                                <Badge tone="green">
+                                                    <Check size={11} /> Free voice {l.free_audio.ready}/{l.free_audio.total}
+                                                </Badge>
+                                            ) : !ready ? (
+                                                <Badge tone="amber">Language needs a look first</Badge>
+                                            ) : running && freeWaiting ? (
+                                                <Badge tone="blue">
+                                                    <Loader2 size={11} className="animate-spin" /> Recording free voice…
+                                                </Badge>
+                                            ) : (
+                                                <Badge tone="gray">
+                                                    Free voice: not recorded {l.free_audio.ready > 0 ? `(${l.free_audio.ready}/${l.free_audio.total})` : ""}
+                                                </Badge>
+                                            )
+                                        ) : !ready ? (
+                                            <Badge tone="amber">Language needs a look first</Badge>
+                                        ) : a?.status === "generating" ? (
+                                            <Badge tone="blue">
+                                                <Loader2 size={11} className="animate-spin" /> Recording…
+                                            </Badge>
+                                        ) : a?.status === "failed" ? (
+                                            <Badge tone="red">Failed</Badge>
+                                        ) : a?.status === "ready" && a.current ? (
+                                            <button type="button" onClick={() => setListening(listening === l.code ? null : l.code)}>
+                                                <Badge tone="green">
+                                                    <Check size={11} /> {formatTime(a.duration_ms)} · listen
+                                                </Badge>
+                                            </button>
+                                        ) : a?.status === "ready" ? (
+                                            <Badge tone="amber">Text changed: record again</Badge>
+                                        ) : (
+                                            <Badge tone="gray">ElevenLabs: not recorded</Badge>
+                                        )}
+                                    </div>
+                                </div>
+                                {l.voice_id && a?.status === "failed" && <p className="px-4 pb-3 text-[13px] text-[#C8324A]">{a.error}</p>}
+                                {listening === l.code && a?.url && (
+                                    <div className="px-4 pb-4">
+                                        <TrackPlayer url={a.url} offsets={a.page_offsets ?? []} durationMs={a.duration_ms} />
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    })}
+                </div>
+
+                {overview.free_voice_paused && !running && (
+                    <div className="rounded-[14px] border border-[#F3DDB0] bg-[#FFF8EA] px-4 py-3 text-[13px] text-[#5E3C00]">
+                        A free-voice recording stopped before every page was made (for example the server restarted). It does not restart by itself:
+                        confirm it again below.
+                    </div>
+                )}
+                {notReady.length > 0 && (
+                    <p className="text-[13px] text-[#6C6580]">
+                        {notReady.map(nameOf).join(", ")}: accept the text under Languages first, then it can be recorded.
+                    </p>
+                )}
+
+                {unsaved.length > 0 && (
+                    <div className="flex flex-wrap items-center justify-end gap-3">
+                        <p className="text-[13px] text-[#6C6580]">Saving the voices records nothing.</p>
                         <button
                             type="button"
-                            disabled={!checked || starting || !chosenPending.length}
-                            onClick={record}
+                            onClick={saveVoices}
+                            disabled={saving || wrongLanguage.length > 0}
+                            title={wrongLanguage.length ? `Fix the voice for ${wrongLanguage.map((l) => l.name).join(", ")} first` : undefined}
                             className="et-btn et-btn-primary"
                         >
-                            {starting && <Loader2 size={14} className="animate-spin" />}
-                            Record {chosenPending.length} language{chosenPending.length === 1 ? "" : "s"}
+                            {saving && <Loader2 size={14} className="animate-spin" />}
+                            Save {unsaved.length} voice{unsaved.length > 1 ? "s" : ""}
                         </button>
                     </div>
-                </div>
-            )}
-        </div>
+                )}
+
+                {!unsaved.length && items.length > 0 && !confirming && (
+                    <div className="flex flex-wrap items-center justify-end gap-3">
+                        <p className="text-[13px] text-[#6C6580]">Not recorded yet: {[...new Set(items.map((i) => nameOf(i.code)))].join(", ")}.</p>
+                        <button type="button" onClick={openConfirm} className="et-btn et-btn-primary">
+                            <AudioLines size={14} /> Record audio ({items.length})
+                        </button>
+                    </div>
+                )}
+                {confirming && !unsaved.length && (
+                    <div className="space-y-3 rounded-[14px] border border-[#F3DDB0] bg-[#FFF8EA] p-4 text-sm text-[#5E3C00]">
+                        <p className="font-[family-name:var(--font-display)] font-semibold text-[#3F2800]">Confirm the recording</p>
+                        <div className="flex items-center justify-between gap-3 text-[13px]">
+                            <span>Tick what to record now. Nothing else is recorded, now or later, without asking you.</span>
+                            {items.length > 1 && (
+                                <button
+                                    type="button"
+                                    onClick={() => setChosen(ticked.length === items.filter(canTick).length ? [] : items.filter(canTick).map((i) => i.key))}
+                                    className="shrink-0 font-medium underline decoration-[#E0C58F] underline-offset-2"
+                                >
+                                    {ticked.length === items.filter(canTick).length ? "Untick all" : "Tick all"}
+                                </button>
+                            )}
+                        </div>
+                        <div className="space-y-1.5">
+                            {items.map((item) => (
+                                <label
+                                    key={item.key}
+                                    className={`flex items-center gap-2.5 rounded-[10px] border border-[#F0DFBC] bg-white px-3 py-2 text-[13px] text-[#3F2800] ${
+                                        canTick(item) ? "cursor-pointer" : "opacity-50"
+                                    }`}
+                                >
+                                    <input
+                                        type="checkbox"
+                                        checked={chosen.includes(item.key) && canTick(item)}
+                                        disabled={!canTick(item)}
+                                        onChange={() => toggle(item.key)}
+                                        className="h-4 w-4 accent-[#6A3DB0]"
+                                    />
+                                    <span className="font-medium">{nameOf(item.code)}</span>
+                                    {item.kind === "eleven" ? <Badge tone="blue">ElevenLabs · {overview.model}</Badge> : <Badge tone="gray">Free voice</Badge>}
+                                    <span className="ml-auto tabular-nums text-[#8A6A2E]">
+                                        {item.kind === "eleven"
+                                            ? canTick(item)
+                                                ? `${item.characters.toLocaleString()} characters`
+                                                : "add the ElevenLabs key first"
+                                            : `${item.pages} page${item.pages === 1 ? "" : "s"} · ${item.characters.toLocaleString()} characters`}
+                                    </span>
+                                </label>
+                            ))}
+                        </div>
+                        <ul className="list-disc space-y-1 pl-5 text-[13px]">
+                            {tickedEleven.length > 0 && (
+                                <li className="font-medium">
+                                    About {tickedEleven.reduce((n, i) => n + i.characters, 0).toLocaleString()} characters of ElevenLabs credit for {tickedEleven.length}{" "}
+                                    language{tickedEleven.length === 1 ? "" : "s"}.
+                                </li>
+                            )}
+                            {tickedFree.length > 0 && (
+                                <li>
+                                    Free voice: {tickedFree.reduce((n, i) => n + i.pages, 0)} page{tickedFree.reduce((n, i) => n + i.pages, 0) === 1 ? "" : "s"} in{" "}
+                                    {tickedFree.length} language{tickedFree.length === 1 ? "" : "s"} (OpenAI, a few cents).
+                                </li>
+                            )}
+                            <li>If a text changes later, that language is not re-recorded by itself: it shows here again to confirm.</li>
+                        </ul>
+                        <label className="flex items-center gap-2 text-[13px]">
+                            <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} className="h-4 w-4 accent-[#6A3DB0]" />I have
+                            read the ticked languages and I am happy with the text and voices.
+                        </label>
+                        <div className="flex justify-end gap-2">
+                            <button type="button" onClick={() => setConfirming(false)} className="et-btn et-btn-secondary">
+                                Cancel
+                            </button>
+                            <button type="button" disabled={!checked || starting || !ticked.length} onClick={record} className="et-btn et-btn-primary">
+                                {starting && <Loader2 size={14} className="animate-spin" />}
+                                Yes, record {ticked.length} item{ticked.length === 1 ? "" : "s"}
+                            </button>
+                        </div>
+                    </div>
+                )}
+            </div>
+        </section>
     );
 }
 

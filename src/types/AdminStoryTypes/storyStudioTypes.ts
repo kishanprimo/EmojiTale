@@ -62,11 +62,19 @@ export interface StudioOverview {
     provider: "openai" | "elevenlabs";
     /** The free voice is being recorded right now (missing on older servers). */
     free_voice_running?: boolean;
+    /** A free-voice recording was cut off (e.g. a restart) and waits for a new confirmation. */
+    free_voice_paused?: boolean;
     configured: boolean;
     model: string;
     languages: StudioLanguage[];
     pending_audio: {
         pending: { code: string; voice_id: string; characters: number }[];
+        characters: number;
+        not_ready: string[];
+    };
+    /** Free-voice languages with pages not recorded yet: recorded only after the admin confirms. */
+    pending_free_audio?: {
+        pending: { code: string; pages: number; characters: number }[];
         characters: number;
         not_ready: string[];
     };
