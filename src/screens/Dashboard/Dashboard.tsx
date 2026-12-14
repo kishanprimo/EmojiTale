@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import StatsCards from "@/components/common/StatsCard";
@@ -19,6 +19,16 @@ import { GraphPeriod, GrowthStats } from "@/types/DashboardTypes/dashboardTypes"
 import { proxiedImage } from "@/lib/imageProxy";
 import { EmptyState } from "@/components/ui/kit";
 import HeatTile from "@/components/ui/HeatTile";
+
+const subscribeNever = () => () => {};
+const readAdminFirstName = () => {
+  try {
+    const a = JSON.parse(localStorage.getItem("emotale_admin") || "null");
+    return a?.full_name ? String(a.full_name).split(" ")[0] : "Admin";
+  } catch {
+    return "Admin";
+  }
+};
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/api$/, "");
 const authorImage = (path: string) => proxiedImage(`${API_BASE}/${path}`);
@@ -50,14 +60,8 @@ const Dashboard = () => {
   const { subscriptions, loading: subsLoading } = useAppSelector((state) => state.subscription);
 
   const [userPeriod, setUserPeriod] = useState<GraphPeriod>("month");
-  // greeting name: the admin saved at login (read only, no request)
-  const [adminName, setAdminName] = useState("Admin");
-  useEffect(() => {
-    try {
-      const a = JSON.parse(localStorage.getItem("emotale_admin") || "null");
-      if (a?.full_name) setAdminName(String(a.full_name).split(" ")[0]);
-    } catch { /* keep "Admin" */ }
-  }, []);
+  // greeting name: the admin saved at login (read only, no request; "Admin" on the server render)
+  const adminName = useSyncExternalStore(subscribeNever, readAdminFirstName, () => "Admin");
   const [userRange, setUserRange] = useState({ from: "", to: "" });
   const [authorPage, setAuthorPage] = useState(1);
   const [authorLimit, setAuthorLimit] = useState(5);
