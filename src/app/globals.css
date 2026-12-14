@@ -163,6 +163,9 @@
   .et-lift { transition: border-color 150ms ease; }
   .et-lift:hover { border-color: var(--color-line-strong); transform: none; box-shadow: none; }
   .et-panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px 4px; }
+  /* header-only panels (hidden body) keep their bottom padding; stacked panels keep a gap */
+  .et-panel-head:last-child, .et-panel-head:has(+ .hidden:last-child) { padding-bottom: 16px; }
+  .et-panel + .et-panel, .et-panel + .et-card, .et-card + .et-panel { margin-top: 14px; }
   .et-panel-body { padding: 14px 20px 20px; }
   .et-panel-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding: 12px 20px 16px; border-top: 1px solid var(--color-line); }
   .et-well { background: var(--color-tile); border: 1px solid var(--color-line); border-radius: var(--radius-tile); }
