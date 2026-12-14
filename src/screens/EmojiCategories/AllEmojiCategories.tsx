@@ -124,7 +124,7 @@ export default function AllEmojiCategories() {
                                             </td>
                                             <td className="w-[96px]">
                                                 {cat.emoji_category_image ? (
-                                                    <div className="et-well flex h-16 w-16 items-center justify-center p-1.5">
+                                                    <div className="et-well flex h-11 w-11 items-center justify-center rounded-[8px] p-1">
                                                         <Image
                                                             src={proxiedImage(cat.emoji_category_image)!}
                                                             alt={cat.name}
@@ -135,7 +135,7 @@ export default function AllEmojiCategories() {
                                                         />
                                                     </div>
                                                 ) : (
-                                                    <div className="et-well flex h-16 w-16 items-center justify-center text-sm text-[#A6A0B5]">—</div>
+                                                    <div className="et-well flex h-11 w-11 items-center justify-center rounded-[8px] text-sm text-[#A6A0B5]">—</div>
                                                 )}
                                             </td>
                                             <td>

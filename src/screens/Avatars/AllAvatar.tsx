@@ -429,7 +429,7 @@ export default function AllAvatar() {
 
                                             <td className="w-[104px]">
                                                 {avatar.avatar_media ? (
-                                                    <div className="et-well h-[72px] w-[72px] overflow-hidden rounded-[16px]">
+                                                    <div className="et-well h-11 w-11 overflow-hidden rounded-[8px]">
                                                         <Image
                                                             src={proxiedImage(avatar.avatar_media, cacheBust) ?? "/globe.svg"}
                                                             alt={avatar.name}
@@ -439,7 +439,7 @@ export default function AllAvatar() {
                                                         />
                                                     </div>
                                                 ) : (
-                                                    <div className="flex h-[72px] w-[72px] items-center justify-center rounded-[16px] bg-[#F1ECFA] font-[family-name:var(--font-display)] text-xl font-semibold text-[#6A3DB0]">
+                                                    <div className="flex h-11 w-11 items-center justify-center rounded-[8px] bg-[#F1ECFA] text-base font-semibold text-[#6A3DB0]">
                                                         {avatar.name?.charAt(0).toUpperCase()}
                                                     </div>
                                                 )}

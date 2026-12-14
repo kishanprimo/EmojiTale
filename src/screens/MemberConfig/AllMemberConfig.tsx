@@ -100,7 +100,7 @@ export default function AllMemberConfig() {
                                                 #{config.config_id}
                                             </td>
                                             <td>
-                                                <div className="et-well h-14 w-14 overflow-hidden p-1">
+                                                <div className="et-well h-11 w-11 overflow-hidden rounded-[8px] p-0.5">
                                                     <Image
                                                         src={config.level_image}
                                                         alt={config.title}

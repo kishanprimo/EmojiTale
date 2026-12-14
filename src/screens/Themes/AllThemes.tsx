@@ -104,7 +104,7 @@ export default function AllThemes() {
                                 themes.map((theme) => (
                                     <tr key={theme.theme_id}>
                                         <td className="w-[124px]">
-                                            <div className="et-well h-[72px] w-[96px] overflow-hidden rounded-[14px]">
+                                            <div className="et-well h-12 w-16 overflow-hidden rounded-[8px]">
                                                 <Image
                                                     src={proxiedImage(theme.theme_image, cacheBust) ?? "/globe.svg"}
                                                     alt={theme.theme_name}

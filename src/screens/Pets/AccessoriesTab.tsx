@@ -118,7 +118,7 @@ export default function AccessoriesTab() {
                                       <tr key={a.accessory_id}>
                                           <td>
                                               <div className="flex items-center gap-3.5">
-                                                  <div className="et-well flex h-14 w-14 shrink-0 items-center justify-center p-1.5">
+                                                  <div className="et-well flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] p-1">
                                                       {accessorySrc(a) ? (
                                                           // eslint-disable-next-line @next/next/no-img-element
                                                           <img src={accessorySrc(a)!} alt="" className="h-full w-full object-contain" />

@@ -102,7 +102,7 @@ export default function AllStoryCategory() {
                                                 #{cat.storycategory_id}
                                             </td>
                                             <td>
-                                                <div className="et-well h-16 w-16 overflow-hidden p-1">
+                                                <div className="et-well h-11 w-11 overflow-hidden rounded-[8px] p-0.5">
                                                     <Image
                                                         src={proxiedImage(cat.storycategory_image, cacheBust) ?? "/globe.svg"}
                                                         alt={cat.storycategory_name}

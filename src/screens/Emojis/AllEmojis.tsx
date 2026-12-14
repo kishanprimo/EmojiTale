@@ -124,7 +124,7 @@ export default function AllEmojis() {
                                 emojis.map((emoji) => (
                                     <tr key={emoji.emoji_id}>
                                         <td className="w-[96px]">
-                                            <div className="et-well flex h-16 w-16 items-center justify-center p-1.5">
+                                            <div className="et-well flex h-11 w-11 items-center justify-center rounded-[8px] p-1">
                                                 <Image
                                                     src={proxiedImage(emoji.emoji_url, cacheBust) ?? "/globe.svg"}
                                                     alt={`emoji-${emoji.emoji_id}`}
