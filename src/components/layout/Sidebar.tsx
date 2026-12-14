@@ -45,27 +45,15 @@ type SidebarProps = {
 
 type ActiveRef = React.RefObject<HTMLAnchorElement | null>;
 
+// Standard 2026 look: quiet rows, lavender tint on the active one, plum icon.
 const rowBase =
-  "relative flex w-full items-center gap-3 rounded-l-full py-2.5 pl-4 pr-3 font-[family-name:var(--font-display)] text-[13.5px] font-medium transition-colors";
-const rowIdle = "text-[#D9D0EA] hover:bg-white/[0.06] hover:text-white";
-const rowActive = "bg-[#F7F5FA] text-[#221A30] font-semibold";
+  "relative flex w-full items-center gap-2.5 rounded-[8px] px-2.5 py-[7px] text-[13.5px] font-medium transition-colors duration-150";
+const rowIdle = "text-[var(--color-ink-2)] hover:bg-[var(--color-tile)] hover:text-[var(--color-ink)]";
+const rowActive = "bg-[var(--color-plum-soft)] text-[var(--color-plum)] font-semibold";
 
 /** The curved notches that join the active tab to the page. */
 function TabNotches() {
-  return (
-    <>
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -top-4 right-0 h-4 w-4"
-        style={{ background: "radial-gradient(circle at 0 0, transparent 15.5px, #F7F5FA 16px)" }}
-      />
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -bottom-4 right-0 h-4 w-4"
-        style={{ background: "radial-gradient(circle at 0 100%, transparent 15.5px, #F7F5FA 16px)" }}
-      />
-    </>
-  );
+  return null;
 }
 
 function NavLink({
@@ -89,7 +77,7 @@ function NavLink({
       className={`${rowBase} ${active ? rowActive : rowIdle}`}
     >
       {active && <TabNotches />}
-      <Icon size={19} strokeWidth={1.9} className={active ? "text-[#6A3DB0]" : "text-[#A99BC4]"} />
+      <Icon size={16} strokeWidth={1.9} className={active ? "text-[var(--color-plum)]" : "text-[var(--color-muted)]"} />
       {label}
     </Link>
   );
@@ -125,19 +113,19 @@ function CollapseMenu({
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className={`${rowBase} justify-between ${active ? "text-white" : rowIdle}`}
+        className={`${rowBase} justify-between ${active ? "text-[var(--color-ink)]" : rowIdle}`}
       >
         <span className="flex items-center gap-3">
-          <Icon size={19} strokeWidth={1.9} className={active ? "text-[#CDB8F0]" : "text-[#A99BC4]"} />
+          <Icon size={16} strokeWidth={1.9} className={active ? "text-[var(--color-plum)]" : "text-[var(--color-muted)]"} />
           {label}
         </span>
         <ChevronDown
-          size={16}
-          className={`text-[#A99BC4] transition-transform duration-200 ${open ? "" : "-rotate-90"}`}
+          size={14}
+          className={`text-[var(--color-faint)] transition-transform duration-200 ${open ? "" : "-rotate-90"}`}
         />
       </button>
       {open && (
-        <div className="relative ml-[26px] mt-0.5 mb-1.5 border-l border-white/10">
+        <div className="relative ml-[17px] mt-0.5 mb-1 border-l border-[var(--color-line)] pl-2">
           {links.map((link) => {
             const linkActive = pathname === link.href;
             return (
@@ -146,9 +134,9 @@ function CollapseMenu({
                 href={link.href}
                 ref={linkActive ? activeRef : undefined}
                 aria-current={linkActive ? "page" : undefined}
-                className={`relative block rounded-l-full py-2 pl-5 font-[family-name:var(--font-display)] text-[13px] transition-colors ${linkActive
-                  ? "bg-[#F7F5FA] font-semibold text-[#221A30]"
-                  : "text-[#BFB3D6] hover:text-white"
+                className={`relative block rounded-[8px] px-2.5 py-[6px] text-[13px] transition-colors duration-150 ${linkActive
+                  ? "bg-[var(--color-plum-soft)] font-semibold text-[var(--color-plum)]"
+                  : "text-[var(--color-ink-2)] hover:bg-[var(--color-tile)] hover:text-[var(--color-ink)]"
                   }`}
               >
                 {linkActive && <TabNotches />}
@@ -165,10 +153,10 @@ function CollapseMenu({
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="mb-1.5 pl-4 font-[family-name:var(--font-display)] text-[12px] font-medium text-[#8E80AB]">
+      <p className="mb-1 px-2.5 text-[11.5px] font-medium text-[var(--color-muted)]">
         {title}
       </p>
-      <div className="space-y-0.5">{children}</div>
+      <div className="space-y-px">{children}</div>
     </div>
   );
 }
@@ -216,28 +204,25 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
     <>
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-30 bg-[#221A30]/50 lg:hidden"
+          className="fixed inset-0 z-30 bg-[rgb(9_9_11/0.4)] lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       <aside
-        className={`fixed top-0 left-0 z-40 flex h-screen w-[280px] flex-col bg-[#2A1F3D] transition-transform duration-300 lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        className={`fixed top-0 left-0 z-40 flex h-screen w-[240px] flex-col border-r border-[var(--color-line)] bg-[#fafafa] transition-transform duration-300 lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"
           }`}
       >
         {/* Logo on a paper label, like the title on a book's spine */}
-        <div className="flex h-[70px] shrink-0 items-center px-5">
-          <Link
-            href="/dashboard"
-            className="flex h-[46px] items-center rounded-xl bg-[#FBF9FE] px-3.5 shadow-[0_1px_0_rgba(255,255,255,0.4)_inset,0_6px_16px_rgba(10,4,24,0.35)]"
-          >
-            <Image src="/Login/login_logo.png" alt="EmoTales" width={150} height={40} priority />
+        <div className="flex h-[56px] shrink-0 items-center px-4">
+          <Link href="/dashboard" className="flex items-center">
+            <Image src="/Login/login_logo.png" alt="EmoTales" width={122} height={28} priority />
           </Link>
         </div>
 
         {/* Menu */}
-        <div ref={scrollRef} className="sidebar-scroll flex-1 overflow-y-auto pt-4 pb-8 pl-3">
-          <nav className="space-y-6">
+        <div ref={scrollRef} className="sidebar-scroll flex-1 overflow-y-auto px-3 pt-2 pb-6">
+          <nav className="space-y-5">
             <Group title="Overview">
               <NavLink href="/dashboard" label="Dashboard" icon={LayoutDashboard} active={pathname === "/dashboard"} activeRef={activeRef} />
             </Group>

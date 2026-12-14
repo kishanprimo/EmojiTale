@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
-import { Albert_Sans } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import "./theme-bridge.css";
 import ReduxProvider from "@/providers/ReduxProvider";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { Toaster } from "react-hot-toast";
-// Albert Sans: one geometric family for headings, numerals and body (bento theme).
+// Inter: one family for everything (standard 2026 look).
 // Both variables point at it so every existing font-[family-name:var(--font-display)] keeps working.
-const display = Albert_Sans({
+const display = Inter({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
 });
 
-const body = Albert_Sans({
+const body = Inter({
   variable: "--font-body",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],

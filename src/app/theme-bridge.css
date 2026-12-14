@@ -94,5 +94,5 @@
 .bg-\[\#E8F6EE\], .bg-\[\#F1FAF4\] { background-color: var(--color-sage); }
 .border-\[\#E3D7F5\], .border-\[\#EFEBF5\] { border-color: var(--color-line); }
 .text-\[\#D6D0E0\], .text-\[\#C9BFDB\] { color: var(--color-faint); }
-/* white cards with the old 1px lilac border: borderless soft shadow instead */
-.rounded-2xl.border.bg-white, .rounded-\[18px\].border.bg-white, .rounded-\[20px\].border.bg-white { border-color: transparent; box-shadow: var(--shadow-card); }
+/* white cards with the old lilac border keep a hairline in the new neutral */
+.rounded-2xl.border.bg-white, .rounded-\[18px\].border.bg-white, .rounded-\[20px\].border.bg-white { border-color: var(--color-line); }

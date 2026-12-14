@@ -23,10 +23,10 @@ const Input = ({
 
             <input
                 {...props}
-                className={`w-full rounded-[14px] border-0 ${error
-                    ? "bg-[#fff7f5] shadow-[inset_0_0_0_1.5px_var(--color-coral)]"
-                    : "bg-[var(--color-tile)] hover:bg-[var(--color-tile-2)] focus:bg-white focus:shadow-[inset_0_0_0_1.5px_var(--color-plum),0_0_0_4px_rgba(106,61,176,0.12)]"
-                    } py-3.5 pl-11 pr-11 text-[14.5px] text-[var(--color-ink)] placeholder:text-[var(--color-faint)] outline-none transition-[box-shadow,background-color] duration-150 ${className}`}
+                className={`w-full rounded-[8px] border bg-white ${error
+                    ? "border-[#dc2626] focus:shadow-[0_0_0_3px_rgba(220,38,38,0.15)]"
+                    : "border-[var(--color-line)] hover:border-[var(--color-line-strong)] focus:border-[var(--color-plum)] focus:shadow-[0_0_0_3px_rgba(106,61,176,0.15)]"
+                    } py-2.5 pl-10 pr-10 text-[14px] text-[var(--color-ink)] placeholder:text-[var(--color-faint)] outline-none transition-[border-color,box-shadow] duration-150 ${className}`}
             />
 
             {rightIcon && (

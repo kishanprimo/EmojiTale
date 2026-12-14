@@ -32,19 +32,19 @@ export default function HeatTile({ data, period, loading = false }: { data: Grap
   const range = data.length ? `${fmt(period, data[0].label, true)} to ${fmt(period, data[data.length - 1].label, true)}` : "No data in this range";
 
   return (
-    <article className="et-card et-card-dark et-rise flex h-full flex-col">
+    <article className="et-card flex h-full flex-col">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="et-section-title">New users by {NOUN[period]}</h2>
           <p className="et-section-sub">{range}</p>
         </div>
-        <span className="et-icon-circle"><CalendarDays size={18} /></span>
+        <span className="et-icon-circle"><CalendarDays size={16} /></span>
       </div>
 
       {loading ? (
-        <div className="mt-5 grid grid-cols-4 gap-2">{Array.from({ length: 12 }).map((_, i) => <span key={i} className="h-[62px] animate-pulse rounded-[14px] bg-[var(--color-ink-raised)]" />)}</div>
+        <div className="mt-5 grid grid-cols-4 gap-2">{Array.from({ length: 12 }).map((_, i) => <span key={i} className="et-sk h-[50px] rounded-[8px]" />)}</div>
       ) : data.length === 0 ? (
-        <p className="mt-6 text-[13.5px] text-[var(--color-on-ink-muted)]">Nothing in this range yet.</p>
+        <p className="mt-6 text-[13.5px] text-[var(--color-muted)]">Nothing in this range yet.</p>
       ) : (
         <div className={`et-heat mt-5 ${dense ? "dense" : "months"}`}>
           {data.map((d, i) => (
@@ -68,22 +68,22 @@ export default function HeatTile({ data, period, loading = false }: { data: Grap
       )}
 
       <div className="et-cal-legend mt-4">
-        <span><i style={{ background: "#fff4cc" }} />Fewer</span>
-        <span><i style={{ background: "#ffc61a" }} />More</span>
-        <span><i style={{ boxShadow: "0 0 0 1.5px var(--color-on-ink)" }} />Latest</span>
+        <span><i style={{ background: "#f3eefc" }} />Fewer</span>
+        <span><i style={{ background: "#6a3db0" }} />More</span>
+        <span><i style={{ boxShadow: "0 0 0 1.5px var(--color-ink)" }} />Latest</span>
       </div>
 
       {busiest && !loading ? (
-        <div className="mt-auto flex flex-col gap-2 pt-4">
+        <div className="mt-auto flex flex-col gap-2 pt-3">
           <div className="et-tile-row">
-            <span className="et-icon-circle"><Sparkles size={17} /></span>
-            <span><b className="block text-[14px]">Busiest {NOUN[period]}</b><span className="text-[12.5px] text-[var(--color-on-ink-muted)]">{fmt(period, busiest.label, true)}</span></span>
-            <b className="text-[28px] font-bold tabular-nums tracking-[-0.03em] text-[var(--color-sun)]">{busiest.count.toLocaleString()}</b>
+            <span className="et-icon-circle"><Sparkles size={15} /></span>
+            <span><b className="block text-[13px] font-medium">Busiest {NOUN[period]}</b><span className="text-[12px] text-[var(--color-muted)]">{fmt(period, busiest.label, true)}</span></span>
+            <b className="text-[18px] font-semibold tabular-nums text-[var(--color-ink)]">{busiest.count.toLocaleString()}</b>
           </div>
           <div className="et-tile-row">
-            <span className="et-icon-circle"><CalendarCheck size={17} /></span>
-            <span><b className="block text-[14px]">{ADJ[period]} average</b><span className="text-[12.5px] text-[var(--color-on-ink-muted)]">This range</span></span>
-            <b className="text-[28px] font-bold tabular-nums tracking-[-0.03em]">{avg.toLocaleString()}</b>
+            <span className="et-icon-circle"><CalendarCheck size={15} /></span>
+            <span><b className="block text-[13px] font-medium">{ADJ[period]} average</b><span className="text-[12px] text-[var(--color-muted)]">This range</span></span>
+            <b className="text-[18px] font-semibold tabular-nums text-[var(--color-ink)]">{avg.toLocaleString()}</b>
           </div>
         </div>
       ) : null}

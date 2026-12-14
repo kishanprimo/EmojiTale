@@ -46,9 +46,9 @@ interface CustomTooltipProps {
 function CustomTooltip({ active, payload, label, period }: CustomTooltipProps) {
     if (!active || !payload?.length || !label) return null;
     return (
-        <div className="rounded-xl bg-[var(--color-ink)] px-3 py-2 shadow-[var(--shadow-pop)]">
-            <p className="text-xs text-[var(--color-on-ink-muted)]">{formatLabel(period, label)}</p>
-            <p className="text-sm font-bold tabular-nums text-[var(--color-on-ink)]">{payload[0].value}</p>
+        <div className="rounded-[8px] border border-[var(--color-line)] bg-white px-3 py-2 shadow-[0_6px_16px_-8px_rgba(0,0,0,0.15)]">
+            <p className="text-xs text-[var(--color-muted)]">{formatLabel(period, label)}</p>
+            <p className="text-sm font-semibold tabular-nums text-[var(--color-ink)]">{payload[0].value}</p>
         </div>
     );
 }
@@ -86,7 +86,7 @@ export default function GraphCard({
     const total = data.reduce((sum, d) => sum + d.count, 0);
 
     return (
-        <div className="et-card et-rise h-full">
+        <div className="et-card h-full">
             <div className="flex flex-wrap items-start justify-between gap-3 mb-1">
                 <div>
                     <h3 className="et-section-title">{title}</h3>
@@ -111,7 +111,7 @@ export default function GraphCard({
                         <select
                             value={period}
                             onChange={(e) => onPeriodChange(e.target.value as GraphPeriod)}
-                            className="et-select !min-h-[34px] !rounded-full !bg-white !py-1 !pl-3.5 !pr-9 !text-[13px] !bg-none shadow-[inset_0_0_0_1px_var(--color-line)]"
+                            className="et-select !min-h-[32px] !py-1 !pl-3 !pr-8 !text-[13px] !bg-none"
                         >
                             {PERIOD_OPTIONS.map((opt) => (
                                 <option key={opt.value} value={opt.value}>
@@ -159,32 +159,32 @@ export default function GraphCard({
                         <AreaChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                             <defs>
                                 <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="#cfc6b6" stopOpacity={0.75} />
-                                    <stop offset="95%" stopColor="#cfc6b6" stopOpacity={0} />
+                                    <stop offset="5%" stopColor="#6a3db0" stopOpacity={0.35} />
+                                    <stop offset="95%" stopColor="#6a3db0" stopOpacity={0} />
                                 </linearGradient>
                             </defs>
-                            <CartesianGrid strokeDasharray="3 5" vertical={false} stroke="#ebe7e0" />
+                            <CartesianGrid strokeDasharray="3 5" vertical={false} stroke="#f0f0f1" />
                             <XAxis
                                 dataKey="label"
                                 tickFormatter={(label: string) => formatLabel(period, label)}
-                                tick={{ fontSize: 11.5, fill: "#8a857c" }}
+                                tick={{ fontSize: 11.5, fill: "#71717a" }}
                                 axisLine={false}
                                 tickLine={false}
                             />
                             <YAxis
                                 allowDecimals={false}
-                                tick={{ fontSize: 11.5, fill: "#8a857c" }}
+                                tick={{ fontSize: 11.5, fill: "#71717a" }}
                                 axisLine={false}
                                 tickLine={false}
                             />
-                            <Tooltip content={<CustomTooltip period={period} />} cursor={{ stroke: "#1f1e1c", strokeDasharray: "3 4", strokeOpacity: 0.35 }} />
+                            <Tooltip content={<CustomTooltip period={period} />} cursor={{ stroke: "#6a3db0", strokeDasharray: "3 4", strokeOpacity: 0.4 }} />
                             <Area
                                 type="monotone"
                                 dataKey="count"
-                                stroke="#1f1e1c"
+                                stroke="#6a3db0"
                                 strokeWidth={2}
                                 fill={`url(#${gradientId})`}
-                                activeDot={{ r: 6, fill: "#ffd84d", stroke: "#fff", strokeWidth: 2.5 }}
+                                activeDot={{ r: 5, fill: "#6a3db0", stroke: "#fff", strokeWidth: 2 }}
                                 data-color={color}
                             />
                         </AreaChart>

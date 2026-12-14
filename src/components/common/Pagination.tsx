@@ -84,7 +84,7 @@ export default function Pagination({
                     <div className="relative" ref={dropdownRef}>
                         <button
                             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                            className="flex h-9 cursor-pointer items-center gap-1 rounded-full bg-white px-3 text-[13.5px] font-semibold text-[var(--color-ink)] shadow-[inset_0_0_0_1px_var(--color-line)] hover:shadow-[inset_0_0_0_1px_var(--color-line-strong)]"
+                            className="flex h-8 cursor-pointer items-center gap-1 rounded-[8px] border border-[var(--color-line)] bg-white px-2.5 text-[13px] font-medium text-[var(--color-ink)] hover:bg-[var(--color-tile)]"
                         >
                             {rowsPerPage}
                             <ChevronDown
@@ -93,12 +93,12 @@ export default function Pagination({
                             />
                         </button>
                         {isDropdownOpen && (
-                            <ul className="absolute bottom-full left-0 z-20 mb-2 w-[84px] overflow-hidden rounded-[14px] bg-white p-1 shadow-[var(--shadow-pop)]">
+                            <ul className="absolute bottom-full left-0 z-20 mb-1.5 w-[84px] overflow-hidden rounded-[8px] border border-[var(--color-line)] bg-white p-1 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.18)]">
                                 {rowsPerPageOptions.map((val) => (
                                     <li
                                         key={val}
                                         onClick={() => handleRowsPerPageChange(val)}
-                                        className="cursor-pointer rounded-[9px] px-3 py-1.5 text-sm tabular-nums text-[var(--color-ink-2)] hover:bg-[var(--color-tile)]"
+                                        className="cursor-pointer rounded-[6px] px-2.5 py-1.5 text-[13px] tabular-nums text-[var(--color-ink-2)] hover:bg-[var(--color-tile)]"
                                     >
                                         {val}
                                     </li>
