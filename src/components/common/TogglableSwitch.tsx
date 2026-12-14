@@ -14,12 +14,12 @@ export default function TogglableSwitch({
     onToggle,
     activeLabel = "Active",
     inactiveLabel = "Inactive",
-    activeClassName = "bg-[var(--color-sun-soft)] text-[var(--color-ink)]",
-    inactiveClassName = "bg-[var(--color-tile)] text-[var(--color-muted)]",
+    activeClassName = "border-[#dcfce7] bg-[#f0fdf4] text-[#15803d]",
+    inactiveClassName = "border-[var(--color-line)] bg-white text-[var(--color-muted)]",
     showLabel = true,
 }: TogglableSwitchProps) {
     return (
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 whitespace-nowrap">
             <button
                 type="button"
                 role="switch"
@@ -29,7 +29,7 @@ export default function TogglableSwitch({
             />
             {showLabel && (
                 <span
-                    className={`px-2.5 py-0.5 rounded-full text-[12.5px] font-semibold text-center min-w-[72px] ${isActive ? activeClassName : inactiveClassName
+                    className={`rounded-[6px] border px-2 py-0.5 text-[12px] font-medium text-center min-w-[64px] ${isActive ? activeClassName : inactiveClassName
                         }`}
                 >
                     {isActive ? activeLabel : inactiveLabel}

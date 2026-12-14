@@ -176,15 +176,18 @@
 
   .et-table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; }
   .et-table thead { background: transparent; }
-  .et-table th { padding: 10px 14px; font-size: 12px; font-weight: 500; color: var(--color-muted); white-space: nowrap; background: transparent; border-bottom: 1px solid var(--color-line); }
+  .et-table th { padding: 9px 14px; font-size: 12px; font-weight: 500; color: var(--color-muted); white-space: nowrap; background: transparent; border-bottom: 1px solid var(--color-line); }
   .et-table th:first-child, .et-table th:last-child { border-radius: 0; }
-  .et-table td { padding: 12px 14px; font-size: 13.5px; color: var(--color-ink-2); vertical-align: middle; border-bottom: 1px solid #f0f0f1; }
+  .et-table td { padding: 10px 14px; font-size: 13.5px; color: var(--color-ink-2); vertical-align: middle; border-bottom: 1px solid #f0f0f1; }
   .et-table tbody tr:last-child td { border-bottom: 0; }
   .et-table tbody tr { transition: background-color 120ms ease; }
   .et-table tbody tr:hover { background: #fafafa; }
   .et-table tbody tr:hover td { background: transparent; border-radius: 0; }
   .et-panel:has(> div > .et-table), .et-panel:has(> .et-table) { padding: 0; }
   .et-id { font-variant-numeric: tabular-nums; font-size: 12.5px; font-weight: 500; color: var(--color-muted); }
+  /* wide tables: keep the last column (actions) pinned while the rest scrolls */
+  .et-table.et-pin-last th:last-child, .et-table.et-pin-last td:last-child { position: sticky; right: 0; background: var(--color-card); box-shadow: -1px 0 0 var(--color-line); }
+  .et-table.et-pin-last tbody tr:hover td:last-child { background: #fafafa; }
 
   .et-label { display: block; margin-bottom: 6px; font-size: 13.5px; font-weight: 500; color: var(--color-ink); }
   .et-help { margin-top: 6px; font-size: 12.5px; line-height: 1.45; color: var(--color-muted); }

@@ -173,7 +173,7 @@ useEffect(() => {
 
                 <div className="et-panel overflow-hidden">
                     <div className="overflow-x-auto">
-                        <table className="et-table min-w-[900px]">
+                        <table className="et-table et-pin-last min-w-[1280px]">
                             <TableHeader
                                 showCheckbox={false}
                                 columns={[
@@ -210,46 +210,46 @@ useEffect(() => {
                                                             alt={`${story.title} cover`}
                                                             width={48}
                                                             height={48}
-                                                            className="h-14 w-14 rounded-[14px] object-cover border border-[#EFEBF4]"
+                                                            className="h-10 w-10 rounded-[6px] object-cover border border-[var(--color-line)]"
                                                         />
                                                     ) : (
-                                                        <div className="et-well h-14 w-14 flex items-center justify-center text-xs text-[#A6A0B5]">
+                                                        <div className="et-well h-10 w-10 flex items-center justify-center text-xs text-[var(--color-faint)]">
                                                             —
                                                         </div>
                                                     )}
                                                 </td>
                                                 <td>
                                                     {firstPage ? (
-                                                        <div className="relative h-14 w-14 shrink-0">
+                                                        <div className="relative h-10 w-10 shrink-0">
                                                             <Image
                                                                 src={proxiedImage(firstPage.image, cacheBust)!}
                                                                 alt={story.title}
                                                                 width={48}
                                                                 height={48}
-                                                                className="h-14 w-14 rounded-[14px] object-cover border border-[#EFEBF4]"
+                                                                className="h-10 w-10 rounded-[6px] object-cover border border-[var(--color-line)]"
                                                             />
                                                             {media.length > 1 && (
-                                                                <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#6A3DB0] px-1 text-[10px] font-semibold text-white ring-2 ring-white">
+                                                                <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--color-plum)] px-1 text-[10px] font-semibold text-white ring-2 ring-white">
                                                                     {media.length}
                                                                 </span>
                                                             )}
                                                         </div>
                                                     ) : (
-                                                        <div className="et-well h-14 w-14 flex items-center justify-center text-xs text-[#A6A0B5]">
+                                                        <div className="et-well h-10 w-10 flex items-center justify-center text-xs text-[var(--color-faint)]">
                                                             —
                                                         </div>
                                                     )}
                                                 </td>
-                                                <td className="max-w-[180px]">
-                                                    <p className="line-clamp-2 font-[family-name:var(--font-display)] text-[14px] font-semibold text-[#221A30]">{story.title}</p>
+                                                <td className="min-w-[220px] max-w-[280px]">
+                                                    <p className="truncate text-[13.5px] font-semibold text-[var(--color-ink)]" title={story.title}>{story.title}</p>
                                                 </td>
-                                                <td className="whitespace-nowrap text-[#6C6580]">
+                                                <td className="whitespace-nowrap text-[var(--color-ink-2)]">
                                                     {story.category?.storycategory_name ?? "—"}
                                                 </td>
-                                                <td className="max-w-[240px] text-[#6C6580]">
-                                                    <p className="line-clamp-2 leading-relaxed">{firstPage?.content ?? "—"}</p>
+                                                <td className="min-w-[240px] max-w-[300px] text-[var(--color-muted)]">
+                                                    <p className="truncate" title={firstPage?.content ?? undefined}>{firstPage?.content ?? "—"}</p>
                                                     {media.length > 1 && (
-                                                        <p className="mt-1 text-[12.5px] font-medium text-[#6A3DB0]">+{media.length - 1} more page{media.length - 1 > 1 ? "s" : ""}</p>
+                                                        <p className="mt-0.5 whitespace-nowrap text-[12px] font-medium text-[var(--color-plum)]">+{media.length - 1} more page{media.length - 1 > 1 ? "s" : ""}</p>
                                                     )}
                                                 </td>
                                                 <td>
@@ -271,7 +271,7 @@ useEffect(() => {
                                                         return (
                                                             <select
                                                                 aria-label={`Age for ${story.title}`}
-                                                                className="et-select w-auto min-w-[76px] py-1.5"
+                                                                className="et-select !min-h-[32px] w-auto min-w-[72px] !py-1 !pl-2.5 !pr-7 text-[13px]"
                                                                 value={age}
                                                                 onChange={(e) => handleAgeChange(story.adminstory_id, age, e.target.value)}
                                                             >
@@ -293,7 +293,7 @@ useEffect(() => {
                                                 <td className="whitespace-nowrap">
                                                     <StoryCostCell cost={costs[story.adminstory_id]} id={story.adminstory_id} />
                                                 </td>
-                                                <td className="text-center">
+                                                <td className="whitespace-nowrap text-center">
                                                     <Action
                                                         showView
                                                         showEdit
@@ -308,7 +308,7 @@ useEffect(() => {
                                     })
                                 ) : (
                                     <tr>
-                                        <td colSpan={11} className="!p-0">
+                                        <td colSpan={12} className="!p-0">
                                             <EmptyState
                                                 icon={<SearchX size={24} />}
                                                 title="No stories in the library yet"
