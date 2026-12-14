@@ -14,13 +14,13 @@ export default function Search({ searchTerm, setSearchTerm, placeholder, onClick
             onClick={onClick}
             className="relative w-full md:w-[350px] lg:w-[300px] xl:w-full mb-0.5"
         >
-            <LucideSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 w-4 h-4" />
+            <LucideSearch className="absolute left-4 top-1/2 h-[17px] w-[17px] -translate-y-1/2 text-[var(--color-muted)]" />
 
             <input
                 onChange={(e) => setSearchTerm(e.target.value)}
                 value={searchTerm}
                 placeholder={placeholder}
-                className="w-full pl-9 pr-16 py-2 border border-[#E8E4EF] bg-white hover:border-[#BC9FE6] focus:border-[#6A3DB0] focus:ring-2 focus:ring-[#6A3DB0]/10 rounded-xl text-sm text-gray-900 placeholder:text-gray-500 focus:outline-none"
+                className="h-[46px] w-full rounded-full border-0 bg-white pl-11 pr-14 text-[14px] text-[var(--color-ink)] shadow-[var(--shadow-card)] transition-shadow duration-150 placeholder:text-[var(--color-faint)] focus:shadow-[var(--shadow-card),0_0_0_2px_var(--color-plum)] focus:outline-none"
             />
 
             <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center">

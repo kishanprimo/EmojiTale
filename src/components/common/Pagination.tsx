@@ -84,7 +84,7 @@ export default function Pagination({
                     <div className="relative" ref={dropdownRef}>
                         <button
                             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                            className="flex h-9 items-center gap-1 rounded-[10px] border border-[#E8E4EF] bg-white px-3 font-[family-name:var(--font-display)] text-[13.5px] font-medium text-[#221A30] cursor-pointer hover:border-[#C9BFDB]"
+                            className="flex h-9 cursor-pointer items-center gap-1 rounded-full bg-white px-3 text-[13.5px] font-semibold text-[var(--color-ink)] shadow-[inset_0_0_0_1px_var(--color-line)] hover:shadow-[inset_0_0_0_1px_var(--color-line-strong)]"
                         >
                             {rowsPerPage}
                             <ChevronDown
@@ -93,12 +93,12 @@ export default function Pagination({
                             />
                         </button>
                         {isDropdownOpen && (
-                            <ul className="absolute bottom-full mb-2 left-0 w-[84px] bg-white border border-[#E8E4EF] rounded-xl shadow-lg z-20 overflow-hidden p-1">
+                            <ul className="absolute bottom-full left-0 z-20 mb-2 w-[84px] overflow-hidden rounded-[14px] bg-white p-1 shadow-[var(--shadow-pop)]">
                                 {rowsPerPageOptions.map((val) => (
                                     <li
                                         key={val}
                                         onClick={() => handleRowsPerPageChange(val)}
-                                        className="px-3 py-1.5 rounded-lg text-sm text-[#3E3650] hover:bg-[#F1ECFA] cursor-pointer"
+                                        className="cursor-pointer rounded-[9px] px-3 py-1.5 text-sm tabular-nums text-[var(--color-ink-2)] hover:bg-[var(--color-tile)]"
                                     >
                                         {val}
                                     </li>
@@ -122,7 +122,7 @@ export default function Pagination({
                     <button
                         onClick={() => handlePageChange(1)}
                         disabled={currentPage === 1}
-                        className="w-9 h-9 rounded-[10px] flex items-center justify-center text-[#5C566B] hover:bg-white hover:shadow-[0_0_0_1px_#E8E4EF] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                        className="et-page-btn"
                     >
                         «
                     </button>
@@ -131,7 +131,7 @@ export default function Pagination({
                     <button
                         onClick={() => handlePageChange(currentPage - 1)}
                         disabled={currentPage === 1}
-                        className="w-9 h-9 rounded-[10px] flex items-center justify-center text-[#5C566B] hover:bg-white hover:shadow-[0_0_0_1px_#E8E4EF] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                        className="et-page-btn"
                     >
                         ‹
                     </button>
@@ -141,10 +141,8 @@ export default function Pagination({
                         <button
                             key={index}
                             onClick={() => handlePageChange(page)}
-                            className={`w-9 h-9 rounded-[10px] font-[family-name:var(--font-display)] text-[13.5px] font-medium tabular-nums flex items-center justify-center transition-colors cursor-pointer ${currentPage === page
-                                    ? "bg-[#6A3DB0] text-white"
-                                    : "text-[#3E3650] hover:bg-white hover:shadow-[0_0_0_1px_#E8E4EF]"
-                                }`}
+                            className="et-page-btn"
+                            aria-current={currentPage === page ? "page" : undefined}
                         >
                             {page}
                         </button>
@@ -154,7 +152,7 @@ export default function Pagination({
                     <button
                         onClick={() => handlePageChange(currentPage + 1)}
                         disabled={currentPage === totalPages}
-                        className="w-9 h-9 rounded-[10px] flex items-center justify-center text-[#5C566B] hover:bg-white hover:shadow-[0_0_0_1px_#E8E4EF] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                        className="et-page-btn"
                     >
                         ›
                     </button>
@@ -163,7 +161,7 @@ export default function Pagination({
                     <button
                         onClick={() => handlePageChange(totalPages)}
                         disabled={currentPage === totalPages}
-                        className="w-9 h-9 rounded-[10px] flex items-center justify-center text-[#5C566B] hover:bg-white hover:shadow-[0_0_0_1px_#E8E4EF] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                        className="et-page-btn"
                     >
                         »
                     </button>

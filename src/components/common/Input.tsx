@@ -16,17 +16,17 @@ const Input = ({
     return (
         <div className="relative">
             {icon && (
-                <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--color-muted)]">
                     {icon}
                 </div>
             )}
 
             <input
                 {...props}
-                className={`w-full rounded-xl ${error
-                    ? "border border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/10"
-                    : "border border-gray-200 focus:border-[#6A3DB0] focus:ring-2 focus:ring-[#6A3DB0]/10"
-                    } py-3.5 pl-11 pr-11 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition-all ${className}`}
+                className={`w-full rounded-[14px] border-0 ${error
+                    ? "bg-[#fff7f5] shadow-[inset_0_0_0_1.5px_var(--color-coral)]"
+                    : "bg-[var(--color-tile)] hover:bg-[var(--color-tile-2)] focus:bg-white focus:shadow-[inset_0_0_0_1.5px_var(--color-plum),0_0_0_4px_rgba(106,61,176,0.12)]"
+                    } py-3.5 pl-11 pr-11 text-[14.5px] text-[var(--color-ink)] placeholder:text-[var(--color-faint)] outline-none transition-[box-shadow,background-color] duration-150 ${className}`}
             />
 
             {rightIcon && (

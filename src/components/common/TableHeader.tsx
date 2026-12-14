@@ -24,13 +24,13 @@ export default function TableHeader({
   const checkboxRef = useRef<HTMLInputElement | null>(null);
 
   return (
-    <thead className="bg-[#FAF8FC] border-b border-[#E8E4EF]">
-      <tr className="text-[13px] font-medium text-[#6C6580] font-poppins">
+    <thead>
+      <tr>
         {showCheckbox && onSelectAll && (
-          <th className="px-6 py-4 w-12">
+          <th className="w-12">
             <input
               type="checkbox"
-              className="rounded-md cursor-pointer border-gray-300 text-indigo-600 mt-1 h-4.5 w-4.5 focus:ring-indigo-500"
+              className="mt-1 h-4.5 w-4.5 cursor-pointer rounded-md accent-[var(--color-ink)]"
               checked={isAllSelected}
               ref={(el) => {
                 checkboxRef.current = el;
@@ -45,7 +45,7 @@ export default function TableHeader({
         {columns.map((col, idx) => (
           <th
             key={idx}
-            className={`px-6 py-4 font-medium text-[#6C6580] whitespace-nowrap ${col.className || ""}`}
+            className={`whitespace-nowrap ${col.className || ""}`}
             style={col.width ? { minWidth: col.width, width: col.width } : undefined}
           >
             {col.label}

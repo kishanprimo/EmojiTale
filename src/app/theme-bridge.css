@@ -1,0 +1,98 @@
+/*
+  Theme bridge (bento preview). Older screens hard-code the previous plum-grey
+  palette as Tailwind arbitrary classes (text-[#221A30] …). These unlayered
+  rules map each one onto the new warm tokens so every route follows the new
+  look without touching its markup. Generated from the classes used in src/.
+  Brand plum (#6A3DB0 / #552F92) is left alone on purpose: it stays the
+  colour for primary buttons, links and focus.
+*/
+.bg-\[\#221A30\] { background-color: var(--color-ink); }
+.bg-\[\#2A1F3D\] { background-color: var(--color-ink); }
+.bg-\[\#DCD6E6\] { background-color: var(--color-tile-2); }
+.bg-\[\#E7DCF7\] { background-color: var(--color-tile-2); }
+.bg-\[\#E8F6F0\] { background-color: var(--color-sage); }
+.bg-\[\#E9F1FC\] { background-color: var(--color-mist); }
+.bg-\[\#E9F6EE\] { background-color: var(--color-sage); }
+.bg-\[\#ECFDF3\] { background-color: var(--color-sage); }
+.bg-\[\#ECFDF5\] { background-color: var(--color-sage); }
+.bg-\[\#EEEAF3\] { background-color: var(--color-tile-2); }
+.bg-\[\#EFEBF5\] { background-color: var(--color-tile); }
+.bg-\[\#F1ECFA\] { background-color: var(--color-tile); }
+.bg-\[\#F3EEFB\] { background-color: var(--color-tile); }
+.bg-\[\#F3F1F7\] { background-color: var(--color-tile); }
+.bg-\[\#F5F3F8\] { background-color: var(--color-tile); }
+.bg-\[\#F6F1FD\] { background-color: var(--color-tile); }
+.bg-\[\#F6F2FC\] { background-color: var(--color-tile); }
+.bg-\[\#F6F4F9\] { background-color: var(--color-tile); }
+.bg-\[\#F7F5FA\] { background-color: var(--color-shell); }
+.bg-\[\#FAF8FC\] { background-color: var(--color-tile); }
+.bg-\[\#FBF9FE\] { background-color: var(--color-tile); }
+.bg-\[\#FCFBFE\] { background-color: var(--color-tile); }
+.bg-\[\#FDECEF\] { background-color: var(--color-coral-soft); }
+.bg-\[\#FDF1F3\] { background-color: var(--color-coral-soft); }
+.bg-\[\#FFF4E0\] { background-color: var(--color-apricot); }
+.bg-\[\#FFF6E5\] { background-color: var(--color-apricot); }
+.bg-\[\#FFF7ED\] { background-color: var(--color-apricot); }
+.bg-\[\#FFF8EA\] { background-color: var(--color-apricot); }
+.border-\[\#B9A3E0\] { border-color: var(--color-line-strong); }
+.border-\[\#C9BFDB\] { border-color: var(--color-line-strong); }
+.border-\[\#D9CBF0\] { border-color: var(--color-line-strong); }
+.border-\[\#DCCFF2\] { border-color: var(--color-line-strong); }
+.border-\[\#DED8E8\] { border-color: var(--color-line); }
+.border-\[\#E7E1F0\] { border-color: var(--color-line); }
+.border-\[\#E8E4EF\] { border-color: var(--color-line); }
+.border-\[\#EFEBF4\] { border-color: var(--color-tile); }
+.border-\[\#F1C9D0\] { border-color: #f3c7c0; }
+.border-\[\#F2EFF6\] { border-color: var(--color-tile); }
+.border-\[\#F3DDB0\] { border-color: var(--color-apricot); }
+.border-\[\#F4CDD4\] { border-color: #f3c7c0; }
+.divide-\[\#EFEBF4\] > :not(:last-child) { border-color: var(--color-tile); }
+.divide-\[\#F2EFF6\] > :not(:last-child) { border-color: var(--color-tile); }
+.focus\:ring-\[\#F1ECFA\]:focus { --tw-ring-color: var(--color-tile); }
+.hover\:bg-\[\#E7DCF7\]:hover { background-color: var(--color-tile-2); }
+.hover\:bg-\[\#F1ECFA\]:hover { background-color: var(--color-tile); }
+.hover\:bg-\[\#F6F2FC\]:hover { background-color: var(--color-tile); }
+.hover\:bg-\[\#FAF8FC\]:hover { background-color: var(--color-tile); }
+.hover\:bg-\[\#FBF9FE\]:hover { background-color: var(--color-tile); }
+.hover\:bg-\[\#FDF1F3\]:hover { background-color: var(--color-coral-soft); }
+.hover\:border-\[\#C9BFDB\]:hover { border-color: var(--color-line-strong); }
+.hover\:text-\[\#221A30\]:hover { color: var(--color-ink); }
+.hover\:text-\[\#C8324A\]:hover { color: var(--color-coral-ink); }
+.ring-\[\#E8E4EF\] { --tw-ring-color: var(--color-line); }
+.ring-\[\#EDE5F8\] { --tw-ring-color: var(--color-tile); }
+.ring-\[\#F1ECFA\] { --tw-ring-color: var(--color-tile); }
+.text-\[\#12805F\] { color: var(--color-sage-ink); }
+.text-\[\#12B76A\] { color: var(--color-sage-ink); }
+.text-\[\#1F8A57\] { color: var(--color-sage-ink); }
+.text-\[\#21794A\] { color: var(--color-sage-ink); }
+.text-\[\#221A30\] { color: var(--color-ink); }
+.text-\[\#2C5C9E\] { color: var(--color-mist-ink); }
+.text-\[\#2F67B5\] { color: var(--color-mist-ink); }
+.text-\[\#3E3650\] { color: var(--color-ink-2); }
+.text-\[\#3F2800\] { color: var(--color-apricot-ink); }
+.text-\[\#4A4458\] { color: var(--color-ink-2); }
+.text-\[\#544C66\] { color: var(--color-ink-2); }
+.text-\[\#5B5470\] { color: var(--color-ink-2); }
+.text-\[\#5C566B\] { color: var(--color-ink-2); }
+.text-\[\#5E3C00\] { color: var(--color-apricot-ink); }
+.text-\[\#6C6580\] { color: var(--color-muted); }
+.text-\[\#7A7389\] { color: var(--color-muted); }
+.text-\[\#8A5300\] { color: var(--color-apricot-ink); }
+.text-\[\#8A8399\] { color: var(--color-muted); }
+.text-\[\#8E1F33\] { color: var(--color-coral-ink); }
+.text-\[\#8E80AB\] { color: var(--color-muted); }
+.text-\[\#9A4A2C\] { color: var(--color-apricot-ink); }
+.text-\[\#9A5B00\] { color: var(--color-apricot-ink); }
+.text-\[\#A39DB3\] { color: var(--color-faint); }
+.text-\[\#A6A0B5\] { color: var(--color-faint); }
+.text-\[\#A9263C\] { color: var(--color-coral-ink); }
+.text-\[\#A99BC4\] { color: var(--color-faint); }
+.text-\[\#BFB3D6\] { color: var(--color-faint); }
+.text-\[\#C8324A\] { color: var(--color-coral-ink); }
+.bg-\[\#E7E1F0\], .bg-\[\#EFEBF4\], .bg-\[\#F2EFF6\], .bg-\[\#F3EEFA\], .bg-\[\#FBF8FF\] { background-color: var(--color-tile); }
+.bg-\[\#E8F1FC\] { background-color: var(--color-mist); }
+.bg-\[\#E8F6EE\], .bg-\[\#F1FAF4\] { background-color: var(--color-sage); }
+.border-\[\#E3D7F5\], .border-\[\#EFEBF5\] { border-color: var(--color-line); }
+.text-\[\#D6D0E0\], .text-\[\#C9BFDB\] { color: var(--color-faint); }
+/* white cards with the old 1px lilac border: borderless soft shadow instead */
+.rounded-2xl.border.bg-white, .rounded-\[18px\].border.bg-white, .rounded-\[20px\].border.bg-white { border-color: transparent; box-shadow: var(--shadow-card); }

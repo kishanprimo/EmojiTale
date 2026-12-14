@@ -1,21 +1,23 @@
 import type { Metadata } from "next";
-import { Poppins, Source_Sans_3 } from "next/font/google";
+import { Albert_Sans } from "next/font/google";
 import "./globals.css";
+import "./theme-bridge.css";
 import ReduxProvider from "@/providers/ReduxProvider";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { Toaster } from "react-hot-toast";
-// Poppins is the EmoTales app's own typeface: headings, navigation, buttons.
-const display = Poppins({
+// Albert Sans: one geometric family for headings, numerals and body (bento theme).
+// Both variables point at it so every existing font-[family-name:var(--font-display)] keeps working.
+const display = Albert_Sans({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
-// Source Sans 3 carries body copy and dense tables.
-const body = Source_Sans_3({
+const body = Albert_Sans({
   variable: "--font-body",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {

@@ -6,16 +6,17 @@ interface TagsProps {
   variant?: 'orange' | 'red' | 'blue' | 'emerald' | 'gray' | 'purple' | 'cyan' | 'green' | 'pink' ; // Predefined variants
 }
 
+// Bento theme: each variant keeps its meaning, mapped to a warm tone (classes in globals.css).
 const variantStyles = {
-  orange: 'bg-orange-50 text-orange-500',
-  red: 'bg-red-50 text-red-500',
-  blue: 'bg-[#E9F1FC] text-[#2F67B5]',
-  emerald: 'bg-emerald-50 text-emerald-600',
-  gray: 'bg-gray-100 text-gray-600',
-  purple: 'bg-[#F1ECFA] text-[#6A3DB0]',
-  cyan: 'bg-cyan-50 text-cyan-600',
-  green: 'bg-green-50 text-green-600',
-  pink : 'bg-pink-50 text-pink-600'
+  orange: 'et-tag apricot',
+  red: 'et-tag coral',
+  blue: 'et-tag mist',
+  emerald: 'et-tag sun',
+  gray: 'et-tag neutral',
+  purple: 'et-tag plum',
+  cyan: 'et-tag mist',
+  green: 'et-tag sun',
+  pink : 'et-tag rose'
 };
 
 export default function Tags({
@@ -25,13 +26,13 @@ export default function Tags({
   className = '',
   variant,
 }: TagsProps) {
-  const baseStyles = 'px-2.5 py-0.5 rounded-full text-[12.5px] font-semibold inline-block whitespace-nowrap';
+  const baseStyles = 'whitespace-nowrap';
   
   let dynamicStyles = '';
   if (variant && variantStyles[variant]) {
     dynamicStyles = variantStyles[variant];
   } else if (color && bgColor) {
-    dynamicStyles = `${bgColor} ${color}`;
+    dynamicStyles = `et-tag ${bgColor} ${color}`;
   } else {
     dynamicStyles = variantStyles.gray; // Default
   }

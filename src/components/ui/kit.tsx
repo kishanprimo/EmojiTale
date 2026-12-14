@@ -18,13 +18,13 @@ export function PageHeader({
   back?: ReactNode;
 }) {
   return (
-    <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+    <div className="et-rise mb-[26px] flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
         {back ? <div className="mb-3">{back}</div> : null}
         <h1 className="et-title">{title}</h1>
         {description ? <p className="et-subtitle">{description}</p> : null}
       </div>
-      {actions ? <div className="flex flex-wrap items-center gap-2.5">{actions}</div> : null}
+      {actions ? <div className="et-head-actions flex flex-wrap items-center gap-2.5">{actions}</div> : null}
     </div>
   );
 }

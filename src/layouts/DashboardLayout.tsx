@@ -3,8 +3,7 @@
 import { ReactNode, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
-import Sidebar from "@/components/layout/Sidebar";
-import Navbar from "@/components/layout/Navbar";
+import IconRail from "@/components/layout/IconRail";
 
 type DashboardLayoutProps = {
   children: ReactNode;
@@ -43,28 +42,20 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 
   if (!authorized) {
     return (
-      <div className="flex items-center justify-center h-screen bg-[#F7F5FA]">
-        <div className="w-10 h-10 border-4 border-[#6A3DB0] border-t-transparent rounded-full animate-spin" />
+      <div className="flex h-screen items-center justify-center bg-[var(--color-page)]">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-[var(--color-tile-2)] border-t-[var(--color-ink)]" />
       </div>
     );
   }
 
+  // Bento shell: one rounded app container floating on the page, icon rail on the left.
   return (
-    <div className="min-h-screen bg-[#F7F5FA]">
-      <Sidebar
-        sidebarOpen={sidebarOpen}
-        setSidebarOpen={setSidebarOpen}
-      />
-
-      <div className="lg:ml-[280px]">
-        <Navbar
-          sidebarOpen={sidebarOpen}
-          setSidebarOpen={setSidebarOpen}
-        />
-
-        <main className="pt-[70px]">
-          {children}
-        </main>
+    <div className="min-h-screen bg-[var(--color-page)] min-[861px]:p-5">
+      <div className="min-h-screen bg-[var(--color-shell)] min-[861px]:grid min-[861px]:min-h-[calc(100vh-40px)] min-[861px]:grid-cols-[92px_minmax(0,1fr)] min-[861px]:rounded-[28px] min-[861px]:shadow-[0_30px_80px_-30px_rgba(60,50,35,0.35)]">
+        <div className="min-[861px]:flex min-[861px]:justify-center">
+          <IconRail drawerOpen={sidebarOpen} setDrawerOpen={setSidebarOpen} />
+        </div>
+        <main className="min-w-0">{children}</main>
       </div>
     </div>
   );

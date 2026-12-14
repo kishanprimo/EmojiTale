@@ -46,9 +46,9 @@ interface CustomTooltipProps {
 function CustomTooltip({ active, payload, label, period }: CustomTooltipProps) {
     if (!active || !payload?.length || !label) return null;
     return (
-        <div className="rounded-xl border border-[#E8E4EF] bg-white px-3 py-2 shadow-lg">
-            <p className="text-xs text-[#6C6580]">{formatLabel(period, label)}</p>
-            <p className="text-sm font-semibold text-[#221A30]">{payload[0].value}</p>
+        <div className="rounded-xl bg-[var(--color-ink)] px-3 py-2 shadow-[var(--shadow-pop)]">
+            <p className="text-xs text-[var(--color-on-ink-muted)]">{formatLabel(period, label)}</p>
+            <p className="text-sm font-bold tabular-nums text-[var(--color-on-ink)]">{payload[0].value}</p>
         </div>
     );
 }
@@ -86,7 +86,7 @@ export default function GraphCard({
     const total = data.reduce((sum, d) => sum + d.count, 0);
 
     return (
-        <div className="et-panel p-6">
+        <div className="et-card et-rise h-full">
             <div className="flex flex-wrap items-start justify-between gap-3 mb-1">
                 <div>
                     <h3 className="et-section-title">{title}</h3>
@@ -111,7 +111,7 @@ export default function GraphCard({
                         <select
                             value={period}
                             onChange={(e) => onPeriodChange(e.target.value as GraphPeriod)}
-                            className="et-select !min-h-[34px] !rounded-[10px] !py-1 !pl-3 !pr-9 !text-[13px] !bg-none"
+                            className="et-select !min-h-[34px] !rounded-full !bg-white !py-1 !pl-3.5 !pr-9 !text-[13px] !bg-none shadow-[inset_0_0_0_1px_var(--color-line)]"
                         >
                             {PERIOD_OPTIONS.map((opt) => (
                                 <option key={opt.value} value={opt.value}>
@@ -119,7 +119,7 @@ export default function GraphCard({
                                 </option>
                             ))}
                         </select>
-                        <ChevronDown size={14} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500" />
+                        <ChevronDown size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)]" />
                     </div>
                 </div>
             </div>
@@ -142,12 +142,14 @@ export default function GraphCard({
                 </div>
             ) : null}
 
-            <p className="mt-4 font-[family-name:var(--font-display)] text-[34px] font-semibold leading-none tracking-[-0.03em] text-[#221A30] tabular-nums">{total.toLocaleString()}</p>
-            <p className="mt-1.5 mb-5 text-[13px] text-[#6C6580]">Total in this range</p>
+            <div className="mb-5 mt-4 flex items-baseline gap-2.5">
+                <p className="et-kpi">{total.toLocaleString()}</p>
+                <p className="text-[13px] text-[var(--color-muted)]">Total in this range</p>
+            </div>
 
             <div className="h-[260px] w-full">
                 {loading ? (
-                    <div className="h-full w-full bg-[#F5F3F8] rounded-[14px] animate-pulse" />
+                    <div className="et-sk h-full w-full rounded-[16px]" />
                 ) : data.length === 0 ? (
                     <div className="h-full w-full flex items-center justify-center text-sm text-[#6C6580]">
                         Nothing in this range yet.
@@ -157,31 +159,33 @@ export default function GraphCard({
                         <AreaChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                             <defs>
                                 <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor={color} stopOpacity={0.25} />
-                                    <stop offset="95%" stopColor={color} stopOpacity={0} />
+                                    <stop offset="5%" stopColor="#cfc6b6" stopOpacity={0.75} />
+                                    <stop offset="95%" stopColor="#cfc6b6" stopOpacity={0} />
                                 </linearGradient>
                             </defs>
-                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1EEF5" />
+                            <CartesianGrid strokeDasharray="3 5" vertical={false} stroke="#ebe7e0" />
                             <XAxis
                                 dataKey="label"
                                 tickFormatter={(label: string) => formatLabel(period, label)}
-                                tick={{ fontSize: 12, fill: "#6C6580" }}
-                                axisLine={{ stroke: "#F1EEF5" }}
+                                tick={{ fontSize: 11.5, fill: "#8a857c" }}
+                                axisLine={false}
                                 tickLine={false}
                             />
                             <YAxis
                                 allowDecimals={false}
-                                tick={{ fontSize: 12, fill: "#6C6580" }}
+                                tick={{ fontSize: 11.5, fill: "#8a857c" }}
                                 axisLine={false}
                                 tickLine={false}
                             />
-                            <Tooltip content={<CustomTooltip period={period} />} />
+                            <Tooltip content={<CustomTooltip period={period} />} cursor={{ stroke: "#1f1e1c", strokeDasharray: "3 4", strokeOpacity: 0.35 }} />
                             <Area
                                 type="monotone"
                                 dataKey="count"
-                                stroke={color}
-                                strokeWidth={2.25}
+                                stroke="#1f1e1c"
+                                strokeWidth={2}
                                 fill={`url(#${gradientId})`}
+                                activeDot={{ r: 6, fill: "#ffd84d", stroke: "#fff", strokeWidth: 2.5 }}
+                                data-color={color}
                             />
                         </AreaChart>
                     </ResponsiveContainer>
