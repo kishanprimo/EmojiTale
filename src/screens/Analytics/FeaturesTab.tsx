@@ -1,13 +1,8 @@
 "use client";
 
 import { analyticsApi } from "@/lib/analyticsApi";
-import { CARD, Note, Skeleton, Table, n, useLoad, useRange } from "./parts";
-
-const heat = (v: number) => {
-    // 0% white → 60%+ full purple.
-    const a = Math.min(1, v / 60);
-    return { background: `rgba(124, 77, 190, ${0.08 + a * 0.72})`, color: a > 0.55 ? "#fff" : "#221A30" };
-};
+import DailyRetention from "./DailyRetention";
+import { CARD, Note, Skeleton, Table, heat, n, useLoad, useRange } from "./parts";
 
 export default function FeaturesTab() {
     const { range, key, picker } = useRange();
@@ -55,6 +50,8 @@ export default function FeaturesTab() {
                     ])}
                 />
             )}
+
+            <DailyRetention range={range} rangeKey={key} />
 
             <div className={CARD}>
                 <h3 className="et-section-title">Weekly retention</h3>

@@ -144,3 +144,13 @@ export const pct = (v: number) => `${v}%`;
 export function Note({ children }: { children: ReactNode }) {
     return <p className="rounded-[14px] border border-[#E8E4EF] bg-[#FAF8FC] px-4 py-3 text-[13.5px] leading-relaxed text-[#5B5470]">{children}</p>;
 }
+
+/** Cell colour for a retention share: 0% almost white, 60%+ full purple. */
+export const heat = (v: number) => {
+    const a = Math.min(1, v / 60);
+    return { background: `rgba(124, 77, 190, ${0.08 + a * 0.72})`, color: a > 0.8 ? "#fff" : "#221A30" };
+};
+
+/** "2026-12-07" → "Mon, Dec 7" (the day is already a UTC day, so it must not shift). */
+export const shortDay = (day: string) =>
+    new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });

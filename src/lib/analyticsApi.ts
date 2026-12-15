@@ -113,6 +113,37 @@ export interface RetentionRow {
     weeks: number[];
 }
 
+export interface DailyRetention {
+    /** One row per first day; days[0] is the first day itself. partial = today, still running. */
+    cohorts: { cohort: string; size: number; days: { people: number; pct: number; partial: boolean }[] }[];
+    /** Over finished days only; null when no group is old enough yet. */
+    average: ({ size: number; pct: number } | null)[];
+}
+
+export type PeopleSegment = "regular" | "returning" | "quiet" | "one_day" | "new";
+export interface ActivePerson {
+    user_id: number | null;
+    install_id: string | null;
+    name: string | null;
+    email: string | null;
+    is_premium: boolean | null;
+    joined_at: string | null;
+    platform: string | null;
+    app_version: string | null;
+    segment: PeopleSegment;
+    first_day: string;
+    last_seen: string;
+    days_active: number;
+    sessions: number;
+    active_days: string[];
+}
+export interface ActivePeople {
+    total: number;
+    segments: Record<PeopleSegment, number>;
+    matching: number;
+    people: ActivePerson[];
+}
+
 export interface CountRow {
     value: string | null;
     count: number;
@@ -162,6 +193,9 @@ export const analyticsApi = {
     funnel: (r: Range, opts: { key?: string; steps?: string; window_days?: number }) =>
         get<{ window_days: number; steps: FunnelStep[] }>("/funnel", { ...r, ...opts }),
     retention: (weeks = 8) => get<RetentionRow[]>("/retention", { weeks }),
+    dailyRetention: (r: Range) => get<DailyRetention>("/retention/daily", r),
+    activePeople: (r: Range, opts: { segment?: PeopleSegment; first_day?: string; search?: string; limit?: number; offset?: number }) =>
+        get<ActivePeople>("/active-people", { ...r, ...opts }),
     timeline: (who: { user_id?: number; install_id?: string }, limit = 300) => get<TimelineRow[]>("/timeline", { ...who, limit }),
 };
 
