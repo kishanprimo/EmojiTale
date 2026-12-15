@@ -23,6 +23,7 @@ import { getMemberStories } from "@/store/slices/UserSlice/memberStoriesThunk";
 import StatsCards from "@/components/common/StatsCard";
 import TableSkeleton from "@/components/common/TableSkeleton";
 import { EmptyState } from "@/components/ui/kit";
+import UserActivity from "./UserActivity";
 
 interface Props { userId: number; }
 
@@ -380,6 +381,9 @@ export default function UserView({ userId }: Props) {
                         </div>
                     </>
                 )}
+
+                {/* ── Activity ── */}
+                <UserActivity userId={userId} />
 
                 {/* ── Children ── */}
                 <div className="mt-10">
