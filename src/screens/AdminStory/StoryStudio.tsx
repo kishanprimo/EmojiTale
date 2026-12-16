@@ -14,6 +14,7 @@ import {
     ChevronUp,
     Languages,
     Loader2,
+    PenLine,
     Pencil,
     Play,
     RotateCcw,
@@ -150,6 +151,9 @@ const languageState = (l: StudioLanguage) => {
     if (l.status === "translating") return { tone: "blue" as const, label: "Writing…" };
     if (l.status === "failed") return { tone: "red" as const, label: "Failed" };
     if (l.status === "selected") return { tone: "gray" as const, label: "Not written yet" };
+    if (l.status === "manual") return { tone: "amber" as const, label: "Waiting for your text" };
+    if (l.by_hand && l.status === "edited" && l.pages_translated < l.pages_total)
+        return { tone: "amber" as const, label: `${l.pages_translated} of ${l.pages_total} pages written` };
     if (l.out_of_date) return { tone: "amber" as const, label: "English changed" };
     if (l.status === "edited") return { tone: "amber" as const, label: "Edited: accept it" };
     if (l.status === "review") return { tone: "amber" as const, label: "Needs a look" };
@@ -168,7 +172,8 @@ const SCORE_NAMES: Record<string, string> = { natural: "natural", age_fit: "for 
 /**
  * Story page: everything about one library story, top to bottom.
  *   Story      the English story (edit it on its own screen).
- *   Languages  every chosen language is written natively (not translated line by line) and checked;
+ *   Languages  every chosen language is written by AI or by hand, as the admin picks when adding it.
+ *              AI writes natively (not translated line by line) and is checked;
  *              one that passes is live at once, one that does not waits for you to read and accept it.
  *   Audio      the free voice is made automatically; ElevenLabs is optional and costs credits you confirm.
  */
@@ -248,7 +253,7 @@ export default function StoryStudio({ id }: { id: number }) {
 function Summary({ overview }: { overview: StudioOverview }) {
     const native = overview.languages.filter((l) => l.selected && !l.is_source);
     const writing = native.filter((l) => l.status === "translating").length;
-    const needs = native.filter((l) => ["review", "edited", "failed"].includes(l.status ?? "") || l.out_of_date).length;
+    const needs = native.filter((l) => ["review", "manual", "edited", "failed"].includes(l.status ?? "") || l.out_of_date).length;
     const ready = native.filter((l) => l.accepted_current && !l.out_of_date).length;
     const todo = [
         writing && `${writing} language${writing > 1 ? "s" : ""} being written`,
@@ -317,16 +322,32 @@ function StorySection({ overview }: { overview: StudioOverview }) {
 function LanguagesSection({ storyId, overview, reload }: { storyId: number; overview: StudioOverview; reload: () => Promise<void> }) {
     const [open, setOpen] = useState<string | null>(null);
     const [working, setWorking] = useState(false);
+    /** The language being added: the admin still has to say who writes it. */
+    const [adding, setAdding] = useState<string | null>(null);
+    /** The open editor holds text that is not saved yet. */
+    const unsavedRef = useRef(false);
+    const onUnsaved = useCallback((unsaved: boolean) => {
+        unsavedRef.current = unsaved;
+    }, []);
+    const show = (code: string | null) => {
+        if (unsavedRef.current && !window.confirm("Your last changes are not saved. Close without saving them?")) return;
+        unsavedRef.current = false;
+        setOpen(code);
+    };
     const native = overview.languages.filter((l) => l.selected && !l.is_source);
-    const outOfDate = native.filter((l) => l.out_of_date && l.status !== "translating");
+    const changed = native.filter((l) => l.out_of_date && l.status !== "translating");
+    // Text written by hand is never replaced in bulk.
+    const outOfDate = changed.filter((l) => !l.by_hand);
+    const outOfDateByHand = changed.filter((l) => l.by_hand);
     const unwritten = native.filter((l) => l.status === "selected" || l.status === "failed");
     const others = overview.languages.filter((l) => !l.selected);
+    const addingLanguage = others.find((l) => l.code === adding);
 
     const write = async (codes: string[], force = false) => {
         setWorking(true);
         try {
             await api.post(`/admin-story/${storyId}/studio/translate`, { codes, force });
-            toast.success(codes.length > 1 ? `Writing ${codes.length} languages` : "Writing it again");
+            toast.success(codes.length > 1 ? `Writing ${codes.length} languages` : "Writing it with AI");
             await reload();
         } catch (error) {
             toast.error(errorMessage(error, "Could not start writing"));
@@ -335,16 +356,22 @@ function LanguagesSection({ storyId, overview, reload }: { storyId: number; over
         }
     };
 
-    const choose = async (code: string, on: boolean) => {
+    const choose = async (code: string, on: boolean, mode: "ai" | "manual" = "ai") => {
         const name = overview.languages.find((l) => l.code === code)?.name ?? code;
-        if (!on && !window.confirm(`Stop writing ${name} natively? Its text stays until the English changes; then the old translator takes it over.`)) return;
+        if (!on && !window.confirm(`Remove ${name} from this story page? Its text stays until the English changes; then the old translator takes it over.`)) return;
         const codes = native.map((l) => l.code).filter((c) => c !== code);
         if (on) codes.push(code);
         setWorking(true);
         try {
-            await api.put(`/admin-story/${storyId}/studio/languages`, { codes });
-            toast.success(on ? `Writing ${name}` : `${name} goes back to the old translator`);
+            await api.put(`/admin-story/${storyId}/studio/languages`, { codes, ...(on ? { mode } : {}) });
+            toast.success(!on ? `${name} goes back to the old translator` : mode === "manual" ? `${name} added: write it below` : `Writing ${name} with AI`);
+            setAdding(null);
             await reload();
+            if (on && mode === "manual") show(code);
+            if (!on && open === code) {
+                unsavedRef.current = false;
+                setOpen(null);
+            }
         } catch (error) {
             toast.error(errorMessage(error, "Could not save the languages"));
         } finally {
@@ -355,13 +382,13 @@ function LanguagesSection({ storyId, overview, reload }: { storyId: number; over
     return (
         <section className="et-panel">
             <div className="et-panel-head">
-                <StepTitle n={2} icon={<Languages size={16} />} title="Languages" sub="Written natively, checked, then live" />
+                <StepTitle n={2} icon={<Languages size={16} />} title="Languages" sub="Written by AI or by you" />
             </div>
             <div className="et-panel-body space-y-4">
             <p className="max-w-[80ch] text-[14px] leading-relaxed text-[#544C66]">
-                Each language is written fresh by a native storyteller (not translated line by line), then a native editor reads it and scores it.
-                A language that passes is <b>Ready</b> and live at once. One that does not says <b>Needs a look</b>: read it, fix any line, and accept it.
-                Until then the app shows it anyway, so nothing is ever missing.
+                You choose how each language is written. <b>AI</b> tells it fresh like a native storyteller, then checks and scores it: one that passes is
+                live at once, one that does not says <b>Needs a look</b>. <b>By hand</b>, you type every page next to the English and accept it when it is
+                done. Saved pages show in the app straight away; pages without text show in English.
             </p>
 
             {outOfDate.length > 0 && (
@@ -381,6 +408,14 @@ function LanguagesSection({ storyId, overview, reload }: { storyId: number; over
                     </button>
                 </div>
             )}
+            {outOfDateByHand.length > 0 && (
+                <div className="flex items-center gap-3 rounded-[14px] border border-[#F3DDB0] bg-[#FFF8EA] px-4 py-3 text-sm text-[#5E3C00]">
+                    <TriangleAlert size={16} className="shrink-0 text-[#B86E00]" />
+                    <p>
+                        The English changed after you wrote {outOfDateByHand.map((l) => l.name).join(", ")}. Open it, fix what changed and accept it again.
+                    </p>
+                </div>
+            )}
             {unwritten.length > 0 && (
                 <div className="flex flex-wrap items-center gap-3 rounded-[14px] border border-[#DCCFF2] bg-[#F6F2FC] px-4 py-3 text-sm text-[#552F92]">
                     <Sparkles size={16} className="shrink-0" />
@@ -391,7 +426,7 @@ function LanguagesSection({ storyId, overview, reload }: { storyId: number; over
                         onClick={() => write(unwritten.map((l) => l.code))}
                         className="et-btn et-btn-sm et-btn-primary"
                     >
-                        Write {unwritten.length}
+                        Write {unwritten.length} with AI
                     </button>
                 </div>
             )}
@@ -418,28 +453,36 @@ function LanguagesSection({ storyId, overview, reload }: { storyId: number; over
                                             ? Object.entries(scores)
                                                   .map(([k, v]) => `${SCORE_NAMES[k] ?? k} ${v}/5`)
                                                   .join(" · ")
-                                            : ""}
+                                            : l.by_hand
+                                              ? "Written by hand"
+                                              : ""}
                                 </p>
                                 {!l.is_source && l.status !== "translating" && (
                                     <button
                                         type="button"
                                         disabled={working}
                                         onClick={() => {
-                                            if (window.confirm(`Write ${l.name} again from the English? This replaces its current text, hand edits included.`)) void write([l.code], true);
+                                            const ask = l.by_hand
+                                                ? `Let AI write ${l.name}? This replaces everything written by hand.`
+                                                : `Write ${l.name} again from the English? This replaces its current text, hand edits included.`;
+                                            if (!window.confirm(ask)) return;
+                                            unsavedRef.current = false;
+                                            void write([l.code], true);
                                         }}
                                         className="et-btn et-btn-sm bg-transparent px-2 text-[#544C66] hover:bg-[#F1ECFA] hover:text-[#552F92]"
                                     >
-                                        <RotateCcw size={13} /> Write again
+                                        {l.by_hand || l.status === "selected" ? <Sparkles size={13} /> : <RotateCcw size={13} />}
+                                        {l.by_hand || l.status === "selected" ? "Write with AI" : "Write again"}
                                     </button>
                                 )}
                                 {l.status !== "translating" && (
                                     <button
                                         type="button"
-                                        onClick={() => setOpen(isOpen ? null : l.code)}
+                                        onClick={() => show(isOpen ? null : l.code)}
                                         aria-expanded={isOpen}
                                         className="et-btn et-btn-sm et-btn-secondary"
                                     >
-                                        {isOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />} {l.is_source ? "Read" : "Read & edit"}
+                                        {isOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />} {l.is_source ? "Read" : l.status === "manual" || l.status === "selected" ? "Write it" : "Read & edit"}
                                     </button>
                                 )}
                                 {!l.is_source && (
@@ -454,7 +497,7 @@ function LanguagesSection({ storyId, overview, reload }: { storyId: number; over
                                     </button>
                                 )}
                             </div>
-                            {isOpen && <LanguageEditor storyId={storyId} lang={l} reload={reload} />}
+                            {isOpen && l.status !== "translating" && <LanguageEditor storyId={storyId} lang={l} reload={reload} onUnsaved={onUnsaved} />}
                         </div>
                     );
                 })}
@@ -468,12 +511,47 @@ function LanguagesSection({ storyId, overview, reload }: { storyId: number; over
                             key={l.code}
                             type="button"
                             disabled={working}
-                            onClick={() => choose(l.code, true)}
-                            className="rounded-full border border-[#E8E4EF] bg-white px-3 py-1 font-medium text-[#3E3650] transition-colors hover:border-[#C9BFDB] hover:bg-[#F6F2FC] disabled:opacity-50"
+                            onClick={() => setAdding(adding === l.code ? null : l.code)}
+                            aria-pressed={adding === l.code}
+                            className={`rounded-full border px-3 py-1 font-medium transition-colors disabled:opacity-50 ${
+                                adding === l.code
+                                    ? "border-[#6A3DB0] bg-[#F6F2FC] text-[#552F92]"
+                                    : "border-[#E8E4EF] bg-white text-[#3E3650] hover:border-[#C9BFDB] hover:bg-[#F6F2FC]"
+                            }`}
                         >
                             + {l.name}
                         </button>
                     ))}
+                </div>
+            )}
+
+            {addingLanguage && (
+                <div className="flex flex-wrap items-center gap-3 rounded-[14px] border border-[#DCCFF2] bg-[#F6F2FC] px-4 py-3">
+                    <p className="mr-auto text-sm font-medium text-[#552F92]">Who writes {addingLanguage.name}?</p>
+                    <button
+                        type="button"
+                        disabled={working}
+                        onClick={() => choose(addingLanguage.code, true, "ai")}
+                        className="et-btn et-btn-sm et-btn-secondary"
+                    >
+                        <Sparkles size={14} /> Write with AI (about $0.04)
+                    </button>
+                    <button
+                        type="button"
+                        disabled={working}
+                        onClick={() => choose(addingLanguage.code, true, "manual")}
+                        className="et-btn et-btn-sm et-btn-secondary"
+                    >
+                        <PenLine size={14} /> Write it myself
+                    </button>
+                    <button
+                        type="button"
+                        disabled={working}
+                        onClick={() => setAdding(null)}
+                        className="et-btn et-btn-sm bg-transparent px-2 text-[#544C66] hover:bg-[#F1ECFA]"
+                    >
+                        Cancel
+                    </button>
                 </div>
             )}
             </div>
@@ -482,9 +560,21 @@ function LanguagesSection({ storyId, overview, reload }: { storyId: number; over
 }
 
 /** One language's pages, the English beside them, the editor's notes, save and accept. */
-function LanguageEditor({ storyId, lang, reload }: { storyId: number; lang: StudioLanguage; reload: () => Promise<void> }) {
+function LanguageEditor({
+    storyId,
+    lang,
+    reload,
+    onUnsaved,
+}: {
+    storyId: number;
+    lang: StudioLanguage;
+    reload: () => Promise<void>;
+    onUnsaved: (unsaved: boolean) => void;
+}) {
     const [pages, setPages] = useState<StudioPage[] | null>(null);
     const [drafts, setDrafts] = useState<Record<number, string>>({});
+    /** The title in this language, beside the English one (null: an older server that does not send it). */
+    const [title, setTitle] = useState<{ source: string; saved: string; draft: string } | null>(null);
     const [saving, setSaving] = useState(false);
     const [accepting, setAccepting] = useState(false);
     const isSource = lang.is_source;
@@ -492,8 +582,9 @@ function LanguageEditor({ storyId, lang, reload }: { storyId: number; lang: Stud
     const loadPages = useCallback(async () => {
         try {
             const res = await api.get(`/admin-story/${storyId}/studio/languages/${lang.code}`);
-            const list: StudioPage[] = res.data.data.pages;
+            const { pages: list, title: saved, source_title: source } = res.data.data as { pages: StudioPage[]; title?: string; source_title?: string };
             setPages(list);
+            setTitle(saved === undefined ? null : { source: source ?? "", saved, draft: saved });
             setDrafts(Object.fromEntries(list.map((p) => [p.storymedia_id, p.text])));
         } catch (error) {
             toast.error(errorMessage(error, "Could not load the pages"));
@@ -506,28 +597,44 @@ function LanguageEditor({ storyId, lang, reload }: { storyId: number; lang: Stud
     }, [loadPages, lang.status]);
 
     const changed = (pages ?? []).filter((p) => (drafts[p.storymedia_id] ?? "") !== p.text);
+    const titleChanged = !isSource && !!title && title.draft.trim() !== title.saved && title.draft.trim() !== "";
+    const changes = changed.length + (titleChanged ? 1 : 0);
     const pageNumber = (storymedia_id: number) => (pages ?? []).findIndex((p) => p.storymedia_id === storymedia_id) + 1;
     const notes = (lang.review?.problems ?? []).filter((p) => p.issue);
 
-    const save = async () => {
+    // Typed pages are not lost by accident: closing the editor or the tab asks first.
+    const unsaved = changes > 0;
+    useEffect(() => {
+        onUnsaved(unsaved);
+        if (!unsaved) return;
+        const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+        window.addEventListener("beforeunload", warn);
+        return () => window.removeEventListener("beforeunload", warn);
+    }, [unsaved, onUnsaved]);
+
+    const save = async (): Promise<boolean> => {
         setSaving(true);
         try {
             await api.put(`/admin-story/${storyId}/studio/languages/${lang.code}/pages`, {
                 pages: changed.map((p) => ({ storymedia_id: p.storymedia_id, content: drafts[p.storymedia_id] ?? "" })),
+                ...(titleChanged && title ? { title: title.draft.trim() } : {}),
             });
             toast.success(isSource ? "Saved: the other languages are now marked “English changed”" : "Saved");
             await Promise.all([loadPages(), reload()]);
+            return true;
         } catch (error) {
             toast.error(errorMessage(error, "Could not save"));
+            return false;
         } finally {
             setSaving(false);
         }
     };
 
     const accept = async () => {
+        if (lang.by_hand && title?.source && !title.draft.trim()) return toast.error(`Write the ${lang.name} title first`);
         setAccepting(true);
         try {
-            if (changed.length) await save();
+            if (changes && !(await save())) return;
             await api.post(`/admin-story/${storyId}/studio/languages/${lang.code}/accept`);
             toast.success(`${lang.name} is ready`);
             await reload();
@@ -537,6 +644,8 @@ function LanguageEditor({ storyId, lang, reload }: { storyId: number; lang: Stud
             setAccepting(false);
         }
     };
+
+    const upToDate = lang.accepted_current && !lang.out_of_date && !changes;
 
     return (
         <div className="space-y-4 border-t border-[#EFEBF4] bg-[#FAF8FC] p-4">
@@ -558,21 +667,21 @@ function LanguageEditor({ storyId, lang, reload }: { storyId: number; lang: Stud
                 <button
                     type="button"
                     onClick={save}
-                    disabled={saving || changed.length === 0}
+                    disabled={saving || changes === 0}
                     className="et-btn et-btn-sm et-btn-secondary"
                 >
                     {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
-                    Save {changed.length ? `(${changed.length})` : ""}
+                    Save {changes ? `(${changes})` : ""}
                 </button>
                 {!isSource && (
                     <button
                         type="button"
                         onClick={accept}
-                        disabled={accepting || !pages || (lang.accepted_current && !changed.length)}
+                        disabled={accepting || saving || !pages || upToDate}
                         className="et-btn et-btn-sm bg-[#21794A] text-white hover:bg-[#1B6440]"
                     >
                         {accepting ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
-                        {lang.accepted_current && !changed.length ? "Ready" : "Looks good: accept"}
+                        {upToDate ? "Ready" : "Looks good: accept"}
                     </button>
                 )}
             </div>
@@ -582,6 +691,25 @@ function LanguageEditor({ storyId, lang, reload }: { storyId: number; lang: Stud
                 </div>
             ) : (
                 <div className="space-y-3">
+                    {!isSource && title && (
+                        <div className="grid items-center gap-4 rounded-[16px] border border-[#EFEBF4] bg-white p-4 md:grid-cols-[120px_1fr_1fr]">
+                            <label htmlFor={`title-${lang.code}`} className="text-[12.5px] font-semibold text-[#8A8399]">
+                                Title
+                            </label>
+                            <p className="rounded-[12px] bg-[#FAF8FC] px-3.5 py-2.5 text-[15px] text-[#544C66]">{title.source}</p>
+                            <input
+                                id={`title-${lang.code}`}
+                                value={title.draft}
+                                maxLength={200}
+                                placeholder={`The title in ${lang.name}`}
+                                onChange={(e) => setTitle({ ...title, draft: e.target.value })}
+                                dir={lang.code === "ar" ? "rtl" : "ltr"}
+                                className={`w-full rounded-[12px] border px-3.5 py-2.5 text-[15px] text-[#221A30] outline-none transition-colors focus:border-[#6A3DB0] focus:ring-4 focus:ring-[#F1ECFA] ${
+                                    titleChanged ? "border-[#E9B54F] bg-[#FFFBF2]" : "border-[#DED8E8]"
+                                }`}
+                            />
+                        </div>
+                    )}
                     {pages.map((p, i) => (
                         <div key={p.storymedia_id} className="grid gap-4 rounded-[16px] border border-[#EFEBF4] bg-white p-4 md:grid-cols-[120px_1fr_1fr]">
                             <div className="flex flex-col items-start gap-1.5">
@@ -593,6 +721,7 @@ function LanguageEditor({ storyId, lang, reload }: { storyId: number; lang: Stud
                             <textarea
                                 value={drafts[p.storymedia_id] ?? ""}
                                 onChange={(e) => setDrafts((d) => ({ ...d, [p.storymedia_id]: e.target.value }))}
+                                placeholder={isSource ? undefined : `Page ${i + 1} in ${lang.name}`}
                                 rows={rowsFor(drafts[p.storymedia_id] ?? "", isSource ? 110 : 52)}
                                 dir={lang.code === "ar" ? "rtl" : "ltr"}
                                 className={`w-full rounded-[12px] border px-3.5 py-3 text-[15px] leading-[1.7] text-[#221A30] outline-none transition-colors focus:border-[#6A3DB0] focus:ring-4 focus:ring-[#F1ECFA] ${

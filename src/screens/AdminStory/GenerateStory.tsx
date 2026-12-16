@@ -87,6 +87,8 @@ export default function GenerateStory({ editItem, extraSection, draft }: Props) 
     const [removedMediaIds, setRemovedMediaIds] = useState<number[]>([]);
     /** Languages besides English the admin picked for a new story. Nothing is picked for them. */
     const [langCodes, setLangCodes] = useState<string[]>([]);
+    /** Who writes them: AI as soon as the story is saved, or the admin on the story page. */
+    const [langMode, setLangMode] = useState<"ai" | "manual">("ai");
     const { languages } = useAppSelector((state) => state.language);
     const otherLanguages = languages.filter((l) => l.code.toLowerCase() !== "en");
     const toggleLang = (code: string) =>
@@ -181,7 +183,10 @@ export default function GenerateStory({ editItem, extraSection, draft }: Props) 
         if (coverImage) formData.append("cover_image", coverImage);
         if (draft && !isEdit) formData.append("ai_draft_id", String(draft.draft_id));
         // Only these languages are written and voiced; the app shows every other language in English.
-        if (!isEdit) formData.append("languages", JSON.stringify(langCodes));
+        if (!isEdit) {
+            formData.append("languages", JSON.stringify(langCodes));
+            formData.append("languages_mode", langMode);
+        }
 
         if (isEdit) {
             formData.append("adminstory_id", String(editItem!.adminstory_id));
@@ -229,7 +234,7 @@ export default function GenerateStory({ editItem, extraSection, draft }: Props) 
             } else {
                 const result = await dispatch(generateAdminStory(formData)).unwrap();
                 const createdId = result?.data?.story?.adminstory_id;
-                // Every new story opens its story page: its languages are already being written there.
+                // Every new story opens its story page: its languages are written there, by AI or by hand.
                 router.push(createdId ? `/admin-story/studio/${createdId}` : "/admin-story/all");
             }
         } catch (error: unknown) {
@@ -251,7 +256,7 @@ export default function GenerateStory({ editItem, extraSection, draft }: Props) 
                             ? "Change the story's details and pages. Saved changes reach the app straight away."
                             : draft
                               ? "The text is filled in from the AI draft. Edit anything you like and add a picture for every page."
-                              : "Give every page a picture and its text. The story's languages are written once you save."
+                              : "Give every page a picture and its text. You choose below who writes its other languages."
                     }
                 />
 
@@ -360,9 +365,39 @@ export default function GenerateStory({ editItem, extraSection, draft }: Props) 
                                             );
                                         })}
                                     </div>
+                                    {langCodes.length > 0 && (
+                                        <fieldset className="mt-3 grid gap-2 sm:grid-cols-2">
+                                            <legend className="et-label">Who writes them?</legend>
+                                            {(
+                                                [
+                                                    ["ai", "Write with AI", "Starts when you save the story"],
+                                                    ["manual", "Write myself", "You type every page on the story page"],
+                                                ] as const
+                                            ).map(([mode, label, help]) => (
+                                                <label
+                                                    key={mode}
+                                                    className={`flex cursor-pointer items-start gap-2.5 rounded-[12px] border px-3 py-2.5 transition ${langMode === mode ? "border-[#B9A3E0] bg-[#F6F1FD]" : "border-[#E8E4EF] bg-white hover:border-[#C9BFDB]"}`}
+                                                >
+                                                    <input
+                                                        type="radio"
+                                                        name="lang-mode"
+                                                        className="mt-0.5 accent-[#6A3DB0]"
+                                                        checked={langMode === mode}
+                                                        onChange={() => setLangMode(mode)}
+                                                    />
+                                                    <span>
+                                                        <span className="block text-[13.5px] font-semibold text-[#221A30]">{label}</span>
+                                                        <span className="block text-[12.5px] text-[#6C6580]">{help}</span>
+                                                    </span>
+                                                </label>
+                                            ))}
+                                        </fieldset>
+                                    )}
                                     <p className="et-help mt-2">
                                         {langCodes.length
-                                            ? `${langCodes.length} language${langCodes.length > 1 ? "s" : ""} will be written and get the free voice, plus English.`
+                                            ? langMode === "ai"
+                                                ? `AI will write ${langCodes.length} language${langCodes.length > 1 ? "s" : ""}.`
+                                                : `${langCodes.length} language${langCodes.length > 1 ? "s wait" : " waits"} for your text; until then the app shows English.`
                                             : "Only English: nothing is translated."}{" "}
                                         Nothing else is ever translated automatically; families using another language read this story in English. You can add a
                                         language later on the story page.

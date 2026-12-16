@@ -1,6 +1,6 @@
 /** Story page: story → languages (told natively by the localizer) → audio (free voice / ElevenLabs). */
 
-export type StudioLanguageStatus = "selected" | "translating" | "review" | "edited" | "accepted" | "failed";
+export type StudioLanguageStatus = "selected" | "manual" | "translating" | "review" | "edited" | "accepted" | "failed";
 
 export interface StudioAudio {
     status: "generating" | "ready" | "failed";
@@ -39,6 +39,8 @@ export interface StudioLanguage {
     is_source: boolean;
     /** Told by the localizer (otherwise the old line-by-line translator keeps it). */
     selected: boolean;
+    /** The admin writes it (missing on older servers); AI only does when asked to. */
+    by_hand?: boolean;
     voice_id: string | null;
     status: StudioLanguageStatus | null;
     error: string | null;
