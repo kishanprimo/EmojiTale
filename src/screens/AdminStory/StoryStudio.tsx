@@ -779,8 +779,10 @@ function AudioSection({ storyId, overview, reload }: { storyId: number; overview
     const elevenPending = overview.pending_audio.pending;
     const freePending = overview.pending_free_audio?.pending ?? [];
     const notReady = [...new Set([...overview.pending_audio.not_ready, ...(overview.pending_free_audio?.not_ready ?? [])])];
+    // A language recording right now is not "not recorded yet", and can't be confirmed twice.
+    const recordingNow = new Set(overview.languages.filter((l) => l.voice_id && l.audio?.status === "generating").map((l) => l.code));
     const items = [
-        ...elevenPending.map((p) => ({ key: `eleven:${p.code}`, code: p.code, kind: "eleven" as const, characters: p.characters, pages: 0 })),
+        ...elevenPending.filter((p) => !recordingNow.has(p.code)).map((p) => ({ key: `eleven:${p.code}`, code: p.code, kind: "eleven" as const, characters: p.characters, pages: 0 })),
         ...freePending.map((p) => ({ key: `free:${p.code}`, code: p.code, kind: "free" as const, characters: p.characters, pages: p.pages })),
     ];
     // ElevenLabs can't be ticked without a key on the server.
