@@ -28,6 +28,7 @@ import {
   Scale,
   Globe2,
   Newspaper,
+  Send,
 } from "lucide-react";
 import Image from "next/image";
 
@@ -282,6 +283,10 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                 { href: "/language/add", label: "Add Language" },
               ]} />
               <NavLink href="/admin-config/all" label="Admin Configurations" icon={Settings} active={pathname.startsWith("/admin-config")} activeRef={activeRef} />
+            </Group>
+
+            <Group title="Emails">
+              <NavLink href="/emails" label="Emails" icon={Send} active={pathname.startsWith("/emails")} activeRef={activeRef} />
             </Group>
 
             <Group title="Website">
