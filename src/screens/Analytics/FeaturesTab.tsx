@@ -2,6 +2,7 @@
 
 import { analyticsApi } from "@/lib/analyticsApi";
 import DailyRetention from "./DailyRetention";
+import FeatureUsage from "./FeatureUsage";
 import { CARD, Note, Skeleton, Table, heat, n, useLoad, useRange } from "./parts";
 
 export default function FeaturesTab() {
@@ -13,9 +14,11 @@ export default function FeaturesTab() {
     return (
         <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-[13.5px] text-[#6C6580]">Which features make people come back, and which don&apos;t.</p>
+                <p className="text-[13.5px] text-[#6C6580]">Which features people use most, and which make them come back.</p>
                 {picker}
             </div>
+
+            <FeatureUsage range={range} rangeKey={key} />
 
             {!data ? (
                 <Skeleton />

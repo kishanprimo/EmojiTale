@@ -5,6 +5,7 @@ import Image from "next/image";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import StatsCards from "@/components/common/StatsCard";
 import GraphCard from "@/components/Dashboard/GraphCard";
+import PopularStories from "@/components/Dashboard/PopularStories";
 import TableHeader from "@/components/common/TableHeader";
 import TableSkeleton from "@/components/common/TableSkeleton";
 import Pagination from "@/components/common/Pagination";
@@ -137,6 +138,8 @@ const Dashboard = () => {
             <HeatTile data={userGraph} period={userPeriod} loading={userGraphLoading} />
           </div>
         </section>
+
+        <PopularStories />
 
         {/* Popular Authors */}
         <div className="mt-6">

@@ -107,6 +107,29 @@ export interface Features {
     features: FeatureRow[];
 }
 
+export interface UsageRow {
+    key: string;
+    title: string;
+    /** feature = something people do; place = a screen they open. */
+    group: "feature" | "place";
+    people: number;
+    /** Share of everyone who opened the app in the range. */
+    reach_pct: number;
+    /** Share of the people paying (or on trial) today, and of everyone else. */
+    paid_pct: number;
+    free_pct: number;
+    sessions: number;
+    times: number;
+    /** Same number of days before the range; null when tracking did not cover them. */
+    previous_reach_pct: number | null;
+}
+export interface Usage {
+    active: number;
+    active_paid: number;
+    active_free: number;
+    features: UsageRow[];
+}
+
 export interface RetentionRow {
     cohort: string;
     size: number;
@@ -187,6 +210,7 @@ export const analyticsApi = {
     errors: (r: Range) => get<Errors>("/errors", r),
     screens: (r: Range) => get<ScreenRow[]>("/screens", r),
     features: (r: Range) => get<Features>("/features", r),
+    usage: (r: Range) => get<Usage>("/usage", r),
     feedback: (r: Range) => get<Feedback>("/feedback", r),
     events: (r: Range) => get<EventRow[]>("/events", r),
     funnels: () => get<{ funnels: FunnelDef[] }>("/funnels", {}),
